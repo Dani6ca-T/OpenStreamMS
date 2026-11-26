@@ -371,6 +371,11 @@ SwapChainProcessor::SwapChainProcessor(IDDCX_SWAPCHAIN swapChain, ComPtr<ID3D11D
       m_publisher(device, std::move(context), 0)
 {
     m_terminate = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    // Alta resolución desde Windows 10 1803; si no se puede, uno normal (~15,6 ms de
+    // resolución: el frame guardado tarda más en salir, pero sale).
+    m_graceTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                          TIMER_ALL_ACCESS);
+    if (!m_graceTimer) m_graceTimer = CreateWaitableTimerW(nullptr, FALSE, nullptr);
     m_thread = CreateThread(nullptr, 0, ThreadProc, this, 0, nullptr);
 }
 
@@ -379,6 +384,7 @@ SwapChainProcessor::~SwapChainProcessor()
     if (m_terminate) SetEvent(m_terminate);
     if (m_thread) { WaitForSingleObject(m_thread, INFINITE); CloseHandle(m_thread); }
     if (m_terminate) CloseHandle(m_terminate);
+    if (m_graceTimer) CloseHandle(m_graceTimer);
 }
 
 DWORD CALLBACK SwapChainProcessor::ThreadProc(LPVOID ctx)
@@ -421,7 +427,17 @@ SwapChainProcessor::Exit SwapChainProcessor::RunCore()
     if (FAILED(IddCxSwapChainSetDevice(m_swapChain, &setDevice)))
         return Exit::SwapChainLost;
 
-    HANDLE waits[] = { m_newFrameEvent, m_terminate };
+    // Un frame que encontró la textura ocupada se publica si en 1,5 intervalos de refresco no
+    // llega otro: con la pantalla quieta así no se pierde el último, y con frames seguidos el
+    // consumidor recibe siempre el más nuevo (publicarlo enseguida le daba frames viejos y subía
+    // la latencia cuando el consumidor va justo).
+    AcquireSRWLockShared(&g_modeLock);
+    DWORD hz = g_seatMode.VSync;
+    ReleaseSRWLockShared(&g_modeLock);
+    const double pendingGraceMs = hz ? 1500.0 / hz : 25.0;
+
+    m_statsStart = GetTickCount64();
+    m_statsWindows = 0;
     for (;;)
     {
         IDARG_OUT_RELEASEANDACQUIREBUFFER buffer = {};
@@ -429,10 +445,36 @@ SwapChainProcessor::Exit SwapChainProcessor::RunCore()
 
         if (hr == E_PENDING)
         {
-            // Sin frame nuevo: espera al evento o a terminar. Timeout defensivo 16 ms.
-            DWORD w = WaitForMultipleObjects(ARRAYSIZE(waits), waits, FALSE, 16);
+            LogStatsIfDue();
+            // Sin frame nuevo: espera al evento o a terminar (16 ms de margen). Con un frame
+            // guardado, también al temporizador de la espera mínima y, cumplida, a que el
+            // consumidor suelte la textura (FrameDone). Los timeouts de Wait* van a la resolución
+            // del sistema (~15,6 ms): para la espera mínima se usa un temporizador de alta
+            // resolución. Al despertar se vuelve arriba: si llegó un frame nuevo, sustituye al
+            // guardado.
+            HANDLE waits[] = { m_newFrameEvent, m_terminate, nullptr };
+            DWORD count = 2;
+            if (m_publisher.HasPending())
+            {
+                double left = pendingGraceMs - m_publisher.PendingAgeMs();
+                if (left <= 0)
+                {
+                    if (m_publisher.FlushPending() == FramePublisher::Result::Published) continue;
+                    waits[2] = m_publisher.DoneEvent();
+                }
+                else if (m_graceTimer)
+                {
+                    LARGE_INTEGER due;
+                    due.QuadPart = -static_cast<LONGLONG>(left * 10000.0) - 1;   // relativo, 100 ns
+                    if (SetWaitableTimer(m_graceTimer, &due, 0, nullptr, nullptr, FALSE))
+                        waits[2] = m_graceTimer;
+                }
+                if (waits[2]) count = 3;
+            }
+            DWORD w = WaitForMultipleObjects(count, waits, FALSE, 16);
             if (w == WAIT_OBJECT_0 + 1) return Exit::Terminate;
-            if (w != WAIT_OBJECT_0 && w != WAIT_TIMEOUT) return Exit::SwapChainLost;
+            if (w == WAIT_FAILED || (w >= WAIT_ABANDONED_0 && w < WAIT_ABANDONED_0 + count))
+                return Exit::SwapChainLost;
             continue;
         }
         if (FAILED(hr))
@@ -461,7 +503,28 @@ SwapChainProcessor::Exit SwapChainProcessor::RunCore()
         if (FAILED(hr)) return Exit::SwapChainLost;
 
         if (WaitForSingleObject(m_terminate, 0) == WAIT_OBJECT_0) return Exit::Terminate;
+        LogStatsIfDue();
     }
+}
+
+// Cada 5 s, cuántos frames se publicaron y cuántos encontraron la textura ocupada por el
+// consumidor (Sunshine). Se escribe durante los primeros 30 s de cada swapchain (para ver el
+// arranque) y después solo si hubo frames retenidos: con todo bien, el log no crece.
+void SwapChainProcessor::LogStatsIfDue()
+{
+    constexpr ULONGLONG kWindowMs = 5000;
+    constexpr UINT kStartupWindows = 6;
+    ULONGLONG now = GetTickCount64();
+    if (now - m_statsStart < kWindowMs) return;
+    m_statsStart = now;
+    ++m_statsWindows;
+
+    auto s = m_publisher.TakeStats();
+    if (s.Published == 0 && s.Deferred == 0) return;
+    if (m_statsWindows > kStartupWindows && s.Deferred == 0) return;
+    Log(L"RemoteIdd: 5 s: %llu publicados, %llu con la textura ocupada (%llu publicados después, "
+        L"%llu sustituidos por otro; espera máx %.1f ms)\n",
+        s.Published, s.Deferred, s.Recovered, s.Superseded, s.MaxDeferMs);
 }
 
 // ============================================================ IddCx: adaptador

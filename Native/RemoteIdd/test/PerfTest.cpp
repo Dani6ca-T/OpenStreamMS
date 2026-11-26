@@ -231,7 +231,9 @@ int RunConsumer(UINT32 session, double holdMs, double workMs, double durationMs)
 // ------------------------------------------------------------------ productor (este proceso)
 struct ProducerResult
 {
-    long long attempted = 0, published = 0, dropped = 0, failed = 0;
+    long long attempted = 0, published = 0, deferred = 0, failed = 0;
+    FramePublisher::Stats stats;
+    bool pendingLeft = false;   // al acabar quedaba un frame sin publicar
     double rate = 0;
     Stats publishCost;
 };
@@ -270,8 +272,30 @@ ProducerResult RunProducer(UINT32 session, UINT w, UINT h, UINT fps, double dura
     const LONGLONG start = Qpc();
     const LONGLONG end = start + static_cast<LONGLONG>(durationMs / QpcMs(1));
     LONGLONG next = start;
+    // Como el driver (Driver.cpp, RunCore): un frame guardado se publica si en 1,5
+    // intervalos no llega otro y el consumidor ya soltó la textura.
+    const double grace = 1500.0 / fps;
+    HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                          TIMER_ALL_ACCESS);
     for (int i = 0; Qpc() < end; ++i)
     {
+        while (pub.HasPending() && pub.DoneEvent() && Qpc() < next)
+        {
+            double age = pub.PendingAgeMs();
+            if (age < grace)
+            {
+                LONGLONG at = Qpc() + static_cast<LONGLONG>((grace - age) / QpcMs(1));
+                SleepUntil(at < next ? at : next);
+                continue;
+            }
+            if (pub.FlushPending() == FramePublisher::Result::Published) break;
+            // Hasta que el consumidor suelte la textura o toque el siguiente frame.
+            LARGE_INTEGER due;
+            due.QuadPart = -static_cast<LONGLONG>(QpcMs(next - Qpc()) * 10000.0) - 1;
+            SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE);
+            HANDLE waits[] = { pub.DoneEvent(), timer };
+            WaitForMultipleObjects(2, waits, FALSE, 50);
+        }
         SleepUntil(next);
         next += interval;
 
@@ -286,11 +310,21 @@ ProducerResult RunProducer(UINT32 session, UINT w, UINT h, UINT fps, double dura
 
         ++r.attempted;
         if (res == FramePublisher::Result::Published) ++r.published;
-        else if (res == FramePublisher::Result::Dropped) ++r.dropped;
+        else if (res == FramePublisher::Result::Deferred) ++r.deferred;
         else ++r.failed;
     }
     r.rate = r.attempted / (QpcMs(Qpc() - start) / 1000.0);
     r.publishCost = Percentiles(cost);
+    // El último frame, si se quedó guardado, tiene que llegar aunque no venga otro (pantalla
+    // quieta): antes se perdía.
+    for (LONGLONG until = Qpc() + static_cast<LONGLONG>(500 / QpcMs(1)); pub.HasPending() && Qpc() < until;)
+    {
+        if (pub.DoneEvent()) WaitForSingleObject(pub.DoneEvent(), 2);
+        pub.FlushPending(grace);
+    }
+    if (timer) CloseHandle(timer);
+    r.pendingLeft = pub.HasPending();
+    r.stats = pub.TakeStats();
     // Deja vivos los objetos un poco para que el consumidor procese el último frame.
     Sleep(150);
     if (avrt) AvRevertMmThreadCharacteristics(avrt);
@@ -383,8 +417,10 @@ void RunScenario(UINT32 session, const Scenario& sc)
            gpu99 = ParseKey(line, "gpu99"), gpumax = ParseKey(line, "gpumax"),
            sig50 = ParseKey(line, "sig50"), sig99 = ParseKey(line, "sig99");
 
-    std::printf("  productor: %.1f fps (objetivo %u), publicados %lld, perdidos %lld, fallos %lld\n",
-                p.rate, sc.fps, p.published, p.dropped, p.failed);
+    std::printf("  productor: %.1f fps (objetivo %u), publicados %lld, con la textura ocupada %lld "
+                "(%llu publicados después, %llu sustituidos; espera máx %.1f ms), fallos %lld\n",
+                p.rate, sc.fps, p.published, p.deferred, p.stats.Recovered, p.stats.Superseded,
+                p.stats.MaxDeferMs, p.failed);
     std::printf("  Publish(): p50 %.3f ms, p99 %.3f ms, max %.3f ms\n",
                 p.publishCost.p50, p.publishCost.p99, p.publishCost.max);
     std::printf("  consumidor: %.0f frames medidos; latencia señal p50 %.3f / p99 %.3f ms; "
@@ -397,6 +433,10 @@ void RunScenario(UINT32 session, const Scenario& sc)
     sprintf_s(d, "p99 %.3f ms", p.publishCost.p99);
     Check(p.publishCost.p99 <= 1.0, "Publish() nunca bloquea (p99 <= 1 ms)", d);
     Check(p.failed == 0, "sin fallos de publicación", "");
+    sprintf_s(d, "%lld guardados, %llu publicados después, %llu sustituidos", p.deferred,
+              p.stats.Recovered, p.stats.Superseded);
+    Check(!p.pendingLeft && p.stats.Recovered + p.stats.Superseded == static_cast<UINT64>(p.deferred),
+          "un frame con la textura ocupada se publica después o lo sustituye otro", d);
     sprintf_s(d, "%.0f viejos, %.0f retrocesos", stale, regress);
     Check(stale == 0 && regress == 0, "contenido correcto: nunca más viejo que el descriptor", d);
     if (sc.minDelivered > 0)
@@ -410,8 +450,8 @@ void RunScenario(UINT32 session, const Scenario& sc)
     }
     else
     {
-        sprintf_s(d, "%lld perdidos", p.dropped);
-        Check(true, "con consumidor lento se pierden frames en vez de frenar", d);
+        sprintf_s(d, "%llu sustituidos", p.stats.Superseded);
+        Check(true, "con consumidor lento se saltan frames en vez de frenar", d);
     }
     sprintf_s(d, "p99 %.3f ms", gpu99);
     char what[96];
