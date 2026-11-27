@@ -339,6 +339,7 @@ struct Scenario
     double holdMs, workMs;
     double minDelivered;      // frames consumidos / publicados (si el consumidor es rápido)
     double maxGpuP99;         // ms desde el present hasta tener el píxel en CPU
+    double maxDeferredPct = -1;   // % máximo de frames que encuentran la textura ocupada (-1 = no se mira)
 };
 
 double ParseKey(const std::string& line, const char* key)
@@ -417,10 +418,10 @@ void RunScenario(UINT32 session, const Scenario& sc)
            gpu99 = ParseKey(line, "gpu99"), gpumax = ParseKey(line, "gpumax"),
            sig50 = ParseKey(line, "sig50"), sig99 = ParseKey(line, "sig99");
 
-    std::printf("  productor: %.1f fps (objetivo %u), publicados %lld, con la textura ocupada %lld "
-                "(%llu publicados después, %llu sustituidos; espera máx %.1f ms), fallos %lld\n",
-                p.rate, sc.fps, p.published, p.deferred, p.stats.Recovered, p.stats.Superseded,
-                p.stats.MaxDeferMs, p.failed);
+    std::printf("  productor: %.1f fps (objetivo %u), publicados %lld (%llu tras esperar, máx %.2f ms), "
+                "apartados %lld (%llu publicados después, %llu sustituidos; espera máx %.1f ms), fallos %lld\n",
+                p.rate, sc.fps, p.published, p.stats.Waited, p.stats.MaxWaitMs, p.deferred,
+                p.stats.Recovered, p.stats.Superseded, p.stats.MaxDeferMs, p.failed);
     std::printf("  Publish(): p50 %.3f ms, p99 %.3f ms, max %.3f ms\n",
                 p.publishCost.p50, p.publishCost.p99, p.publishCost.max);
     std::printf("  consumidor: %.0f frames medidos; latencia señal p50 %.3f / p99 %.3f ms; "
@@ -430,8 +431,10 @@ void RunScenario(UINT32 session, const Scenario& sc)
     char d[160];
     sprintf_s(d, "%.1f de %u", p.rate, sc.fps);
     Check(p.rate >= sc.fps * 0.97, "el productor mantiene el ritmo (>=97%)", d);
-    sprintf_s(d, "p99 %.3f ms", p.publishCost.p99);
+    sprintf_s(d, "p99 %.3f ms, max %.3f ms", p.publishCost.p99, p.publishCost.max);
     Check(p.publishCost.p99 <= 1.0, "Publish() nunca bloquea (p99 <= 1 ms)", d);
+    sprintf_s(d, "máx %.3f ms", p.stats.MaxWaitMs);
+    Check(p.stats.MaxWaitMs <= 0.6, "la espera a que el consumidor suelte la textura es corta (<= 0,6 ms)", d);
     Check(p.failed == 0, "sin fallos de publicación", "");
     sprintf_s(d, "%lld guardados, %llu publicados después, %llu sustituidos", p.deferred,
               p.stats.Recovered, p.stats.Superseded);
@@ -457,6 +460,14 @@ void RunScenario(UINT32 session, const Scenario& sc)
     char what[96];
     sprintf_s(what, "latencia present -> píxel p99 <= %.1f ms", sc.maxGpuP99);
     Check(gpu99 >= 0 && gpu99 <= sc.maxGpuP99, what, d);
+    if (sc.maxDeferredPct >= 0)
+    {
+        double pct = p.attempted ? 100.0 * static_cast<double>(p.deferred) / static_cast<double>(p.attempted) : 0;
+        sprintf_s(d, "%.2f%% (%lld de %lld)", pct, p.deferred, p.attempted);
+        sprintf_s(what, "si el consumidor la retiene poco, casi nunca se aparta un frame (<= %.1f%%)",
+                  sc.maxDeferredPct);
+        Check(pct <= sc.maxDeferredPct, what, d);
+    }
 }
 
 // Color del píxel (0,0) de una textura B8G8R8A8, como FrameId (IdFromBgra).
@@ -578,6 +589,9 @@ int wmain(int argc, wchar_t** argv)
         { "4K240",              3840, 2160, 240,  0,  0, 0.95, 4.0 },
         { "4K120 encoder lento",3840, 2160, 120,  1, 25, 0.0, 1000.0 / 120 + 4.0 },
         { "4K120 consumidor retiene 12 ms", 3840, 2160, 120, 12, 0, 0.0, 12 + 1000.0 / 120 + 4.0 },
+        // Como Sunshine: retiene la textura solo mientras encola la copia, pero tarda casi un
+        // intervalo en volver (codificador justo, rejilla de fps), así que la coge a destiempo.
+        { "4K120 Sunshine justo (retiene 0,3 ms)", 3840, 2160, 120, 0.3, 8.0, 0.0, 2 * 1000.0 / 120 + 4.0, 0.5 },
     };
 
     UINT32 session = 7000 + (GetCurrentProcessId() % 1000) * 10;

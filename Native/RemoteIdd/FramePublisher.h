@@ -3,9 +3,10 @@
 // Independiente de IddCx: el driver le pasa cada buffer del swapchain y el test de
 // rendimiento le pasa texturas propias, así se mide exactamente el mismo código.
 // Copia el frame a una textura compartida (handle NT + keyed mutex) y lo publica en el
-// slot con seqlock. Nunca bloquea: si el consumidor tiene la textura, el frame se guarda en
-// una textura propia y FlushPending lo publica en cuanto la suelte (si antes no llega otro).
-// Así no se pierde el último frame cuando la pantalla se queda quieta.
+// slot con seqlock. Nunca espera más de medio milisegundo: si el consumidor tiene la textura,
+// se reintenta ese rato (Sunshine solo la retiene mientras encola su copia) y, si no la suelta,
+// el frame se guarda en una textura propia y FlushPending lo publica en cuanto la suelte (si
+// antes no llega otro). Así no se pierde el último frame cuando la pantalla se queda quieta.
 #pragma once
 
 #include <windows.h>
@@ -25,7 +26,9 @@ namespace osms::ridd
         // Contadores desde la creación (o el último TakeStats).
         struct Stats
         {
-            UINT64 Published = 0;     // publicados al llegar
+            UINT64 Published = 0;     // publicados al llegar (incluidos los de Waited)
+            UINT64 Waited = 0;        // publicados al llegar tras esperar un poco a que la soltara
+            double MaxWaitMs = 0;     // la más larga de esas esperas
             UINT64 Deferred = 0;      // guardados porque el consumidor tenía la textura
             UINT64 Recovered = 0;     // guardados y publicados después por FlushPending
             UINT64 Superseded = 0;    // guardados y sustituidos por uno más nuevo antes de publicarse
@@ -78,6 +81,12 @@ namespace osms::ridd
         bool EnsurePendingTexture(const D3D11_TEXTURE2D_DESC& src);
         // Con el keyed mutex ya tomado: copia `src` a la textura compartida, lo suelta y publica.
         void CopyAndPublish(ID3D11Texture2D* src, UINT64 qpcPresent);
+        // Reintenta tomar el keyed mutex durante kBusyWaitMs como mucho. Si no lo consigue, no
+        // vuelve a esperar en kBusyBackoffMs: un consumidor que lo retiene mucho no cuesta CPU.
+        bool AcquireBriefly();
+
+        static constexpr double kBusyWaitMs = 0.5;
+        static constexpr double kBusyBackoffMs = 250.0;
 
         Microsoft::WRL::ComPtr<ID3D11Device> m_device;
         Microsoft::WRL::ComPtr<ID3D11DeviceContext> m_context;
@@ -101,6 +110,7 @@ namespace osms::ridd
         bool   m_hasPending = false;
         UINT64 m_pendingQpcPresent = 0;
         LARGE_INTEGER m_pendingSince = {};
+        LONGLONG m_noWaitUntil = 0;   // QPC hasta el que no se espera al consumidor
 
         RemoteIddFrameInfo m_info = {};
         Stats m_stats;

@@ -184,6 +184,46 @@ static bool MutexTaken(HRESULT hr)
     return hr == S_OK || hr == static_cast<HRESULT>(WAIT_ABANDONED);
 }
 
+static LONGLONG QpcNow()
+{
+    LARGE_INTEGER t;
+    QueryPerformanceCounter(&t);
+    return t.QuadPart;
+}
+
+static LONGLONG QpcFreq()
+{
+    static const LONGLONG f = [] { LARGE_INTEGER x; QueryPerformanceFrequency(&x); return x.QuadPart; }();
+    return f;
+}
+
+bool FramePublisher::AcquireBriefly()
+{
+    // Sunshine coge la textura justo después de FrameReady y la suelta en cuanto encola su copia
+    // (decenas o cientos de µs). Si llega un frame en ese rato, esperar a que la suelte cuesta
+    // menos que apartarlo: apartado, o lo sustituye el siguiente (el stream se salta uno) o sale
+    // tarde. Sondeo y no AcquireSync con timeout: los timeouts del kernel van a ~15,6 ms.
+    LONGLONG start = QpcNow();
+    if (start < m_noWaitUntil) return false;
+    const LONGLONG deadline = start + static_cast<LONGLONG>(kBusyWaitMs * static_cast<double>(QpcFreq()) / 1000.0);
+    for (;;)
+    {
+        for (int i = 0; i < 64; ++i) YieldProcessor();
+        LONGLONG now = QpcNow();
+        if (MutexTaken(m_sharedMutex->AcquireSync(0, 0)))
+        {
+            double waited = static_cast<double>(now - start) * 1000.0 / static_cast<double>(QpcFreq());
+            if (waited > m_stats.MaxWaitMs) m_stats.MaxWaitMs = waited;
+            return true;
+        }
+        if (now >= deadline)
+        {
+            m_noWaitUntil = now + static_cast<LONGLONG>(kBusyBackoffMs * static_cast<double>(QpcFreq()) / 1000.0);
+            return false;
+        }
+    }
+}
+
 void FramePublisher::CopyAndPublish(ID3D11Texture2D* src, UINT64 qpcPresent)
 {
     m_context->CopyResource(m_shared.Get(), src);
@@ -219,15 +259,19 @@ FramePublisher::Result FramePublisher::Publish(ID3D11Texture2D* src, UINT64 qpcP
         ++m_stats.Superseded;
     }
 
-    // Limitador por llegada también en la GPU: AcquireSync con timeout 0 nunca bloquea.
-    if (MutexTaken(m_sharedMutex->AcquireSync(0, 0)))
+    // Limitador por llegada también en la GPU: AcquireSync con timeout 0 nunca bloquea, y si el
+    // consumidor tiene la textura se le espera como mucho kBusyWaitMs.
+    bool taken = MutexTaken(m_sharedMutex->AcquireSync(0, 0));
+    bool waited = !taken && AcquireBriefly();
+    if (taken || waited)
     {
         CopyAndPublish(src, qpcPresent);
         ++m_stats.Published;
+        if (waited) ++m_stats.Waited;
         return Result::Published;
     }
 
-    // El consumidor aún tiene la textura. Antes este frame se perdía, y si era el último (la
+    // El consumidor sigue con la textura. Antes este frame se perdía, y si era el último (la
     // pantalla se queda quieta) el cliente seguía viendo el anterior hasta el siguiente cambio.
     // Se guarda una copia (en la GPU) y FlushPending la publica en cuanto la suelte. Flush: la
     // lectura de `src` tiene que salir antes de devolver el buffer a IddCx.

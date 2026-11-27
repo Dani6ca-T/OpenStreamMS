@@ -508,8 +508,9 @@ SwapChainProcessor::Exit SwapChainProcessor::RunCore()
 }
 
 // Cada 5 s, cuántos frames se publicaron y cuántos encontraron la textura ocupada por el
-// consumidor (Sunshine). Se escribe durante los primeros 30 s de cada swapchain (para ver el
-// arranque) y después solo si hubo frames retenidos: con todo bien, el log no crece.
+// consumidor (Sunshine): los que salieron tras una espera corta y los que hubo que apartar. Se
+// escribe durante los primeros 30 s de cada swapchain (para ver el arranque) y después solo si
+// alguno la encontró ocupada: con todo bien, el log no crece.
 void SwapChainProcessor::LogStatsIfDue()
 {
     constexpr ULONGLONG kWindowMs = 5000;
@@ -521,10 +522,11 @@ void SwapChainProcessor::LogStatsIfDue()
 
     auto s = m_publisher.TakeStats();
     if (s.Published == 0 && s.Deferred == 0) return;
-    if (m_statsWindows > kStartupWindows && s.Deferred == 0) return;
-    Log(L"RemoteIdd: 5 s: %llu publicados, %llu con la textura ocupada (%llu publicados después, "
-        L"%llu sustituidos por otro; espera máx %.1f ms)\n",
-        s.Published, s.Deferred, s.Recovered, s.Superseded, s.MaxDeferMs);
+    if (m_statsWindows > kStartupWindows && s.Deferred == 0 && s.Waited == 0) return;
+    Log(L"RemoteIdd: 5 s: %llu publicados (%llu tras esperar a la textura, máx %.2f ms), "
+        L"%llu apartados con la textura ocupada (%llu publicados después, %llu sustituidos por otro; "
+        L"espera máx %.1f ms)\n",
+        s.Published, s.Waited, s.MaxWaitMs, s.Deferred, s.Recovered, s.Superseded, s.MaxDeferMs);
 }
 
 // ============================================================ IddCx: adaptador
