@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "Немає знімка екрана для тла: {0}",
   "service.webAvailable": "Вебінтерфейс доступний за адресою http://localhost:{0}.",
   "service.apiDocsAvailable": "Документація API доступна за адресою http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "Не вдалося визначити шлях до виконуваного файлу."
+  "service.executablePathUnavailable": "Не вдалося визначити шлях до виконуваного файлу.",
+  "rdp.freeRdpExecutableNotFound": "Не знайдено виконуваний файл FreeRDP: {0}",
+  "rdp.displayFrequencyEnumFailed": "Не вдалося виконати EnumDisplaySettings."
 }
