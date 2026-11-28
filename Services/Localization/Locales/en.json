@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "No screen capture is available for the background: {0}",
   "service.webAvailable": "Web interface available at http://localhost:{0}.",
   "service.apiDocsAvailable": "API documentation available at http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "Could not determine the executable path."
+  "service.executablePathUnavailable": "Could not determine the executable path.",
+  "rdp.freeRdpExecutableNotFound": "FreeRDP executable was not found: {0}",
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings failed."
 }
