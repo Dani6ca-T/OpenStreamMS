@@ -895,5 +895,6 @@
   "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
   "app.webView2Unavailable": "O WebView2 não está disponível; a abrir o painel no navegador predefinido: {0}",
   "app.externalOpenFailed": "Não foi possível abrir {0}: {1}",
-  "app.themeApplyFailed": "Não foi possível aplicar o tema da janela: {0}"
+  "app.themeApplyFailed": "Não foi possível aplicar o tema da janela: {0}",
+  "processInSession.waitTimeout": "Tempo limite do WaitForSingleObject excedido após {0} ms para '{1}'"
 }
