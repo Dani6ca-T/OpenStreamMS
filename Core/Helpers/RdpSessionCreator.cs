@@ -476,7 +476,7 @@ namespace OpenStreamMS.Core.Helpers
             freeRdpPid = 0;
 
             if (!File.Exists(FreeRdpExe))
-                throw new FileNotFoundException($"[RDP] No se encontro wfreerdp.exe en: {FreeRdpExe}", FreeRdpExe);
+                throw new FileNotFoundException(BackendText.Get("rdp.freeRdpExecutableNotFound", FreeRdpExe), FreeRdpExe);
 
             rdpFrameRate = NormalizeFrameRate(rdpFrameRate);
             rdpColorDepth = NormalizeColorDepth(rdpColorDepth);
@@ -1165,7 +1165,7 @@ $dm = New-Object DisplayHelper+DEVMODE
 $dm.dmSize = [System.Runtime.InteropServices.Marshal]::SizeOf($dm)
 
 if (-not ([DisplayHelper]::EnumDisplaySettings($null, [DisplayHelper]::ENUM_CURRENT_SETTINGS, [ref]$dm))) {{
-    Write-Error 'EnumDisplaySettings fallo'
+    Write-Error '{BackendText.Get("rdp.displayFrequencyEnumFailed")}'
     exit 1
 }}
 
