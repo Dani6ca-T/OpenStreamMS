@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "无法扫描 HID 控制器：{0}",
   "hud.hotkeyUnavailable": "无法注册 Ctrl+Alt+H（错误 {0}）；仍可使用 Guide + Back。",
   "hud.webView2Unavailable": "WebView2 不可用：{0}",
-  "hud.backdropCaptureFailed": "没有可用作背景的屏幕截图：{0}"
+  "hud.backdropCaptureFailed": "没有可用作背景的屏幕截图：{0}",
+  "service.webAvailable": "Web 界面可通过 http://localhost:{0} 访问。",
+  "service.apiDocsAvailable": "API 文档可通过 http://localhost:{0}/scalar/v1 访问。",
+  "service.executablePathUnavailable": "无法确定可执行文件的路径。"
 }
