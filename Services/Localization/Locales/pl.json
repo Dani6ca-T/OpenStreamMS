@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 jest niedostępne; panel zostanie otwarty w domyślnej przeglądarce: {0}",
   "app.externalOpenFailed": "Nie można otworzyć {0}: {1}",
   "app.themeApplyFailed": "Nie można zastosować motywu okna: {0}",
-  "processInSession.waitTimeout": "Przekroczono limit czasu WaitForSingleObject ({0} ms) dla „{1}”"
+  "processInSession.waitTimeout": "Przekroczono limit czasu WaitForSingleObject ({0} ms) dla „{1}”",
+  "metrics.sampleStarted": "Rozpoczęto próbkowanie użycia (panel otwarty).",
+  "metrics.sampleStopped": "Zatrzymano próbkowanie użycia (nikt nie wyświetla panelu).",
+  "metrics.sampleFailed": "Nie można zmierzyć użycia systemu: {0}",
+  "metrics.countersUnavailable": "Liczniki wydajności są niedostępne: {0}",
+  "hud.controllerDetected": "Wykryto kontroler {0}: Share + Options (1 s) lub PS + Share otwiera HUD.",
+  "hud.controllerScanFailed": "Nie można wyszukać kontrolerów HID: {0}",
+  "hud.hotkeyUnavailable": "Nie można zarejestrować Ctrl+Alt+H (błąd {0}); Guide + Back pozostaje dostępne.",
+  "hud.webView2Unavailable": "WebView2 jest niedostępne: {0}",
+  "hud.backdropCaptureFailed": "Brak zrzutu ekranu do użycia jako tło: {0}"
 }
