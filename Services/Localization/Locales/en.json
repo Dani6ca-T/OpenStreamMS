@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "Could not scan for HID controllers: {0}",
   "hud.hotkeyUnavailable": "Could not register Ctrl+Alt+H (error {0}); Guide + Back remains available.",
   "hud.webView2Unavailable": "WebView2 is unavailable: {0}",
-  "hud.backdropCaptureFailed": "No screen capture is available for the background: {0}"
+  "hud.backdropCaptureFailed": "No screen capture is available for the background: {0}",
+  "service.webAvailable": "Web interface available at http://localhost:{0}.",
+  "service.apiDocsAvailable": "API documentation available at http://localhost:{0}/scalar/v1.",
+  "service.executablePathUnavailable": "Could not determine the executable path."
 }
