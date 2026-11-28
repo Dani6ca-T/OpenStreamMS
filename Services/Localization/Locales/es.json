@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "No hay una captura de pantalla disponible para el fondo: {0}",
   "service.webAvailable": "La interfaz web está disponible en http://localhost:{0}.",
   "service.apiDocsAvailable": "La documentación de la API está disponible en http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "No se pudo obtener la ruta del ejecutable."
+  "service.executablePathUnavailable": "No se pudo obtener la ruta del ejecutable.",
+  "rdp.freeRdpExecutableNotFound": "No se encontró el ejecutable de FreeRDP: {0}",
+  "rdp.displayFrequencyEnumFailed": "Error al ejecutar EnumDisplaySettings."
 }
