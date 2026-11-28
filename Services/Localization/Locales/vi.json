@@ -949,5 +949,13 @@
   "api.seats.autostart": "Thay đổi tùy chọn tự khởi động của chỗ máy (kể cả khi đang bật).",
   "api.seats.delete": "Xóa một chỗ máy.",
   "api.seats.start": "Khởi động chỗ máy: cấu hình phiên và kích hoạt màn hình.",
-  "api.seats.stop": "Dừng chỗ máy và gỡ màn hình của nó khỏi màn hình nền."
+  "api.seats.stop": "Dừng chỗ máy và gỡ màn hình của nó khỏi màn hình nền.",
+  "api.power.shutdown": "Tắt máy tính.",
+  "api.power.restart": "Khởi động lại máy tính.",
+  "api.power.cancel": "Hủy thao tác tắt máy hoặc khởi động lại đang chờ.",
+  "api.updates.status": "Phiên bản đã cài đặt và phiên bản mới nhất được phát hành. Chỉ kiểm tra GitHub tối đa mỗi 6 giờ khi tính năng được bật.",
+  "api.updates.check": "Kiểm tra GitHub ngay bây giờ để tìm phiên bản mới, ngay cả khi đã tắt kiểm tra tự động.",
+  "api.updates.settings": "Bật hoặc tắt kiểm tra cập nhật tự động hoặc ngừng thông báo phiên bản trên biểu ngữ.",
+  "api.updates.install": "Tải xuống, xác minh (kích thước và SHA-256 từ GitHub) rồi cài đặt phiên bản mới ở chế độ im lặng. Dịch vụ sẽ khởi động lại, làm gián đoạn các phiên và chỗ máy đang chạy.",
+  "api.updates.installStatus": "Tiến trình cập nhật từ bảng điều khiển."
 }

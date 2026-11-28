@@ -949,5 +949,13 @@
   "api.seats.autostart": "Koltuğun otomatik başlatma ayarını değiştirir (koltuk çalışırken de).",
   "api.seats.delete": "Bir koltuğu siler.",
   "api.seats.start": "Koltuğu başlatır: oturumu yapılandırır ve monitörünü etkinleştirir.",
-  "api.seats.stop": "Koltuğu durdurur ve monitörünü masaüstünden kaldırır."
+  "api.seats.stop": "Koltuğu durdurur ve monitörünü masaüstünden kaldırır.",
+  "api.power.shutdown": "Bilgisayarı kapatır.",
+  "api.power.restart": "Bilgisayarı yeniden başlatır.",
+  "api.power.cancel": "Bekleyen kapatma veya yeniden başlatma işlemini iptal eder.",
+  "api.updates.status": "Yüklü ve yayımlanan en son sürüm. Yalnızca etkinse GitHub'ı en fazla 6 saatte bir denetler.",
+  "api.updates.check": "Otomatik denetim kapalı olsa bile GitHub'da yeni bir sürüm olup olmadığını şimdi denetler.",
+  "api.updates.settings": "Otomatik güncelleme denetimini etkinleştirir veya devre dışı bırakır ya da başlıktaki sürüm bildirimini durdurur.",
+  "api.updates.install": "Yeni sürümü indirir, doğrular (boyut ve GitHub SHA-256) ve sessizce yükler. Hizmet yeniden başlatılır; etkin oturumlar ve koltuklar kesilir.",
+  "api.updates.installStatus": "Panelden güncelleme ilerleme durumu."
 }

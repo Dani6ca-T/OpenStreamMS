@@ -949,5 +949,13 @@
   "api.seats.autostart": "更改席位的自动启动设置（席位运行时也可更改）。",
   "api.seats.delete": "删除席位。",
   "api.seats.start": "启动席位：配置会话并启用其显示器。",
-  "api.seats.stop": "停止席位并将其显示器从桌面移除。"
+  "api.seats.stop": "停止席位并将其显示器从桌面移除。",
+  "api.power.shutdown": "关闭电脑。",
+  "api.power.restart": "重新启动电脑。",
+  "api.power.cancel": "取消待执行的关机或重启。",
+  "api.updates.status": "已安装版本和最新发布版本。仅在启用此功能时，最多每 6 小时检查一次 GitHub。",
+  "api.updates.check": "立即检查 GitHub 是否有新版本，即使自动检查已关闭也会执行。",
+  "api.updates.settings": "启用或禁用自动更新检查，或停止在横幅中提示新版本。",
+  "api.updates.install": "下载、验证（文件大小和 GitHub SHA-256）并静默安装新版本。服务将重新启动，正在运行的会话和席位会中断。",
+  "api.updates.installStatus": "从控制面板查看更新进度。"
 }

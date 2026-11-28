@@ -949,5 +949,13 @@
   "api.seats.autostart": "Ändrar platsens inställning för automatisk start (även när platsen är igång).",
   "api.seats.delete": "Tar bort en plats.",
   "api.seats.start": "Startar platsen: konfigurerar sessionen och aktiverar dess bildskärm.",
-  "api.seats.stop": "Stoppar platsen och tar bort dess bildskärm från skrivbordet."
+  "api.seats.stop": "Stoppar platsen och tar bort dess bildskärm från skrivbordet.",
+  "api.power.shutdown": "Stänger av datorn.",
+  "api.power.restart": "Startar om datorn.",
+  "api.power.cancel": "Avbryter en väntande avstängning eller omstart.",
+  "api.updates.status": "Installerad och senast publicerad version. Kontrollerar GitHub högst var sjätte timme och endast när funktionen är aktiverad.",
+  "api.updates.check": "Söker efter en ny version på GitHub nu, även om automatisk kontroll är avstängd.",
+  "api.updates.settings": "Aktiverar eller inaktiverar automatisk uppdateringskontroll eller slutar visa versionsmeddelanden i bannern.",
+  "api.updates.install": "Hämtar, verifierar (storlek och SHA-256 från GitHub) och installerar den nya versionen tyst. Tjänsten startas om och aktiva sessioner och platser avbryts.",
+  "api.updates.installStatus": "Uppdateringsförlopp från kontrollpanelen."
 }
