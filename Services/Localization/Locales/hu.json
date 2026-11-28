@@ -892,5 +892,8 @@
   "ext.format.appsLimit": "{0}: no more than {1} apps are allowed",
   "ext.format.appName": "{0}: every app must have a name of no more than {1} characters",
   "ext.format.panelTitle": "{0}: panel.title is required and must be no longer than {1} characters",
-  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package"
+  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
+  "app.webView2Unavailable": "A WebView2 nem érhető el; a panel megnyitása az alapértelmezett böngészőben: {0}",
+  "app.externalOpenFailed": "Nem sikerült megnyitni: {0}. Hiba: {1}",
+  "app.themeApplyFailed": "Nem sikerült alkalmazni az ablak témáját: {0}"
 }
