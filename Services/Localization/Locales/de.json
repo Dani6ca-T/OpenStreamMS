@@ -959,5 +959,11 @@
   "api.updates.install": "Lädt die neue Version herunter, überprüft sie (Größe und SHA-256 von GitHub) und installiert sie im Hintergrund. Der Dienst startet neu; laufende Sitzungen und Plätze werden unterbrochen.",
   "api.updates.installStatus": "Aktualisierungsstatus über das Dashboard.",
   "api.power.shutdown.description": "Führt `shutdown.exe /s /t <delay> /f` aus. Während des Countdowns kann der Vorgang über /api/power/cancel abgebrochen werden.",
-  "api.power.restart.description": "Führt `shutdown.exe /r /t <delay> /f` aus. Während des Countdowns kann der Vorgang über /api/power/cancel abgebrochen werden."
+  "api.power.restart.description": "Führt `shutdown.exe /r /t <delay> /f` aus. Während des Countdowns kann der Vorgang über /api/power/cancel abgebrochen werden.",
+  "api.settings.theme": "Im Dashboard ausgewähltes Design, das vom HUD der Sitzungen verwendet wird.",
+  "api.settings.get": "Globale Einstellungen.",
+  "api.settings.whatsNew": "Die Neuigkeiten dieser Dashboard-Version in keinem Browser automatisch erneut anzeigen.",
+  "api.settings.logging": "Ändert die globale Protokollierungsstufe (Dienst, Infobereich, Plätze und Sunshine beim nächsten Start).",
+  "api.settings.windowsAppearance": "Akzentfarbe und heller/dunkler Windows-Modus des Konsolenbenutzers (Design „Windows“ im Dashboard).",
+  "api.settings.network": "Name und IP-Adressen dieses PCs im lokalen Netzwerk, um Moonlight oder einen Fernseher zu verbinden."
 }

@@ -959,5 +959,11 @@
   "api.updates.install": "Изтегля, проверява (размер и SHA-256 от GitHub) и инсталира безшумно новата версия. Услугата се рестартира и активните сесии и работни места се прекъсват.",
   "api.updates.installStatus": "Състояние на актуализацията от панела.",
   "api.power.shutdown.description": "Изпълнява `shutdown.exe /s /t <delay> /f`. Може да бъде отменено чрез /api/power/cancel, докато тече обратното броене.",
-  "api.power.restart.description": "Изпълнява `shutdown.exe /r /t <delay> /f`. Може да бъде отменено чрез /api/power/cancel, докато тече обратното броене."
+  "api.power.restart.description": "Изпълнява `shutdown.exe /r /t <delay> /f`. Може да бъде отменено чрез /api/power/cancel, докато тече обратното броене.",
+  "api.settings.theme": "Избраната в панела тема, използвана от HUD на сесиите.",
+  "api.settings.get": "Глобални настройки.",
+  "api.settings.whatsNew": "Не показвай автоматично отново новините за тази версия на панела в нито един браузър.",
+  "api.settings.logging": "Променя глобалното ниво на регистриране (услуга, системна област, работни места и Sunshine при следващото му стартиране).",
+  "api.settings.windowsAppearance": "Акцентният цвят и светлият/тъмният режим на Windows за потребителя на конзолата (темата „Windows“ в панела).",
+  "api.settings.network": "Името и IP адресите на този компютър в локалната мрежа за свързване с Moonlight или телевизор."
 }

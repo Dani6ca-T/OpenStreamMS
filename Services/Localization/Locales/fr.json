@@ -959,5 +959,11 @@
   "api.updates.install": "Télécharge, vérifie (taille et SHA-256 depuis GitHub) et installe silencieusement la nouvelle version. Le service redémarre et interrompt les sessions et postes actifs.",
   "api.updates.installStatus": "Progression de la mise à jour depuis le panneau.",
   "api.power.shutdown.description": "Exécute `shutdown.exe /s /t <delay> /f`. L'opération peut être annulée avec /api/power/cancel tant que le compte à rebours est actif.",
-  "api.power.restart.description": "Exécute `shutdown.exe /r /t <delay> /f`. L'opération peut être annulée avec /api/power/cancel tant que le compte à rebours est actif."
+  "api.power.restart.description": "Exécute `shutdown.exe /r /t <delay> /f`. L'opération peut être annulée avec /api/power/cancel tant que le compte à rebours est actif.",
+  "api.settings.theme": "Thème choisi dans le panneau et utilisé par le HUD des sessions.",
+  "api.settings.get": "Paramètres globaux.",
+  "api.settings.whatsNew": "Ne plus afficher automatiquement les nouveautés de cette version du panneau dans aucun navigateur.",
+  "api.settings.logging": "Modifie le niveau de journalisation global (service, zone de notification, postes et Sunshine lors de son prochain lancement).",
+  "api.settings.windowsAppearance": "Couleur d'accentuation et mode clair/sombre de Windows pour l'utilisateur de la console (thème « Windows » du panneau).",
+  "api.settings.network": "Nom et adresses IP locales de ce PC pour connecter Moonlight ou un téléviseur."
 }

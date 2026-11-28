@@ -959,5 +959,11 @@
   "api.updates.install": "Downloads, verifies (size and SHA-256 from GitHub), and silently installs the new version. The service restarts, interrupting active sessions and seats.",
   "api.updates.installStatus": "Update progress from the dashboard.",
   "api.power.shutdown.description": "Runs `shutdown.exe /s /t <delay> /f`. Can be cancelled with /api/power/cancel while the countdown is active.",
-  "api.power.restart.description": "Runs `shutdown.exe /r /t <delay> /f`. Can be cancelled with /api/power/cancel while the countdown is active."
+  "api.power.restart.description": "Runs `shutdown.exe /r /t <delay> /f`. Can be cancelled with /api/power/cancel while the countdown is active.",
+  "api.settings.theme": "Theme selected in the dashboard and used by session HUDs.",
+  "api.settings.get": "Global settings.",
+  "api.settings.whatsNew": "Do not automatically show this dashboard version's What's New again in any browser.",
+  "api.settings.logging": "Changes the global log level (service, tray, seats, and Sunshine when next relaunched).",
+  "api.settings.windowsAppearance": "Windows accent color and light/dark mode for the console user (the dashboard's “Windows” theme).",
+  "api.settings.network": "This PC's name and local network IP addresses for connecting Moonlight or a TV."
 }

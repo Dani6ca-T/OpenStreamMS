@@ -959,5 +959,11 @@
   "api.updates.install": "Stáhne, ověří (velikost a SHA-256 z GitHubu) a tiše nainstaluje novou verzi. Služba se restartuje a aktivní relace i stanoviště budou přerušeny.",
   "api.updates.installStatus": "Průběh aktualizace z ovládacího panelu.",
   "api.power.shutdown.description": "Spustí `shutdown.exe /s /t <delay> /f`. Během odpočítávání lze akci zrušit pomocí /api/power/cancel.",
-  "api.power.restart.description": "Spustí `shutdown.exe /r /t <delay> /f`. Během odpočítávání lze akci zrušit pomocí /api/power/cancel."
+  "api.power.restart.description": "Spustí `shutdown.exe /r /t <delay> /f`. Během odpočítávání lze akci zrušit pomocí /api/power/cancel.",
+  "api.settings.theme": "Téma zvolená v panelu, kterou používá HUD relací.",
+  "api.settings.get": "Globální nastavení.",
+  "api.settings.whatsNew": "Znovu automaticky nezobrazovat novinky této verze panelu v žádném prohlížeči.",
+  "api.settings.logging": "Změní globální úroveň protokolování (služba, oznamovací oblast, stanoviště a Sunshine při příštím spuštění).",
+  "api.settings.windowsAppearance": "Barva zvýraznění a světlý/tmavý režim Windows uživatele konzole (téma „Windows“ v panelu).",
+  "api.settings.network": "Název a IP adresy tohoto počítače v místní síti pro připojení Moonlight nebo televizoru."
 }
