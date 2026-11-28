@@ -959,5 +959,11 @@
   "api.updates.install": "新しいバージョンをダウンロードし、サイズと GitHub の SHA-256 を検証してサイレントインストールします。サービスが再起動し、実行中のセッションとシートは中断されます。",
   "api.updates.installStatus": "パネルからの更新の進行状況。",
   "api.power.shutdown.description": "`shutdown.exe /s /t <delay> /f` を実行します。カウントダウン中は /api/power/cancel でキャンセルできます。",
-  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f` を実行します。カウントダウン中は /api/power/cancel でキャンセルできます。"
+  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f` を実行します。カウントダウン中は /api/power/cancel でキャンセルできます。",
+  "api.settings.theme": "パネルで選択され、セッション HUD で使用されるテーマ。",
+  "api.settings.get": "全般設定。",
+  "api.settings.whatsNew": "このパネルバージョンの新機能を、どのブラウザーでも自動的に再表示しないようにします。",
+  "api.settings.logging": "グローバルログレベルを変更します（サービス、トレイ、シート、および次回起動時の Sunshine）。",
+  "api.settings.windowsAppearance": "コンソールユーザーの Windows のアクセントカラーとライト/ダークモード（パネルの「Windows」テーマ）。",
+  "api.settings.network": "Moonlight またはテレビを接続するための、この PC の名前とローカルネットワーク IP アドレス。"
 }

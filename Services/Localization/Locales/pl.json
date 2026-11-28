@@ -959,5 +959,11 @@
   "api.updates.install": "Pobiera, weryfikuje (rozmiar i SHA-256 z GitHuba) i po cichu instaluje nową wersję. Usługa uruchamia się ponownie, przerywając aktywne sesje i stanowiska.",
   "api.updates.installStatus": "Postęp aktualizacji z poziomu panelu.",
   "api.power.shutdown.description": "Uruchamia `shutdown.exe /s /t <delay> /f`. Operację można anulować przez /api/power/cancel, gdy trwa odliczanie.",
-  "api.power.restart.description": "Uruchamia `shutdown.exe /r /t <delay> /f`. Operację można anulować przez /api/power/cancel, gdy trwa odliczanie."
+  "api.power.restart.description": "Uruchamia `shutdown.exe /r /t <delay> /f`. Operację można anulować przez /api/power/cancel, gdy trwa odliczanie.",
+  "api.settings.theme": "Motyw wybrany w panelu i używany przez HUD sesji.",
+  "api.settings.get": "Ustawienia globalne.",
+  "api.settings.whatsNew": "Nie wyświetlaj ponownie automatycznie informacji o nowościach tej wersji panelu w żadnej przeglądarce.",
+  "api.settings.logging": "Zmienia globalny poziom rejestrowania (usługa, zasobnik, stanowiska i Sunshine przy następnym uruchomieniu).",
+  "api.settings.windowsAppearance": "Kolor akcentu i jasny/ciemny tryb systemu Windows użytkownika konsoli (motyw „Windows” panelu).",
+  "api.settings.network": "Nazwa i lokalne adresy IP tego komputera do połączenia z Moonlight lub telewizorem."
 }

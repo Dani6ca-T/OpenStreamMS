@@ -959,5 +959,11 @@
   "api.updates.install": "Letölti, ellenőrzi (méret és GitHub SHA-256), majd csendben telepíti az új verziót. A szolgáltatás újraindul, megszakítva az aktív munkameneteket és állomásokat.",
   "api.updates.installStatus": "A frissítés állapota a kezelőfelületről.",
   "api.power.shutdown.description": "A `shutdown.exe /s /t <delay> /f` parancsot futtatja. A visszaszámlálás alatt az /api/power/cancel végponttal megszakítható.",
-  "api.power.restart.description": "A `shutdown.exe /r /t <delay> /f` parancsot futtatja. A visszaszámlálás alatt az /api/power/cancel végponttal megszakítható."
+  "api.power.restart.description": "A `shutdown.exe /r /t <delay> /f` parancsot futtatja. A visszaszámlálás alatt az /api/power/cancel végponttal megszakítható.",
+  "api.settings.theme": "A panelen kiválasztott téma, amelyet a munkamenetek HUD-ja használ.",
+  "api.settings.get": "Globális beállítások.",
+  "api.settings.whatsNew": "Ne jelenjenek meg automatikusan újra a panel ezen verziójának újdonságai egyetlen böngészőben sem.",
+  "api.settings.logging": "Módosítja a globális naplózási szintet (szolgáltatás, tálca, állomások és a következő indításkor a Sunshine).",
+  "api.settings.windowsAppearance": "A konzolfelhasználó Windows kiemelőszíne és világos/sötét módja (a panel „Windows” témája).",
+  "api.settings.network": "A számítógép neve és helyi hálózati IP-címei a Moonlight vagy egy TV csatlakoztatásához."
 }

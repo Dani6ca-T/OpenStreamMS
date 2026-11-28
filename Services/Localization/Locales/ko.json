@@ -959,5 +959,11 @@
   "api.updates.install": "새 버전을 다운로드하고 크기와 GitHub SHA-256을 확인한 뒤 자동으로 설치합니다. 서비스가 다시 시작되며 실행 중인 세션과 좌석이 중단됩니다.",
   "api.updates.installStatus": "대시보드에서 확인하는 업데이트 진행 상태입니다.",
   "api.power.shutdown.description": "`shutdown.exe /s /t <delay> /f`를 실행합니다. 카운트다운이 진행 중일 때 /api/power/cancel로 취소할 수 있습니다.",
-  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f`를 실행합니다. 카운트다운이 진행 중일 때 /api/power/cancel로 취소할 수 있습니다."
+  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f`를 실행합니다. 카운트다운이 진행 중일 때 /api/power/cancel로 취소할 수 있습니다.",
+  "api.settings.theme": "대시보드에서 선택하며 세션 HUD에서 사용하는 테마입니다.",
+  "api.settings.get": "전역 설정입니다.",
+  "api.settings.whatsNew": "어떤 브라우저에서도 이 대시보드 버전의 새로운 기능을 자동으로 다시 표시하지 않습니다.",
+  "api.settings.logging": "전역 로그 수준을 변경합니다(서비스, 트레이, 좌석 및 다음 실행 시 Sunshine).",
+  "api.settings.windowsAppearance": "콘솔 사용자의 Windows 강조 색상 및 라이트/다크 모드(대시보드의 'Windows' 테마)입니다.",
+  "api.settings.network": "Moonlight 또는 TV 연결에 사용할 이 PC의 이름과 로컬 네트워크 IP 주소입니다."
 }
