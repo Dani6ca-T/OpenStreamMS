@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "Търсенето на HID контролери е неуспешно: {0}",
   "hud.hotkeyUnavailable": "Ctrl+Alt+H не може да бъде регистриран (грешка {0}); комбинацията Guide + Back остава налична.",
   "hud.webView2Unavailable": "WebView2 не е наличен: {0}",
-  "hud.backdropCaptureFailed": "Няма екранна снимка за фона: {0}"
+  "hud.backdropCaptureFailed": "Няма екранна снимка за фона: {0}",
+  "service.webAvailable": "Уеб интерфейсът е достъпен на http://localhost:{0}.",
+  "service.apiDocsAvailable": "Документацията на API е достъпна на http://localhost:{0}/scalar/v1.",
+  "service.executablePathUnavailable": "Не може да се определи пътят до изпълнимия файл."
 }
