@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 ist nicht verfügbar; das Bedienfeld wird im Standardbrowser geöffnet: {0}",
   "app.externalOpenFailed": "{0} konnte nicht geöffnet werden: {1}",
   "app.themeApplyFailed": "Das Fensterthema konnte nicht angewendet werden: {0}",
-  "processInSession.waitTimeout": "Zeitüberschreitung bei WaitForSingleObject nach {0} ms für „{1}“"
+  "processInSession.waitTimeout": "Zeitüberschreitung bei WaitForSingleObject nach {0} ms für „{1}“",
+  "metrics.sampleStarted": "Nutzungsmessung gestartet (Bedienfeld geöffnet).",
+  "metrics.sampleStopped": "Nutzungsmessung gestoppt (niemand sieht sich das Bedienfeld an).",
+  "metrics.sampleFailed": "Systemauslastung konnte nicht gemessen werden: {0}",
+  "metrics.countersUnavailable": "Leistungsindikatoren sind nicht verfügbar: {0}",
+  "hud.controllerDetected": "Controller {0} erkannt: Share + Options (1 s) oder PS + Share öffnet das HUD.",
+  "hud.controllerScanFailed": "HID-Controller konnten nicht gesucht werden: {0}",
+  "hud.hotkeyUnavailable": "Ctrl+Alt+H konnte nicht registriert werden (Fehler {0}); Guide + Back bleibt verfügbar.",
+  "hud.webView2Unavailable": "WebView2 ist nicht verfügbar: {0}",
+  "hud.backdropCaptureFailed": "Für den Hintergrund ist keine Bildschirmaufnahme verfügbar: {0}"
 }
