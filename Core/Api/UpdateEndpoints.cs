@@ -18,10 +18,10 @@ public static class UpdateEndpoints
         var group = app.MapGroup("/api/updates").WithTags("Updates");
 
         group.MapGet("/", async (UpdateChecker u) => TypedResults.Ok(await u.CheckAsync()))
-             .WithSummary("Versión instalada y la última publicada. Mira en GitHub como mucho cada 6 h, y solo si está activado.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.updates.status"));
 
         group.MapPost("/check", async (UpdateChecker u) => TypedResults.Ok(await u.CheckAsync(force: true)))
-             .WithSummary("Mira ahora en GitHub si hay versión nueva, aunque la comprobación automática esté desactivada.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.updates.check"));
 
         group.MapPut("/settings", (UpdateSettingsRequest req, ServiceConfig cfg, UpdateChecker u) =>
              {
@@ -34,17 +34,16 @@ public static class UpdateEndpoints
                  if (changed) cfg.Save();
                  return Results.Ok(u.Status());
              })
-             .WithSummary("Activa o desactiva la comprobación automática, o deja de anunciar una versión en la barra.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.updates.settings"));
 
         group.MapPost("/install", (InstallUpdateRequest req, UpdateInstaller installer) =>
                  installer.Start(req.Version) is { } error
                      ? Results.Conflict(new { error })
                      : Results.Accepted("/api/updates/install", installer.Status))
-             .WithSummary("Descarga, comprueba (tamaño y SHA-256 de GitHub) e instala en silencio la versión nueva. " +
-                          "El servicio se reinicia: se cortan las sesiones y los puestos en marcha.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.updates.install"));
 
         group.MapGet("/install", (UpdateInstaller installer) => TypedResults.Ok(installer.Status))
-             .WithSummary("Cómo va la actualización desde el panel.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.updates.installStatus"));
 
         return app;
     }

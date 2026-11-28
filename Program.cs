@@ -175,8 +175,12 @@ static async Task RunService(string[] args)
             var localized = context.Description.ActionDescriptor.EndpointMetadata
                 .OfType<LocalizedOpenApiSummary>().FirstOrDefault();
             if (localized is not null)
-                operation.Summary = BackendText.GetForCulture(
-                    RequestCulture.GetCatalogCodeOrSystem(), localized.Key);
+            {
+                var culture = RequestCulture.GetCatalogCodeOrSystem();
+                operation.Summary = BackendText.GetForCulture(culture, localized.SummaryKey);
+                if (localized.DescriptionKey is not null)
+                    operation.Description = BackendText.GetForCulture(culture, localized.DescriptionKey);
+            }
             return Task.CompletedTask;
         });
     });
