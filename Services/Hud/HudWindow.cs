@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using OpenStreamMS.Services.Localization;
 
 namespace OpenStreamMS.Services.Hud;
 
@@ -87,7 +88,7 @@ internal sealed class HudWindow : Form
     {
         base.OnHandleCreated(e);
         _hotkey = RegisterHotKey(Handle, HotkeyId, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, (uint)Keys.H);
-        if (!_hotkey) Logger.Warning($"[HUD] No se pudo registrar Ctrl+Alt+H (error {Marshal.GetLastWin32Error()}); queda Guía + Back.");
+        if (!_hotkey) Logger.Warning(BackendText.Get("hud.hotkeyUnavailable", Marshal.GetLastWin32Error()));
     }
 
     protected override void WndProc(ref Message m)
@@ -156,7 +157,7 @@ internal sealed class HudWindow : Form
         }
         catch (Exception ex)
         {
-            Logger.Warning($"[HUD] WebView2 no disponible: {ex.Message}");
+            Logger.Warning(BackendText.Get("hud.webView2Unavailable", ex.Message));
             return;
         }
         if (web != _web) return;   // se liberó mientras arrancaba
@@ -220,7 +221,7 @@ internal sealed class HudWindow : Form
         catch (Exception ex)
         {
             _backdrop = null;
-            Logger.Warning($"[HUD] Sin captura para el fondo: {ex.Message}");
+            Logger.Warning(BackendText.Get("hud.backdropCaptureFailed", ex.Message));
         }
         _backdropVersion++;
     }
