@@ -892,5 +892,8 @@
   "ext.format.appsLimit": "{0}: no more than {1} apps are allowed",
   "ext.format.appName": "{0}: every app must have a name of no more than {1} characters",
   "ext.format.panelTitle": "{0}: panel.title is required and must be no longer than {1} characters",
-  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package"
+  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
+  "app.webView2Unavailable": "WebView2를 사용할 수 없어 기본 브라우저에서 패널을 엽니다: {0}",
+  "app.externalOpenFailed": "{0}을(를) 열 수 없습니다: {1}",
+  "app.themeApplyFailed": "창 테마를 적용할 수 없습니다: {0}"
 }
