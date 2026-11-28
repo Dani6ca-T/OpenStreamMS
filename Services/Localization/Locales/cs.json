@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 není k dispozici; panel se otevře ve výchozím prohlížeči: {0}",
   "app.externalOpenFailed": "Nepodařilo se otevřít {0}: {1}",
   "app.themeApplyFailed": "Nepodařilo se použít motiv okna: {0}",
-  "processInSession.waitTimeout": "Čekání WaitForSingleObject vypršelo po {0} ms pro „{1}“"
+  "processInSession.waitTimeout": "Čekání WaitForSingleObject vypršelo po {0} ms pro „{1}“",
+  "metrics.sampleStarted": "Měření využití bylo spuštěno (panel je otevřený).",
+  "metrics.sampleStopped": "Měření využití bylo zastaveno (panel nikdo nesleduje).",
+  "metrics.sampleFailed": "Nepodařilo se změřit využití systému: {0}",
+  "metrics.countersUnavailable": "Čítače výkonu nejsou k dispozici: {0}",
+  "hud.controllerDetected": "Byl rozpoznán ovladač {0}: Share + Options (1 s) nebo PS + Share otevře HUD.",
+  "hud.controllerScanFailed": "Nepodařilo se vyhledat HID ovladače: {0}",
+  "hud.hotkeyUnavailable": "Nepodařilo se zaregistrovat Ctrl+Alt+H (chyba {0}); kombinace Guide + Back zůstává dostupná.",
+  "hud.webView2Unavailable": "WebView2 není k dispozici: {0}",
+  "hud.backdropCaptureFailed": "Pro pozadí není k dispozici snímek obrazovky: {0}"
 }
