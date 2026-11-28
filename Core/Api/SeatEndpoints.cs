@@ -1,3 +1,4 @@
+using OpenStreamMS.Services.Localization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using OpenStreamMS.Services.Seats;
 
