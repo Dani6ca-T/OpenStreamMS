@@ -892,5 +892,8 @@
   "ext.format.appsLimit": "{0}: no more than {1} apps are allowed",
   "ext.format.appName": "{0}: every app must have a name of no more than {1} characters",
   "ext.format.panelTitle": "{0}: panel.title is required and must be no longer than {1} characters",
-  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package"
+  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
+  "app.webView2Unavailable": "O WebView2 não está disponível; a abrir o painel no navegador predefinido: {0}",
+  "app.externalOpenFailed": "Não foi possível abrir {0}: {1}",
+  "app.themeApplyFailed": "Não foi possível aplicar o tema da janela: {0}"
 }
