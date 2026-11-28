@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 недоступний; панель буде відкрито у браузері за замовчуванням: {0}",
   "app.externalOpenFailed": "Не вдалося відкрити {0}: {1}",
   "app.themeApplyFailed": "Не вдалося застосувати тему вікна: {0}",
-  "processInSession.waitTimeout": "Час очікування WaitForSingleObject вичерпано через {0} мс для «{1}»"
+  "processInSession.waitTimeout": "Час очікування WaitForSingleObject вичерпано через {0} мс для «{1}»",
+  "metrics.sampleStarted": "Збір даних про використання запущено (панель відкрита).",
+  "metrics.sampleStopped": "Збір даних про використання зупинено (панель ніхто не переглядає).",
+  "metrics.sampleFailed": "Не вдалося виміряти використання системи: {0}",
+  "metrics.countersUnavailable": "Лічильники продуктивності недоступні: {0}",
+  "hud.controllerDetected": "Виявлено контролер {0}: Share + Options (1 с) або PS + Share відкриває HUD.",
+  "hud.controllerScanFailed": "Не вдалося знайти HID-контролери: {0}",
+  "hud.hotkeyUnavailable": "Не вдалося зареєструвати Ctrl+Alt+H (помилка {0}); комбінація Guide + Back залишається доступною.",
+  "hud.webView2Unavailable": "WebView2 недоступний: {0}",
+  "hud.backdropCaptureFailed": "Немає знімка екрана для тла: {0}"
 }
