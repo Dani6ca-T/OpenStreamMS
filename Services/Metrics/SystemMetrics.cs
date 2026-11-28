@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using OpenStreamMS.Core.Api;
 using Timer = System.Threading.Timer;
+using OpenStreamMS.Services.Localization;
 
 namespace OpenStreamMS.Services.Metrics;
 
@@ -52,7 +53,7 @@ public sealed class SystemMetrics(StreamSessionService sessions) : IDisposable
             if (_timer is null)
             {
                 _timer = new Timer(_ => Sample(), null, TimeSpan.Zero, Interval);
-                Logger.Log("[Metrics] Muestreo de uso iniciado (panel abierto).");
+                Logger.Log(BackendText.Get("metrics.sampleStarted"));
             }
             return _last;
         }
@@ -67,7 +68,7 @@ public sealed class SystemMetrics(StreamSessionService sessions) : IDisposable
                 _timer?.Dispose();
                 _timer = null;
                 _procCpu.Clear();
-                Logger.Log("[Metrics] Muestreo de uso parado (nadie mira el panel).");
+                Logger.Log(BackendText.Get("metrics.sampleStopped"));
                 return;
             }
         }
@@ -135,7 +136,7 @@ public sealed class SystemMetrics(StreamSessionService sessions) : IDisposable
         }
         catch (Exception ex)
         {
-            Logger.Warning($"[Metrics] No se pudo medir el uso: {ex.Message}");
+            Logger.Warning(BackendText.Get("metrics.sampleFailed", ex.Message));
         }
     }
 
@@ -271,7 +272,7 @@ public sealed class SystemMetrics(StreamSessionService sessions) : IDisposable
             catch (Exception ex)
             {
                 _ok = false;
-                Logger.Warning($"[Metrics] Contadores de rendimiento no disponibles: {ex.Message}");
+                Logger.Warning(BackendText.Get("metrics.countersUnavailable", ex.Message));
             }
         }
 
