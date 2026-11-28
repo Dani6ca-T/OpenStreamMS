@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Do not automatically show this dashboard version's What's New again in any browser.",
   "api.settings.logging": "Changes the global log level (service, tray, seats, and Sunshine when next relaunched).",
   "api.settings.windowsAppearance": "Windows accent color and light/dark mode for the console user (the dashboard's “Windows” theme).",
-  "api.settings.network": "This PC's name and local network IP addresses for connecting Moonlight or a TV."
+  "api.settings.network": "This PC's name and local network IP addresses for connecting Moonlight or a TV.",
+  "api.diagnostics.bundle": "Downloads a diagnostic ZIP file."
 }

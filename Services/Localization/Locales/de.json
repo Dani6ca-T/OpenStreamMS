@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Die Neuigkeiten dieser Dashboard-Version in keinem Browser automatisch erneut anzeigen.",
   "api.settings.logging": "Ändert die globale Protokollierungsstufe (Dienst, Infobereich, Plätze und Sunshine beim nächsten Start).",
   "api.settings.windowsAppearance": "Akzentfarbe und heller/dunkler Windows-Modus des Konsolenbenutzers (Design „Windows“ im Dashboard).",
-  "api.settings.network": "Name und IP-Adressen dieses PCs im lokalen Netzwerk, um Moonlight oder einen Fernseher zu verbinden."
+  "api.settings.network": "Name und IP-Adressen dieses PCs im lokalen Netzwerk, um Moonlight oder einen Fernseher zu verbinden.",
+  "api.diagnostics.bundle": "Lädt ein Diagnose-ZIP herunter."
 }

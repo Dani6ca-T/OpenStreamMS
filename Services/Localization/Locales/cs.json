@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Znovu automaticky nezobrazovat novinky této verze panelu v žádném prohlížeči.",
   "api.settings.logging": "Změní globální úroveň protokolování (služba, oznamovací oblast, stanoviště a Sunshine při příštím spuštění).",
   "api.settings.windowsAppearance": "Barva zvýraznění a světlý/tmavý režim Windows uživatele konzole (téma „Windows“ v panelu).",
-  "api.settings.network": "Název a IP adresy tohoto počítače v místní síti pro připojení Moonlight nebo televizoru."
+  "api.settings.network": "Název a IP adresy tohoto počítače v místní síti pro připojení Moonlight nebo televizoru.",
+  "api.diagnostics.bundle": "Stáhne diagnostický soubor ZIP."
 }
