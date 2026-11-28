@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "API 문서를 http://localhost:{0}/scalar/v1에서 사용할 수 있습니다.",
   "service.executablePathUnavailable": "실행 파일 경로를 확인할 수 없습니다.",
   "rdp.freeRdpExecutableNotFound": "FreeRDP 실행 파일을 찾을 수 없습니다: {0}",
-  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings 호출에 실패했습니다."
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings 호출에 실패했습니다.",
+  "api.document.description": "OpenStreamMS, 스트리밍 세션 및 로컬 좌석을 관리하는 REST API입니다.",
+  "api.seats.list": "로컬 좌석 목록을 반환합니다.",
+  "api.seats.inventory": "좌석에 할당할 수 있는 모니터, 오디오 출력, 마이크 및 사용 가능한 USB 장치입니다(?seatId=를 지정하면 해당 좌석의 장치도 포함됩니다).",
+  "api.seats.identifyMonitor": "이 모니터에 OpenStreamMS 로고를 몇 초 동안 표시합니다.",
+  "api.seats.identifyAudio": "이 오디오 출력으로 알림음을 재생합니다.",
+  "api.seats.identifyMic": "이전 요청 이후의 마이크 레벨(0..1)입니다. 서비스는 좌석의 RDP 클라이언트와 동일한 방식으로 마이크를 엽니다. 여기서 오류가 발생하면 좌석에서도 마이크를 사용할 수 없습니다.",
+  "api.seats.identifyInput": "방금 입력된 장치의 USB 포트입니다. 조회를 반복하면 감지가 계속 활성화됩니다.",
+  "api.seats.create": "좌석을 만듭니다.",
+  "api.seats.update": "좌석을 편집합니다. 실행 중에는 이름과 자동 시작 설정만 변경할 수 있습니다.",
+  "api.seats.autostart": "좌석의 자동 시작 설정을 변경합니다(좌석이 실행 중일 때도 가능).",
+  "api.seats.delete": "좌석을 삭제합니다.",
+  "api.seats.start": "좌석을 시작합니다. 세션을 구성하고 모니터를 활성화합니다.",
+  "api.seats.stop": "좌석을 중지하고 모니터를 데스크톱에서 제거합니다."
 }

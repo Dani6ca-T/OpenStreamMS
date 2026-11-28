@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "Dokumentacja API jest dostępna pod adresem http://localhost:{0}/scalar/v1.",
   "service.executablePathUnavailable": "Nie można ustalić ścieżki do pliku wykonywalnego.",
   "rdp.freeRdpExecutableNotFound": "Nie znaleziono pliku wykonywalnego FreeRDP: {0}",
-  "rdp.displayFrequencyEnumFailed": "Wywołanie EnumDisplaySettings nie powiodło się."
+  "rdp.displayFrequencyEnumFailed": "Wywołanie EnumDisplaySettings nie powiodło się.",
+  "api.document.description": "REST API do zarządzania OpenStreamMS, sesjami strumieniowania i lokalnymi stanowiskami.",
+  "api.seats.list": "Wyświetla listę lokalnych stanowisk.",
+  "api.seats.inventory": "Monitory, wyjścia audio, mikrofony i wolne urządzenia USB dostępne do przypisania do stanowiska (parametr ?seatId= uwzględnia również urządzenia tego stanowiska).",
+  "api.seats.identifyMonitor": "Wyświetla logo OpenStreamMS na tym monitorze przez kilka sekund.",
+  "api.seats.identifyAudio": "Odtwarza sygnał dźwiękowy przez to wyjście audio.",
+  "api.seats.identifyMic": "Poziom mikrofonu (0..1) od poprzedniego żądania. Usługa otwiera go tak samo jak klient RDP stanowiska; błąd oznacza, że stanowisko również nie będzie miało mikrofonu.",
+  "api.seats.identifyInput": "Porty USB urządzeń, które właśnie naciśnięto. Odpytanie utrzymuje nasłuchiwanie.",
+  "api.seats.create": "Tworzy stanowisko.",
+  "api.seats.update": "Edytuje stanowisko. Gdy jest uruchomione, można zmienić tylko nazwę i autostart.",
+  "api.seats.autostart": "Zmienia autostart stanowiska (również podczas jego działania).",
+  "api.seats.delete": "Usuwa stanowisko.",
+  "api.seats.start": "Uruchamia stanowisko: konfiguruje sesję i aktywuje monitor.",
+  "api.seats.stop": "Zatrzymuje stanowisko i usuwa jego monitor z pulpitu."
 }

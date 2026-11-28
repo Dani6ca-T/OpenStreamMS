@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "La documentazione API è disponibile all’indirizzo http://localhost:{0}/scalar/v1.",
   "service.executablePathUnavailable": "Impossibile determinare il percorso del file eseguibile.",
   "rdp.freeRdpExecutableNotFound": "File eseguibile di FreeRDP non trovato: {0}",
-  "rdp.displayFrequencyEnumFailed": "Chiamata a EnumDisplaySettings non riuscita."
+  "rdp.displayFrequencyEnumFailed": "Chiamata a EnumDisplaySettings non riuscita.",
+  "api.document.description": "API REST per gestire OpenStreamMS, le sessioni di streaming e le postazioni locali.",
+  "api.seats.list": "Elenca le postazioni locali.",
+  "api.seats.inventory": "Monitor, uscite audio, microfoni e dispositivi USB liberi da assegnare a una postazione (con ?seatId= vengono inclusi anche i dispositivi di quella postazione).",
+  "api.seats.identifyMonitor": "Mostra il logo di OpenStreamMS su questo monitor per alcuni secondi.",
+  "api.seats.identifyAudio": "Riproduce un avviso tramite questa uscita audio.",
+  "api.seats.identifyMic": "Livello del microfono (0..1) dalla richiesta precedente. Il servizio lo apre come il client RDP della postazione; un errore qui significa che anche la postazione resterà senza microfono.",
+  "api.seats.identifyInput": "Porte USB dei dispositivi appena premuti. La richiesta mantiene attivo l'ascolto.",
+  "api.seats.create": "Crea una postazione.",
+  "api.seats.update": "Modifica una postazione. Quando è accesa, è possibile modificare solo il nome e l'avvio automatico.",
+  "api.seats.autostart": "Modifica l'avvio automatico della postazione (anche quando è accesa).",
+  "api.seats.delete": "Elimina una postazione.",
+  "api.seats.start": "Avvia la postazione: configura la sessione e attiva il monitor.",
+  "api.seats.stop": "Arresta la postazione e rimuove il suo monitor dal desktop."
 }

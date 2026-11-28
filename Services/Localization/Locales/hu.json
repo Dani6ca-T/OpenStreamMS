@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "Az API dokumentációja itt érhető el: http://localhost:{0}/scalar/v1.",
   "service.executablePathUnavailable": "Nem sikerült meghatározni a végrehajtható fájl elérési útját.",
   "rdp.freeRdpExecutableNotFound": "A FreeRDP futtatható fájl nem található: {0}",
-  "rdp.displayFrequencyEnumFailed": "Az EnumDisplaySettings hívás sikertelen."
+  "rdp.displayFrequencyEnumFailed": "Az EnumDisplaySettings hívás sikertelen.",
+  "api.document.description": "REST API az OpenStreamMS, a streamelési munkamenetek és a helyi állomások kezeléséhez.",
+  "api.seats.list": "Felsorolja a helyi állomásokat.",
+  "api.seats.inventory": "Az állomáshoz rendelhető monitorok, hangkimenetek, mikrofonok és szabad USB-eszközök (?seatId= esetén az adott állomás eszközei is szerepelnek).",
+  "api.seats.identifyMonitor": "Néhány másodpercre megjeleníti az OpenStreamMS logóját ezen a monitoron.",
+  "api.seats.identifyAudio": "Értesítési hangot játszik le ezen a hangkimeneten.",
+  "api.seats.identifyMic": "A mikrofon szintje (0..1) az előző lekérdezés óta. A szolgáltatás ugyanúgy nyitja meg, mint az állomás RDP-kliense; az itt jelentkező hiba azt jelenti, hogy az állomásnak sem lesz mikrofonja.",
+  "api.seats.identifyInput": "Az imént megnyomott eszközök USB-portjai. A lekérdezés aktívan tartja a figyelőt.",
+  "api.seats.create": "Állomást hoz létre.",
+  "api.seats.update": "Szerkeszti az állomást. Bekapcsolt állapotban csak a név és az automatikus indítás módosítható.",
+  "api.seats.autostart": "Módosítja az állomás automatikus indítását (bekapcsolt állapotban is).",
+  "api.seats.delete": "Törli az állomást.",
+  "api.seats.start": "Elindítja az állomást: beállítja a munkamenetet és aktiválja a monitort.",
+  "api.seats.stop": "Leállítja az állomást, és eltávolítja a monitorát az asztalról."
 }

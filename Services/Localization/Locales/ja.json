@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "API ドキュメントを http://localhost:{0}/scalar/v1 で利用できます。",
   "service.executablePathUnavailable": "実行ファイルのパスを取得できませんでした。",
   "rdp.freeRdpExecutableNotFound": "FreeRDP の実行ファイルが見つかりません: {0}",
-  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings に失敗しました。"
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings に失敗しました。",
+  "api.document.description": "OpenStreamMS、ストリーミングセッション、およびローカルシートを管理する REST API。",
+  "api.seats.list": "ローカルシートの一覧を取得します。",
+  "api.seats.inventory": "シートに割り当て可能なモニター、オーディオ出力、マイク、空き USB デバイス（?seatId= を指定すると、そのシートのデバイスも含みます）。",
+  "api.seats.identifyMonitor": "このモニターに OpenStreamMS のロゴを数秒間表示します。",
+  "api.seats.identifyAudio": "このオーディオ出力から通知音を再生します。",
+  "api.seats.identifyMic": "前回のリクエスト以降のマイクレベル（0..1）。サービスはシートの RDP クライアントと同様にマイクを開きます。ここでエラーになる場合、シートでもマイクを使用できません。",
+  "api.seats.identifyInput": "直前に操作されたデバイスの USB ポート。ポーリングにより監視を継続します。",
+  "api.seats.create": "シートを作成します。",
+  "api.seats.update": "シートを編集します。起動中に変更できるのは名前と自動起動設定のみです。",
+  "api.seats.autostart": "シートの自動起動設定を変更します（起動中でも変更可能）。",
+  "api.seats.delete": "シートを削除します。",
+  "api.seats.start": "シートを起動します。セッションを調整し、モニターを有効にします。",
+  "api.seats.stop": "シートを停止し、モニターをデスクトップから取り外します。"
 }
