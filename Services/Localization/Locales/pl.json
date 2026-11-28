@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "Brak zrzutu ekranu do użycia jako tło: {0}",
   "service.webAvailable": "Interfejs WWW jest dostępny pod adresem http://localhost:{0}.",
   "service.apiDocsAvailable": "Dokumentacja API jest dostępna pod adresem http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "Nie można ustalić ścieżki do pliku wykonywalnego."
+  "service.executablePathUnavailable": "Nie można ustalić ścieżki do pliku wykonywalnego.",
+  "rdp.freeRdpExecutableNotFound": "Nie znaleziono pliku wykonywalnego FreeRDP: {0}",
+  "rdp.displayFrequencyEnumFailed": "Wywołanie EnumDisplaySettings nie powiodło się."
 }
