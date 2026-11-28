@@ -892,5 +892,8 @@
   "ext.format.appsLimit": "{0}: アプリは最大 {1} 個です",
   "ext.format.appName": "{0}: 各アプリには {1} 文字以内の名前が必要です",
   "ext.format.panelTitle": "{0}: panel.title は必須で、{1} 文字以内にしてください",
-  "ext.format.scriptPath": "{0}: パッケージ内の .ps1 ファイルへの安全な相対パスである必要があります"
+  "ext.format.scriptPath": "{0}: パッケージ内の .ps1 ファイルへの安全な相対パスである必要があります",
+  "app.webView2Unavailable": "WebView2 を利用できません。既定のブラウザーでパネルを開きます: {0}",
+  "app.externalOpenFailed": "{0} を開けませんでした: {1}",
+  "app.themeApplyFailed": "ウィンドウのテーマを適用できませんでした: {0}"
 }
