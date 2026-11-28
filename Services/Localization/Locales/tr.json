@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "API belgeleri http://localhost:{0}/scalar/v1 adresinde kullanılabilir.",
   "service.executablePathUnavailable": "Çalıştırılabilir dosyanın yolu belirlenemedi.",
   "rdp.freeRdpExecutableNotFound": "FreeRDP yürütülebilir dosyası bulunamadı: {0}",
-  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings çağrısı başarısız oldu."
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings çağrısı başarısız oldu.",
+  "api.document.description": "OpenStreamMS, akış oturumları ve yerel koltukları yönetmek için REST API.",
+  "api.seats.list": "Yerel koltukları listeler.",
+  "api.seats.inventory": "Bir koltuğa atanabilecek monitörler, ses çıkışları, mikrofonlar ve boş USB aygıtları (?seatId= ile o koltuğa atanmış aygıtlar da dahil edilir).",
+  "api.seats.identifyMonitor": "Bu monitörde OpenStreamMS logosunu birkaç saniye gösterir.",
+  "api.seats.identifyAudio": "Bu ses çıkışından bir bildirim sesi çalar.",
+  "api.seats.identifyMic": "Önceki isteğin ardından mikrofon seviyesi (0..1). Hizmet mikrofonu koltuğun RDP istemcisiyle aynı şekilde açar; burada hata oluşması koltuğun da mikrofon kullanamayacağı anlamına gelir.",
+  "api.seats.identifyInput": "Az önce basılan aygıtların USB bağlantı noktaları. Sorgulama dinlemeyi etkin tutar.",
+  "api.seats.create": "Bir koltuk oluşturur.",
+  "api.seats.update": "Bir koltuğu düzenler. Çalışırken yalnızca adı ve otomatik başlatma ayarı değiştirilebilir.",
+  "api.seats.autostart": "Koltuğun otomatik başlatma ayarını değiştirir (koltuk çalışırken de).",
+  "api.seats.delete": "Bir koltuğu siler.",
+  "api.seats.start": "Koltuğu başlatır: oturumu yapılandırır ve monitörünü etkinleştirir.",
+  "api.seats.stop": "Koltuğu durdurur ve monitörünü masaüstünden kaldırır."
 }

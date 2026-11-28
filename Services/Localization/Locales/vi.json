@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "Tài liệu API khả dụng tại http://localhost:{0}/scalar/v1.",
   "service.executablePathUnavailable": "Không thể xác định đường dẫn đến tệp thực thi.",
   "rdp.freeRdpExecutableNotFound": "Không tìm thấy tệp thực thi FreeRDP: {0}",
-  "rdp.displayFrequencyEnumFailed": "Không thể thực hiện EnumDisplaySettings."
+  "rdp.displayFrequencyEnumFailed": "Không thể thực hiện EnumDisplaySettings.",
+  "api.document.description": "REST API để quản lý OpenStreamMS, các phiên phát trực tuyến và các chỗ máy cục bộ.",
+  "api.seats.list": "Liệt kê các chỗ máy cục bộ.",
+  "api.seats.inventory": "Màn hình, đầu ra âm thanh, micrô và thiết bị USB còn trống có thể gán cho một chỗ máy (khi có ?seatId=, các thiết bị của chỗ máy đó cũng được đưa vào).",
+  "api.seats.identifyMonitor": "Hiển thị logo OpenStreamMS trên màn hình này trong vài giây.",
+  "api.seats.identifyAudio": "Phát âm báo qua đầu ra âm thanh này.",
+  "api.seats.identifyMic": "Mức micrô (0..1) kể từ yêu cầu trước. Dịch vụ mở micrô giống như máy khách RDP của chỗ máy; nếu có lỗi ở đây thì chỗ máy cũng sẽ không có micrô.",
+  "api.seats.identifyInput": "Các cổng USB của thiết bị vừa được nhấn. Việc truy vấn sẽ duy trì lắng nghe.",
+  "api.seats.create": "Tạo một chỗ máy.",
+  "api.seats.update": "Chỉnh sửa chỗ máy. Khi đang bật, chỉ có thể thay đổi tên và tùy chọn tự khởi động.",
+  "api.seats.autostart": "Thay đổi tùy chọn tự khởi động của chỗ máy (kể cả khi đang bật).",
+  "api.seats.delete": "Xóa một chỗ máy.",
+  "api.seats.start": "Khởi động chỗ máy: cấu hình phiên và kích hoạt màn hình.",
+  "api.seats.stop": "Dừng chỗ máy và gỡ màn hình của nó khỏi màn hình nền."
 }

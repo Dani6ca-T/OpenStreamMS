@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "API-dokumentationen är tillgänglig på http://localhost:{0}/scalar/v1.",
   "service.executablePathUnavailable": "Det gick inte att fastställa sökvägen till den körbara filen.",
   "rdp.freeRdpExecutableNotFound": "FreeRDP-programfilen kunde inte hittas: {0}",
-  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings misslyckades."
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings misslyckades.",
+  "api.document.description": "REST-API för att hantera OpenStreamMS, strömningssessioner och lokala platser.",
+  "api.seats.list": "Visar en lista över lokala platser.",
+  "api.seats.inventory": "Bildskärmar, ljudutgångar, mikrofoner och lediga USB-enheter som kan tilldelas en plats (med ?seatId= inkluderas även enheterna för den platsen).",
+  "api.seats.identifyMonitor": "Visar OpenStreamMS-logotypen på den här bildskärmen i några sekunder.",
+  "api.seats.identifyAudio": "Spelar upp en avisering via den här ljudutgången.",
+  "api.seats.identifyMic": "Mikrofonens nivå (0..1) sedan föregående begäran. Tjänsten öppnar den på samma sätt som platsens RDP-klient; ett fel här innebär att platsen inte heller får någon mikrofon.",
+  "api.seats.identifyInput": "USB-portar för enheter som just trycktes på. Frågorna håller avlyssningen aktiv.",
+  "api.seats.create": "Skapar en plats.",
+  "api.seats.update": "Redigerar en plats. När den är igång kan endast namn och automatisk start ändras.",
+  "api.seats.autostart": "Ändrar platsens inställning för automatisk start (även när platsen är igång).",
+  "api.seats.delete": "Tar bort en plats.",
+  "api.seats.start": "Startar platsen: konfigurerar sessionen och aktiverar dess bildskärm.",
+  "api.seats.stop": "Stoppar platsen och tar bort dess bildskärm från skrivbordet."
 }

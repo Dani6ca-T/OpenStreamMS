@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "API 文档可通过 http://localhost:{0}/scalar/v1 访问。",
   "service.executablePathUnavailable": "无法确定可执行文件的路径。",
   "rdp.freeRdpExecutableNotFound": "未找到 FreeRDP 可执行文件：{0}",
-  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings 调用失败。"
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings 调用失败。",
+  "api.document.description": "用于管理 OpenStreamMS、串流会话和本地席位的 REST API。",
+  "api.seats.list": "列出本地席位。",
+  "api.seats.inventory": "可分配给席位的显示器、音频输出、麦克风和空闲 USB 设备（指定 ?seatId= 时也会包含该席位的设备）。",
+  "api.seats.identifyMonitor": "在此显示器上显示 OpenStreamMS 徽标数秒。",
+  "api.seats.identifyAudio": "通过此音频输出播放提示音。",
+  "api.seats.identifyMic": "自上次请求以来的麦克风音量（0..1）。服务以与席位 RDP 客户端相同的方式打开麦克风；此处出错意味着席位也无法使用麦克风。",
+  "api.seats.identifyInput": "刚刚按下的设备所对应的 USB 端口。持续查询可保持监听。",
+  "api.seats.create": "创建席位。",
+  "api.seats.update": "编辑席位。席位运行时只能更改名称和自动启动设置。",
+  "api.seats.autostart": "更改席位的自动启动设置（席位运行时也可更改）。",
+  "api.seats.delete": "删除席位。",
+  "api.seats.start": "启动席位：配置会话并启用其显示器。",
+  "api.seats.stop": "停止席位并将其显示器从桌面移除。"
 }
