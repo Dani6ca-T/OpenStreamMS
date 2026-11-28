@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "Det gick inte att söka efter HID-handkontroller: {0}",
   "hud.hotkeyUnavailable": "Det gick inte att registrera Ctrl+Alt+H (fel {0}); Guide + Back är fortfarande tillgängligt.",
   "hud.webView2Unavailable": "WebView2 är inte tillgängligt: {0}",
-  "hud.backdropCaptureFailed": "Ingen skärmbild är tillgänglig för bakgrunden: {0}"
+  "hud.backdropCaptureFailed": "Ingen skärmbild är tillgänglig för bakgrunden: {0}",
+  "service.webAvailable": "Webbgränssnittet är tillgängligt på http://localhost:{0}.",
+  "service.apiDocsAvailable": "API-dokumentationen är tillgänglig på http://localhost:{0}/scalar/v1.",
+  "service.executablePathUnavailable": "Det gick inte att fastställa sökvägen till den körbara filen."
 }
