@@ -115,7 +115,7 @@ internal static class SeatDeviceAccess
             {
                 if (userSid is not null)
                 {
-                    if (!HasSds(target, SddlFor(userSid))) Apply(target, userSid, "puesto");
+                    if (!HasSds(target, SddlFor(userSid))) Apply(target, userSid, BackendText.Get("seatAccess.genericSeatName"));
                 }
                 else Restore(target);
             }
@@ -167,7 +167,7 @@ internal static class SeatDeviceAccess
             // La ACL solo cuenta para el objeto de dispositivo nuevo: reiniciar el nodo raíz rehace
             // el árbol y cierra lo que tuviera abierto la consola u otra sesión. Si alguien lo tiene
             // abierto y Windows aplaza el reinicio, se recicla el puerto USB.
-            GamepadSessionIsolation.DevSetup.RestartOrCycle(device, $"para reservarlo al puesto '{seatName}'");
+            GamepadSessionIsolation.DevSetup.RestartOrCycle(device, BackendText.Get("seatAccess.reasonReserved", seatName));
             // Los hijos que aparezcan con otro id al reiniciar (raro) los cubre OnDeviceArrived.
             Logger.Log(BackendText.Get("seatAccess.deviceReserved", seatName, device, nodes.Count));
             return true;
@@ -194,7 +194,7 @@ internal static class SeatDeviceAccess
                     Security.Set(n, byId[n].OriginalSds);
                 Journal(remove: n);
             }
-            GamepadSessionIsolation.DevSetup.RestartOrCycle(device, "para devolverlo a todas las sesiones");
+            GamepadSessionIsolation.DevSetup.RestartOrCycle(device, BackendText.Get("seatAccess.reasonReleased"));
             Logger.Log(BackendText.Get("seatAccess.deviceReleased", device));
         }
         catch (Exception ex)

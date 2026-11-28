@@ -300,7 +300,7 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
 
             // 2. Modo exclusivo: la sesión deja de servirse por Moonlight/WebRTC.
             if (seat.ExclusiveSession)
-                sessions.PauseSunshine(session.Id, $"puesto '{seat.Name}'");
+                sessions.PauseSunshine(session.Id, BackendText.Get("seats.reasonExclusiveSession", seat.Name));
 
             // 3. Encender el monitor del puesto (añadirlo al escritorio). Si es el principal y la
             //    consola tenía una parte, se la quita: al terminar se rehace con lo que quede libre
@@ -326,8 +326,8 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
             if (!own || mic is not null || _resized.ContainsKey(seat.Id))
             {
                 Status(seat, mic is null
-                    ? $"Ajustando la sesión a {target.Width}x{target.Height} @ {target.Hz} Hz…"
-                    : $"Conectando la sesión a {target.Width}x{target.Height} @ {target.Hz} Hz con el micrófono…");
+                    ? BackendText.Get("seats.statusAdjustingResolution", target.Width, target.Height, target.Hz)
+                    : BackendText.Get("seats.statusConnectingMicrophone", target.Width, target.Height, target.Hz));
                 sessions.ReconnectRdp(session.Id, target.Width, target.Height, target.Hz, mic);
             }
             if (own && mic is null) _resized.TryRemove(seat.Id, out _);
@@ -954,7 +954,7 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
                     ReferenceEquals(channel, active.AgentChannel) && !_sessionRestarting.ContainsKey(seat.Id))
                 {
                     Logger.Warning(BackendText.Get("seats.agentDisconnected", seat.Name));
-                    OnPresentationLost(seat, "se cerró el agente de captura de la sesión");
+                    OnPresentationLost(seat, BackendText.Get("seats.reasonAgentClosed"));
                 }
             }
         }, active.Cts.Token);
@@ -991,7 +991,7 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
                 if (seat.State == SeatState.Running && !active.Cts.IsCancellationRequested)
                 {
                     Logger.Warning(BackendText.Get("seats.presenterDisconnected", seat.Name));
-                    OnPresentationLost(seat, "se cerró el presentador de la consola (icono de bandeja)");
+                    OnPresentationLost(seat, BackendText.Get("seats.reasonPresenterClosed"));
                 }
             }
         }, active.Cts.Token);

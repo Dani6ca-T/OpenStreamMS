@@ -102,7 +102,7 @@ public sealed partial class SeatManager
             GuideButtonGuard.Engage(guideUsers);
             _guideUsers[seat.Id] = guideUsers;
 
-            seat.StatusDetail = "Activo: imagen, audio y periféricos conectados.";
+            seat.StatusDetail = BackendText.Get("seat.restartStatusActive");
             Interlocked.Increment(ref _generation);   // que GamepadSessionIsolation reasigne los mandos
             Logger.Log(BackendText.Get("seat.restartSessionDone", seat.Name, session.RdpSessionId));
         }

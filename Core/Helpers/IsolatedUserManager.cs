@@ -169,8 +169,7 @@ internal static class IsolatedUserManager
             usri1_password = password,
             usri1_priv     = USER_PRIV_USER,
             usri1_flags    = UF_SCRIPT | UF_DONT_EXPIRE_PASSWD,
-            usri1_comment  = $"OpenStreamMS: usuario aislado de la sesión de stream '{sessionName}'. " +
-                             "Gestionado automáticamente; no modificar a mano.",
+            usri1_comment  = BackendText.Get("isolatedUser.accountComment", sessionName),
         };
 
         int rc = NetUserAdd(null, 1, ref info, out _);
