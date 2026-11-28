@@ -957,5 +957,7 @@
   "api.updates.check": "Busca ahora en GitHub si hay una versión nueva, aunque la comprobación automática esté desactivada.",
   "api.updates.settings": "Activa o desactiva la comprobación automática o deja de anunciar una versión en la barra.",
   "api.updates.install": "Descarga, comprueba (tamaño y SHA-256 de GitHub) e instala en silencio la nueva versión. El servicio se reinicia y se interrumpen las sesiones y los puestos en marcha.",
-  "api.updates.installStatus": "Estado de la actualización desde el panel."
+  "api.updates.installStatus": "Estado de la actualización desde el panel.",
+  "api.power.shutdown.description": "Ejecuta `shutdown.exe /s /t <delay> /f`. Se puede cancelar con /api/power/cancel mientras la cuenta atrás siga activa.",
+  "api.power.restart.description": "Ejecuta `shutdown.exe /r /t <delay> /f`. Se puede cancelar con /api/power/cancel mientras la cuenta atrás siga activa."
 }

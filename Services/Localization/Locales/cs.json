@@ -957,5 +957,7 @@
   "api.updates.check": "Zkontroluje na GitHubu novou verzi ihned, i když je automatická kontrola vypnutá.",
   "api.updates.settings": "Zapne nebo vypne automatickou kontrolu nebo přestane oznamovat verzi v liště.",
   "api.updates.install": "Stáhne, ověří (velikost a SHA-256 z GitHubu) a tiše nainstaluje novou verzi. Služba se restartuje a aktivní relace i stanoviště budou přerušeny.",
-  "api.updates.installStatus": "Průběh aktualizace z ovládacího panelu."
+  "api.updates.installStatus": "Průběh aktualizace z ovládacího panelu.",
+  "api.power.shutdown.description": "Spustí `shutdown.exe /s /t <delay> /f`. Během odpočítávání lze akci zrušit pomocí /api/power/cancel.",
+  "api.power.restart.description": "Spustí `shutdown.exe /r /t <delay> /f`. Během odpočítávání lze akci zrušit pomocí /api/power/cancel."
 }

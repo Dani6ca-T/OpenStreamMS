@@ -957,5 +957,7 @@
   "api.updates.check": "Sucht jetzt auf GitHub nach einer neuen Version, auch wenn die automatische Prüfung deaktiviert ist.",
   "api.updates.settings": "Aktiviert oder deaktiviert die automatische Prüfung oder beendet die Versionsmeldung in der Leiste.",
   "api.updates.install": "Lädt die neue Version herunter, überprüft sie (Größe und SHA-256 von GitHub) und installiert sie im Hintergrund. Der Dienst startet neu; laufende Sitzungen und Plätze werden unterbrochen.",
-  "api.updates.installStatus": "Aktualisierungsstatus über das Dashboard."
+  "api.updates.installStatus": "Aktualisierungsstatus über das Dashboard.",
+  "api.power.shutdown.description": "Führt `shutdown.exe /s /t <delay> /f` aus. Während des Countdowns kann der Vorgang über /api/power/cancel abgebrochen werden.",
+  "api.power.restart.description": "Führt `shutdown.exe /r /t <delay> /f` aus. Während des Countdowns kann der Vorgang über /api/power/cancel abgebrochen werden."
 }
