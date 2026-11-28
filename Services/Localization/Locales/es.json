@@ -892,5 +892,8 @@
   "ext.format.appsLimit": "{0}: se permiten como máximo {1} aplicaciones",
   "ext.format.appName": "{0}: cada aplicación debe tener un nombre de hasta {1} caracteres",
   "ext.format.panelTitle": "{0}: panel.title es obligatorio y no puede superar {1} caracteres",
-  "ext.format.scriptPath": "{0}: debe ser una ruta relativa segura a un archivo .ps1 del paquete"
+  "ext.format.scriptPath": "{0}: debe ser una ruta relativa segura a un archivo .ps1 del paquete",
+  "app.webView2Unavailable": "WebView2 no está disponible; se abrirá el panel en el navegador predeterminado: {0}",
+  "app.externalOpenFailed": "No se pudo abrir {0}: {1}",
+  "app.themeApplyFailed": "No se pudo aplicar el tema de la ventana: {0}"
 }
