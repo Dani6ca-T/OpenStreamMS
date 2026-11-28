@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 не е наличен; панелът ще се отвори в браузъра по подразбиране: {0}",
   "app.externalOpenFailed": "Неуспешно отваряне на {0}: {1}",
   "app.themeApplyFailed": "Неуспешно прилагане на темата на прозореца: {0}",
-  "processInSession.waitTimeout": "Изчакването на WaitForSingleObject изтече след {0} ms за „{1}“"
+  "processInSession.waitTimeout": "Изчакването на WaitForSingleObject изтече след {0} ms за „{1}“",
+  "metrics.sampleStarted": "Стартирано е измерването на използването (панелът е отворен).",
+  "metrics.sampleStopped": "Измерването на използването е спряно (панелът не се преглежда).",
+  "metrics.sampleFailed": "Използването на системата не може да бъде измерено: {0}",
+  "metrics.countersUnavailable": "Броячите за производителност не са налични: {0}",
+  "hud.controllerDetected": "Открит е контролер {0}: Share + Options (1 сек.) или PS + Share отваря HUD.",
+  "hud.controllerScanFailed": "Търсенето на HID контролери е неуспешно: {0}",
+  "hud.hotkeyUnavailable": "Ctrl+Alt+H не може да бъде регистриран (грешка {0}); комбинацията Guide + Back остава налична.",
+  "hud.webView2Unavailable": "WebView2 не е наличен: {0}",
+  "hud.backdropCaptureFailed": "Няма екранна снимка за фона: {0}"
 }
