@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "Không có ảnh chụp màn hình để làm nền: {0}",
   "service.webAvailable": "Giao diện web khả dụng tại http://localhost:{0}.",
   "service.apiDocsAvailable": "Tài liệu API khả dụng tại http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "Không thể xác định đường dẫn đến tệp thực thi."
+  "service.executablePathUnavailable": "Không thể xác định đường dẫn đến tệp thực thi.",
+  "rdp.freeRdpExecutableNotFound": "Không tìm thấy tệp thực thi FreeRDP: {0}",
+  "rdp.displayFrequencyEnumFailed": "Không thể thực hiện EnumDisplaySettings."
 }
