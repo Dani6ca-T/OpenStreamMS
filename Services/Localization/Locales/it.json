@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "Nessuna acquisizione dello schermo disponibile per lo sfondo: {0}",
   "service.webAvailable": "L’interfaccia web è disponibile all’indirizzo http://localhost:{0}.",
   "service.apiDocsAvailable": "La documentazione API è disponibile all’indirizzo http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "Impossibile determinare il percorso del file eseguibile."
+  "service.executablePathUnavailable": "Impossibile determinare il percorso del file eseguibile.",
+  "rdp.freeRdpExecutableNotFound": "File eseguibile di FreeRDP non trovato: {0}",
+  "rdp.displayFrequencyEnumFailed": "Chiamata a EnumDisplaySettings non riuscita."
 }
