@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "O WebView2 não está disponível; a abrir o painel no navegador predefinido: {0}",
   "app.externalOpenFailed": "Não foi possível abrir {0}: {1}",
   "app.themeApplyFailed": "Não foi possível aplicar o tema da janela: {0}",
-  "processInSession.waitTimeout": "Tempo limite do WaitForSingleObject excedido após {0} ms para '{1}'"
+  "processInSession.waitTimeout": "Tempo limite do WaitForSingleObject excedido após {0} ms para '{1}'",
+  "metrics.sampleStarted": "A amostragem de utilização foi iniciada (painel aberto).",
+  "metrics.sampleStopped": "A amostragem de utilização foi parada (ninguém está a ver o painel).",
+  "metrics.sampleFailed": "Não foi possível medir a utilização do sistema: {0}",
+  "metrics.countersUnavailable": "Os contadores de desempenho não estão disponíveis: {0}",
+  "hud.controllerDetected": "Comando {0} detetado: Share + Options (1 s) ou PS + Share abre o HUD.",
+  "hud.controllerScanFailed": "Não foi possível procurar comandos HID: {0}",
+  "hud.hotkeyUnavailable": "Não foi possível registar Ctrl+Alt+H (erro {0}); Guide + Back continua disponível.",
+  "hud.webView2Unavailable": "O WebView2 não está disponível: {0}",
+  "hud.backdropCaptureFailed": "Não existe uma captura de ecrã disponível para o fundo: {0}"
 }
