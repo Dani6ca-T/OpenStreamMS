@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
+using OpenStreamMS.Services.Localization;
 
 namespace OpenStreamMS.Services.Hud;
 
@@ -45,7 +46,7 @@ internal sealed class HidPads : IDisposable
                 if (r is null) continue;
                 if (_readers.TryAdd(path, r))
                 {
-                    Logger.Log($"[HUD] Mando {(r.DualSense ? "DualSense" : "DualShock 4")} detectado: Share + Options (1 s) o PS + Share abre el HUD.");
+                    Logger.Log(BackendText.Get("hud.controllerDetected", r.DualSense ? "DualSense" : "DualShock 4"));
                     r.Start(() => { if (_readers.TryRemove(path, out var gone)) gone.Dispose(); });
                 }
                 else r.Dispose();
@@ -53,7 +54,7 @@ internal sealed class HidPads : IDisposable
         }
         catch (Exception ex)
         {
-            Logger.Warning($"[HUD] No se pudieron buscar mandos HID: {ex.Message}");
+            Logger.Warning(BackendText.Get("hud.controllerScanFailed", ex.Message));
         }
     }
 
