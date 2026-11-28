@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using OpenStreamMS.Services.Mosaic;
 using OpenStreamMS.Services.Seats;
+using OpenStreamMS.Services.Localization;
 
 namespace OpenStreamMS.Core.Api;
 
@@ -48,11 +49,11 @@ public static class CompositeEndpoints
         group.MapGet("/templates", () => TypedResults.Ok(
                 MosaicLayout.Templates.Select(t => new CompositeTemplate(t.Key, t.Value))))
              .WithName("GetCompositeTemplates")
-             .WithSummary("Plantillas de huecos de las sesiones compuestas");
+             .WithMetadata(new LocalizedOpenApiSummary("api.composites.templates"));
 
         group.MapPost("/", Create)
              .WithName("CreateComposite")
-             .WithSummary("Crear una sesión compuesta")
+             .WithMetadata(new LocalizedOpenApiSummary("api.composites.create", "api.composites.create.description"))
              .WithDescription("""
                 Junta en un stream propio las pantallas de 2 a 4 sesiones RDP con captura RemoteIdd,
                 cada una en su hueco. Tiene su propio Sunshine (puertos, emparejamiento y nombre en
@@ -61,11 +62,11 @@ public static class CompositeEndpoints
 
         group.MapPut("/{id:guid}", Update)
              .WithName("UpdateComposite")
-             .WithSummary("Editar una sesión compuesta parada");
+             .WithMetadata(new LocalizedOpenApiSummary("api.composites.update"));
 
         group.MapPost("/{id:guid}/steam/{action}", Steam)
              .WithName("CompositeSteam")
-             .WithSummary("Abrir o cerrar Steam Big Picture en todas las sesiones de una compuesta")
+             .WithMetadata(new LocalizedOpenApiSummary("api.composites.steam", "api.composites.steam.description"))
              .WithDescription("""
                 `action` = `open` o `close`. Lo llama la app Steam de la compuesta
                 (Scripts\osms-composite-steam.ps1) desde su Sunshine; sin credenciales solo se acepta

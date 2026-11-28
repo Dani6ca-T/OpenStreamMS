@@ -966,5 +966,11 @@
   "api.settings.logging": "Changes the global log level (service, tray, seats, and Sunshine when next relaunched).",
   "api.settings.windowsAppearance": "Windows accent color and light/dark mode for the console user (the dashboard's “Windows” theme).",
   "api.settings.network": "This PC's name and local network IP addresses for connecting Moonlight or a TV.",
-  "api.diagnostics.bundle": "Downloads a diagnostic ZIP file."
+  "api.diagnostics.bundle": "Downloads a diagnostic ZIP file.",
+  "api.composites.templates": "Composite session layout templates",
+  "api.composites.create": "Create a composite session",
+  "api.composites.create.description": "Combines the displays of 2 to 4 RDP sessions into a dedicated stream, placing each display in its own area. It has its own Sunshine instance, ports, pairing, and Moonlight name. Stopped member sessions are started when the composite session starts.",
+  "api.composites.update": "Edit a stopped composite session",
+  "api.composites.steam": "Open or close Steam Big Picture in every session of a composite",
+  "api.composites.steam.description": "`action` is `open` or `close`. The composite's Steam app calls this from its Windows session. Without credentials, the request is accepted only from a process running in that session."
 }
