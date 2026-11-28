@@ -26,13 +26,13 @@ public static class PowerEndpoints
         group.MapPost("/shutdown", (PowerActionRequest? req) =>
                 RunShutdown(isRestart: false, req))
              .WithName("PowerShutdown")
-             .WithMetadata(new LocalizedOpenApiSummary("api.power.shutdown"))
+             .WithMetadata(new LocalizedOpenApiSummary("api.power.shutdown", "api.power.shutdown.description"))
              .WithDescription("Ejecuta `shutdown.exe /s /t <delay> /f`. Cancelable con /api/power/cancel mientras el countdown sigue activo.");
 
         group.MapPost("/restart", (PowerActionRequest? req) =>
                 RunShutdown(isRestart: true, req))
              .WithName("PowerRestart")
-             .WithMetadata(new LocalizedOpenApiSummary("api.power.restart"))
+             .WithMetadata(new LocalizedOpenApiSummary("api.power.restart", "api.power.restart.description"))
              .WithDescription("Ejecuta `shutdown.exe /r /t <delay> /f`. Cancelable con /api/power/cancel mientras el countdown sigue activo.");
 
         group.MapPost("/cancel", Cancel)
