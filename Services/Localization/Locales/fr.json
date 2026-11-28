@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 n’est pas disponible ; ouverture du panneau dans le navigateur par défaut : {0}",
   "app.externalOpenFailed": "Impossible d’ouvrir {0} : {1}",
   "app.themeApplyFailed": "Impossible d’appliquer le thème de la fenêtre : {0}",
-  "processInSession.waitTimeout": "Délai d’attente de WaitForSingleObject dépassé après {0} ms pour « {1} »"
+  "processInSession.waitTimeout": "Délai d’attente de WaitForSingleObject dépassé après {0} ms pour « {1} »",
+  "metrics.sampleStarted": "La mesure de l’utilisation a démarré (panneau ouvert).",
+  "metrics.sampleStopped": "La mesure de l’utilisation s’est arrêtée (personne ne consulte le panneau).",
+  "metrics.sampleFailed": "Impossible de mesurer l’utilisation du système : {0}",
+  "metrics.countersUnavailable": "Les compteurs de performance ne sont pas disponibles : {0}",
+  "hud.controllerDetected": "Manette {0} détectée : Share + Options (1 s) ou PS + Share ouvre le HUD.",
+  "hud.controllerScanFailed": "Impossible de rechercher les manettes HID : {0}",
+  "hud.hotkeyUnavailable": "Impossible d’enregistrer Ctrl+Alt+H (erreur {0}) ; Guide + Back reste disponible.",
+  "hud.webView2Unavailable": "WebView2 n’est pas disponible : {0}",
+  "hud.backdropCaptureFailed": "Aucune capture d’écran n’est disponible pour l’arrière-plan : {0}"
 }
