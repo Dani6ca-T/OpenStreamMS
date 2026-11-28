@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 不可用；正在默认浏览器中打开控制面板：{0}",
   "app.externalOpenFailed": "无法打开 {0}：{1}",
   "app.themeApplyFailed": "无法应用窗口主题：{0}",
-  "processInSession.waitTimeout": "'{1}' 的 WaitForSingleObject 等待超时（{0} 毫秒）"
+  "processInSession.waitTimeout": "'{1}' 的 WaitForSingleObject 等待超时（{0} 毫秒）",
+  "metrics.sampleStarted": "已开始使用情况采样（面板已打开）。",
+  "metrics.sampleStopped": "已停止使用情况采样（当前无人查看面板）。",
+  "metrics.sampleFailed": "无法测量系统使用情况：{0}",
+  "metrics.countersUnavailable": "性能计数器不可用：{0}",
+  "hud.controllerDetected": "检测到 {0} 控制器：按 Share + Options（1 秒）或 PS + Share 打开 HUD。",
+  "hud.controllerScanFailed": "无法扫描 HID 控制器：{0}",
+  "hud.hotkeyUnavailable": "无法注册 Ctrl+Alt+H（错误 {0}）；仍可使用 Guide + Back。",
+  "hud.webView2Unavailable": "WebView2 不可用：{0}",
+  "hud.backdropCaptureFailed": "没有可用作背景的屏幕截图：{0}"
 }
