@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "Nem áll rendelkezésre képernyőkép a háttérhez: {0}",
   "service.webAvailable": "A webes felület itt érhető el: http://localhost:{0}.",
   "service.apiDocsAvailable": "Az API dokumentációja itt érhető el: http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "Nem sikerült meghatározni a végrehajtható fájl elérési útját."
+  "service.executablePathUnavailable": "Nem sikerült meghatározni a végrehajtható fájl elérési útját.",
+  "rdp.freeRdpExecutableNotFound": "A FreeRDP futtatható fájl nem található: {0}",
+  "rdp.displayFrequencyEnumFailed": "Az EnumDisplaySettings hívás sikertelen."
 }
