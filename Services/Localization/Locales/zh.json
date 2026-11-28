@@ -895,5 +895,6 @@
   "ext.format.scriptPath": "{0}：必须是指向包内 .ps1 文件的安全相对路径",
   "app.webView2Unavailable": "WebView2 不可用；正在默认浏览器中打开控制面板：{0}",
   "app.externalOpenFailed": "无法打开 {0}：{1}",
-  "app.themeApplyFailed": "无法应用窗口主题：{0}"
+  "app.themeApplyFailed": "无法应用窗口主题：{0}",
+  "processInSession.waitTimeout": "'{1}' 的 WaitForSingleObject 等待超时（{0} 毫秒）"
 }
