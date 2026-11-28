@@ -30,6 +30,10 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
       # Tag v1.2.0 -> 1.2.0. Sin tag: 1.0.<nº de ejecución>, numérico para que
       # dotnet e Inno Setup lo acepten como versión.
       - name: Compute version
