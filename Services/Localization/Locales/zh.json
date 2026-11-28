@@ -957,5 +957,7 @@
   "api.updates.check": "立即检查 GitHub 是否有新版本，即使自动检查已关闭也会执行。",
   "api.updates.settings": "启用或禁用自动更新检查，或停止在横幅中提示新版本。",
   "api.updates.install": "下载、验证（文件大小和 GitHub SHA-256）并静默安装新版本。服务将重新启动，正在运行的会话和席位会中断。",
-  "api.updates.installStatus": "从控制面板查看更新进度。"
+  "api.updates.installStatus": "从控制面板查看更新进度。",
+  "api.power.shutdown.description": "执行 `shutdown.exe /s /t <delay> /f`。倒计时期间可通过 /api/power/cancel 取消。",
+  "api.power.restart.description": "执行 `shutdown.exe /r /t <delay> /f`。倒计时期间可通过 /api/power/cancel 取消。"
 }

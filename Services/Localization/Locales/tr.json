@@ -957,5 +957,7 @@
   "api.updates.check": "Otomatik denetim kapalı olsa bile GitHub'da yeni bir sürüm olup olmadığını şimdi denetler.",
   "api.updates.settings": "Otomatik güncelleme denetimini etkinleştirir veya devre dışı bırakır ya da başlıktaki sürüm bildirimini durdurur.",
   "api.updates.install": "Yeni sürümü indirir, doğrular (boyut ve GitHub SHA-256) ve sessizce yükler. Hizmet yeniden başlatılır; etkin oturumlar ve koltuklar kesilir.",
-  "api.updates.installStatus": "Panelden güncelleme ilerleme durumu."
+  "api.updates.installStatus": "Panelden güncelleme ilerleme durumu.",
+  "api.power.shutdown.description": "`shutdown.exe /s /t <delay> /f` komutunu çalıştırır. Geri sayım sürerken /api/power/cancel ile iptal edilebilir.",
+  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f` komutunu çalıştırır. Geri sayım sürerken /api/power/cancel ile iptal edilebilir."
 }

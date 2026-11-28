@@ -957,5 +957,7 @@
   "api.updates.check": "Söker efter en ny version på GitHub nu, även om automatisk kontroll är avstängd.",
   "api.updates.settings": "Aktiverar eller inaktiverar automatisk uppdateringskontroll eller slutar visa versionsmeddelanden i bannern.",
   "api.updates.install": "Hämtar, verifierar (storlek och SHA-256 från GitHub) och installerar den nya versionen tyst. Tjänsten startas om och aktiva sessioner och platser avbryts.",
-  "api.updates.installStatus": "Uppdateringsförlopp från kontrollpanelen."
+  "api.updates.installStatus": "Uppdateringsförlopp från kontrollpanelen.",
+  "api.power.shutdown.description": "Kör `shutdown.exe /s /t <delay> /f`. Kan avbrytas med /api/power/cancel medan nedräkningen pågår.",
+  "api.power.restart.description": "Kör `shutdown.exe /r /t <delay> /f`. Kan avbrytas med /api/power/cancel medan nedräkningen pågår."
 }
