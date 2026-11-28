@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 không khả dụng; đang mở bảng điều khiển trong trình duyệt mặc định: {0}",
   "app.externalOpenFailed": "Không thể mở {0}: {1}",
   "app.themeApplyFailed": "Không thể áp dụng giao diện cửa sổ: {0}",
-  "processInSession.waitTimeout": "WaitForSingleObject đã hết thời gian chờ sau {0} ms cho '{1}'"
+  "processInSession.waitTimeout": "WaitForSingleObject đã hết thời gian chờ sau {0} ms cho '{1}'",
+  "metrics.sampleStarted": "Đã bắt đầu lấy mẫu mức sử dụng (bảng điều khiển đã mở).",
+  "metrics.sampleStopped": "Đã dừng lấy mẫu mức sử dụng (không có ai xem bảng điều khiển).",
+  "metrics.sampleFailed": "Không thể đo mức sử dụng hệ thống: {0}",
+  "metrics.countersUnavailable": "Bộ đếm hiệu năng không khả dụng: {0}",
+  "hud.controllerDetected": "Đã phát hiện tay cầm {0}: Share + Options (1 giây) hoặc PS + Share sẽ mở HUD.",
+  "hud.controllerScanFailed": "Không thể quét tay cầm HID: {0}",
+  "hud.hotkeyUnavailable": "Không thể đăng ký Ctrl+Alt+H (lỗi {0}); Guide + Back vẫn khả dụng.",
+  "hud.webView2Unavailable": "WebView2 không khả dụng: {0}",
+  "hud.backdropCaptureFailed": "Không có ảnh chụp màn hình để làm nền: {0}"
 }
