@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "背景用の画面キャプチャを利用できません: {0}",
   "service.webAvailable": "Web インターフェイスを http://localhost:{0} で利用できます。",
   "service.apiDocsAvailable": "API ドキュメントを http://localhost:{0}/scalar/v1 で利用できます。",
-  "service.executablePathUnavailable": "実行ファイルのパスを取得できませんでした。"
+  "service.executablePathUnavailable": "実行ファイルのパスを取得できませんでした。",
+  "rdp.freeRdpExecutableNotFound": "FreeRDP の実行ファイルが見つかりません: {0}",
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings に失敗しました。"
 }
