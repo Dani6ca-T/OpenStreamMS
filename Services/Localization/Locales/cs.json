@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "Pro pozadí není k dispozici snímek obrazovky: {0}",
   "service.webAvailable": "Webové rozhraní je dostupné na adrese http://localhost:{0}.",
   "service.apiDocsAvailable": "Dokumentace API je dostupná na adrese http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "Nelze zjistit cestu ke spustitelnému souboru."
+  "service.executablePathUnavailable": "Nelze zjistit cestu ke spustitelnému souboru.",
+  "rdp.freeRdpExecutableNotFound": "Spustitelný soubor FreeRDP nebyl nalezen: {0}",
+  "rdp.displayFrequencyEnumFailed": "Volání EnumDisplaySettings se nezdařilo."
 }
