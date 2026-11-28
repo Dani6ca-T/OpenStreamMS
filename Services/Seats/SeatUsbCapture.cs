@@ -427,19 +427,19 @@ internal sealed unsafe class UsbHidReader : IDisposable
         pipe = 0; packet = 8; layout = HidReportLayout.Empty;
         var g = UsbCapture.InterfaceGuid;
         int cr = CM_Get_Device_Interface_List_SizeW(out int len, ref g, _instanceId, 0);
-        if (cr != 0 || len <= 1) return $"sin interfaz WinUSB (CM {cr})";
+        if (cr != 0 || len <= 1) return BackendText.Get("seatUsb.noWinUsbInterface", cr);
         var list = new char[len];
-        if ((cr = CM_Get_Device_Interface_ListW(ref g, _instanceId, list, len, 0)) != 0) return $"sin interfaz WinUSB (CM {cr})";
+        if ((cr = CM_Get_Device_Interface_ListW(ref g, _instanceId, list, len, 0)) != 0) return BackendText.Get("seatUsb.noWinUsbInterface", cr);
         string path = new string(list).TrimEnd('\0').Split('\0')[0];
-        if (path.Length == 0) return "sin interfaz WinUSB";
+        if (path.Length == 0) return BackendText.Get("seatUsb.winUsbInterfaceMissing");
 
         var file = CreateFileW(path, 0xC0000000, 3, IntPtr.Zero, 3, 0x40000000 /*OVERLAPPED*/, IntPtr.Zero);
-        if (file.IsInvalid) return $"CreateFile {Marshal.GetLastWin32Error()}";
-        if (!WinUsb_Initialize(file, out var winusb)) { int e = Marshal.GetLastWin32Error(); file.Dispose(); return $"WinUsb_Initialize {e}"; }
+        if (file.IsInvalid) return BackendText.Get("seatUsb.openDeviceFailed", Marshal.GetLastWin32Error());
+        if (!WinUsb_Initialize(file, out var winusb)) { int e = Marshal.GetLastWin32Error(); file.Dispose(); return BackendText.Get("seatUsb.initializeFailed", e); }
         lock (_handleLock) { _file = file; _winusb = winusb; }
 
         byte* ifd = stackalloc byte[9];
-        if (!WinUsb_QueryInterfaceSettings(winusb, 0, ifd)) return $"WinUsb_QueryInterfaceSettings {Marshal.GetLastWin32Error()}";
+        if (!WinUsb_QueryInterfaceSettings(winusb, 0, ifd)) return BackendText.Get("seatUsb.queryInterfaceFailed", Marshal.GetLastWin32Error());
         byte iface = ifd[2], protocol = ifd[7];
         byte* pi = stackalloc byte[12];
         for (byte e = 0; e < ifd[4]; e++)
@@ -447,7 +447,7 @@ internal sealed unsafe class UsbHidReader : IDisposable
             if (!WinUsb_QueryPipe(winusb, 0, e, pi)) continue;
             if (*(int*)pi == 3 /*interrupt*/ && (pi[4] & 0x80) != 0) { pipe = pi[4]; packet = *(ushort*)(pi + 6); break; }
         }
-        if (pipe == 0) return $"sin endpoint de interrupción ({ifd[4]} endpoints)";
+        if (pipe == 0) return BackendText.Get("seatUsb.interruptEndpointMissing", ifd[4]);
 
         // Descriptor de informe HID: GET_DESCRIPTOR(0x22) dirigido a la interfaz, pidiendo justo la
         // longitud que anuncia su descriptor HID (algunos ratones no responden si se pide de más).
@@ -467,7 +467,7 @@ internal sealed unsafe class UsbHidReader : IDisposable
         {
             // Sin descriptor utilizable: protocolo "boot" (formato fijo) si es un ratón o teclado boot.
             if (HidReportLayout.Boot(protocol) is not { } boot)
-                return $"descriptor HID no disponible (err {err}, longitud {want}) y no es un dispositivo boot (protocolo {protocol})";
+                return BackendText.Get("seatUsb.hidDescriptorUnavailable", err, want, protocol);
             ulong setProtocol = 0x21UL | (0x0BUL << 8) | (0UL << 16) | ((ulong)iface << 32);   // SET_PROTOCOL(boot)
             bool protoOk = WinUsb_ControlTransfer(winusb, setProtocol, null, 0, out _, IntPtr.Zero);
             layout = boot;
