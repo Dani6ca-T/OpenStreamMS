@@ -895,5 +895,6 @@
   "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
   "app.webView2Unavailable": "WebView2 недоступний; панель буде відкрито у браузері за замовчуванням: {0}",
   "app.externalOpenFailed": "Не вдалося відкрити {0}: {1}",
-  "app.themeApplyFailed": "Не вдалося застосувати тему вікна: {0}"
+  "app.themeApplyFailed": "Не вдалося застосувати тему вікна: {0}",
+  "processInSession.waitTimeout": "Час очікування WaitForSingleObject вичерпано через {0} мс для «{1}»"
 }
