@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 is unavailable; opening the panel in the default browser: {0}",
   "app.externalOpenFailed": "Could not open {0}: {1}",
   "app.themeApplyFailed": "Could not apply the window theme: {0}",
-  "processInSession.waitTimeout": "WaitForSingleObject timed out after {0} ms for '{1}'"
+  "processInSession.waitTimeout": "WaitForSingleObject timed out after {0} ms for '{1}'",
+  "metrics.sampleStarted": "Usage sampling started (panel opened).",
+  "metrics.sampleStopped": "Usage sampling stopped (no one is viewing the panel).",
+  "metrics.sampleFailed": "Could not measure system usage: {0}",
+  "metrics.countersUnavailable": "Performance counters are unavailable: {0}",
+  "hud.controllerDetected": "Detected {0} controller: Share + Options (1 s) or PS + Share opens the HUD.",
+  "hud.controllerScanFailed": "Could not scan for HID controllers: {0}",
+  "hud.hotkeyUnavailable": "Could not register Ctrl+Alt+H (error {0}); Guide + Back remains available.",
+  "hud.webView2Unavailable": "WebView2 is unavailable: {0}",
+  "hud.backdropCaptureFailed": "No screen capture is available for the background: {0}"
 }
