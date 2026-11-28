@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "Arka plan için ekran görüntüsü alınamadı: {0}",
   "service.webAvailable": "Web arayüzü http://localhost:{0} adresinde kullanılabilir.",
   "service.apiDocsAvailable": "API belgeleri http://localhost:{0}/scalar/v1 adresinde kullanılabilir.",
-  "service.executablePathUnavailable": "Çalıştırılabilir dosyanın yolu belirlenemedi."
+  "service.executablePathUnavailable": "Çalıştırılabilir dosyanın yolu belirlenemedi.",
+  "rdp.freeRdpExecutableNotFound": "FreeRDP yürütülebilir dosyası bulunamadı: {0}",
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings çağrısı başarısız oldu."
 }
