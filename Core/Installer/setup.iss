@@ -216,11 +216,11 @@ begin
     Exec(ExpandConstant('{sys}\net.exe'), 'start "{#AppService}"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// El driver de pantalla (RemoteIdd), que se instala siempre, cambia TermService: entra en
-// vigor al reiniciar el equipo.
+// RemoteIdd no se instala en Windows anteriores a 10.0.18362. Solo si su script
+// ha dejado el estado de instalación hace falta reiniciar para que TermService lo cargue.
 function NeedRestart(): Boolean;
 begin
-  Result := True;
+  Result := FileExists(ExpandConstant('{commonappdata}\\OpenStreamMS\\remoteidd-install.json'));
 end;
 
 var
