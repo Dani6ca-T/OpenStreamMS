@@ -375,8 +375,8 @@ static async Task RunService(string[] args)
     app.MapGet("/api/metrics", (OpenStreamMS.Services.Metrics.SystemMetrics m) => TypedResults.Ok(m.Get()))
        .WithTags("Metrics");
 
-    Logger.Log($"[Service] Web disponible en http://localhost:{config.ApiPort}");
-    Logger.Log($"[Service] API docs en http://localhost:{config.ApiPort}/scalar/v1");
+    Logger.Log(BackendText.Get("service.webAvailable", config.ApiPort));
+    Logger.Log(BackendText.Get("service.apiDocsAvailable", config.ApiPort));
 
     await app.RunAsync();
 }
@@ -535,7 +535,7 @@ static void Install(bool silent = false)
     RequireAdmin();
 
     var exePath = Environment.ProcessPath
-        ?? throw new InvalidOperationException("Could not get executable path.");
+        ?? throw new InvalidOperationException(BackendText.Get("service.executablePathUnavailable"));
 
     var configPath = Path.Combine(Path.GetDirectoryName(exePath)!, "service.config.json");
 
