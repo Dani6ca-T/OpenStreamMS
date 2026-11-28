@@ -6,7 +6,7 @@
   "StatusRemoveRemoteIdd": "Rimozione del driver video precedente (RemoteIdd)...",
   "StatusInstallRemoteIdd": "Installazione del driver del display della workstation (RemoteIdd)...",
   "StatusStartService": "Avvio del servizio...",
-  "AskPurgeData": "Elimina anche tutti i dati OpenStreamMS?%n%nSessioni, workstation locali e impostazioni; gli utenti osms- di sessioni isolate e i loro profili (compresi i giochi e le impostazioni in essi salvati); profili di streaming, ProgramData\\OpenStreamMS e file temporanei.%n%nIe rispondi No, le sessioni e le impostazioni vengono conservate per una reinstallazione.",
+  "AskPurgeData": "Elimina anche tutti i dati OpenStreamMS?%n%nSessioni, workstation locali e impostazioni; gli utenti osms- di sessioni isolate e i loro profili (compresi i giochi e le impostazioni in essi salvati); profili di streaming, ProgramData\\OpenStreamMS e file temporanei.%n%nSe rispondi No, le sessioni e le impostazioni vengono conservate per una reinstallazione.",
   "AskRemoveDeps": "Disinstalla anche ViGEmBus e HidHide?%n%nRispondi No se altre applicazioni li utilizzano.",
   "MultiSessionTitle": "Più sessioni contemporaneamente",
   "MultiSessionSubtitle": "Modifica importante in questa versione",
