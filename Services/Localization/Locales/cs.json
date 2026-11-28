@@ -949,5 +949,13 @@
   "api.seats.autostart": "Změní automatické spouštění stanoviště (i když je zapnuté).",
   "api.seats.delete": "Odstraní stanoviště.",
   "api.seats.start": "Spustí stanoviště: nastaví relaci a aktivuje jeho monitor.",
-  "api.seats.stop": "Vypne stanoviště a odebere jeho monitor z plochy."
+  "api.seats.stop": "Vypne stanoviště a odebere jeho monitor z plochy.",
+  "api.power.shutdown": "Vypne počítač.",
+  "api.power.restart": "Restartuje počítač.",
+  "api.power.cancel": "Zruší naplánované vypnutí nebo restart.",
+  "api.updates.status": "Nainstalovaná a nejnovější vydaná verze. GitHub kontroluje nejvýše každých 6 hodin a pouze při zapnuté funkci.",
+  "api.updates.check": "Zkontroluje na GitHubu novou verzi ihned, i když je automatická kontrola vypnutá.",
+  "api.updates.settings": "Zapne nebo vypne automatickou kontrolu nebo přestane oznamovat verzi v liště.",
+  "api.updates.install": "Stáhne, ověří (velikost a SHA-256 z GitHubu) a tiše nainstaluje novou verzi. Služba se restartuje a aktivní relace i stanoviště budou přerušeny.",
+  "api.updates.installStatus": "Průběh aktualizace z ovládacího panelu."
 }

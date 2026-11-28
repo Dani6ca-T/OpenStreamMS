@@ -949,5 +949,13 @@
   "api.seats.autostart": "Ändert den Autostart des Platzes (auch bei eingeschaltetem Platz).",
   "api.seats.delete": "Löscht einen Platz.",
   "api.seats.start": "Startet den Platz: richtet die Sitzung ein und aktiviert seinen Monitor.",
-  "api.seats.stop": "Stoppt den Platz und entfernt seinen Monitor vom Desktop."
+  "api.seats.stop": "Stoppt den Platz und entfernt seinen Monitor vom Desktop.",
+  "api.power.shutdown": "Fährt den PC herunter.",
+  "api.power.restart": "Startet den PC neu.",
+  "api.power.cancel": "Bricht ein geplantes Herunterfahren oder einen Neustart ab.",
+  "api.updates.status": "Installierte und neueste veröffentlichte Version. Prüft GitHub höchstens alle 6 Stunden und nur, wenn die Funktion aktiviert ist.",
+  "api.updates.check": "Sucht jetzt auf GitHub nach einer neuen Version, auch wenn die automatische Prüfung deaktiviert ist.",
+  "api.updates.settings": "Aktiviert oder deaktiviert die automatische Prüfung oder beendet die Versionsmeldung in der Leiste.",
+  "api.updates.install": "Lädt die neue Version herunter, überprüft sie (Größe und SHA-256 von GitHub) und installiert sie im Hintergrund. Der Dienst startet neu; laufende Sitzungen und Plätze werden unterbrochen.",
+  "api.updates.installStatus": "Aktualisierungsstatus über das Dashboard."
 }

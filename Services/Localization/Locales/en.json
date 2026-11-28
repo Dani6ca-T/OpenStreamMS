@@ -949,5 +949,13 @@
   "api.seats.autostart": "Changes the seat's auto-start setting (including while the seat is running).",
   "api.seats.delete": "Deletes a seat.",
   "api.seats.start": "Starts the seat: configures its session and activates its monitor.",
-  "api.seats.stop": "Stops the seat and removes its monitor from the desktop."
+  "api.seats.stop": "Stops the seat and removes its monitor from the desktop.",
+  "api.power.shutdown": "Shuts down the PC.",
+  "api.power.restart": "Restarts the PC.",
+  "api.power.cancel": "Cancels a pending shutdown or restart.",
+  "api.updates.status": "Installed and latest published version. Checks GitHub at most every 6 hours, and only when enabled.",
+  "api.updates.check": "Checks GitHub for a new version now, even if automatic checking is disabled.",
+  "api.updates.settings": "Enables or disables automatic update checks, or stops announcing a version in the banner.",
+  "api.updates.install": "Downloads, verifies (size and SHA-256 from GitHub), and silently installs the new version. The service restarts, interrupting active sessions and seats.",
+  "api.updates.installStatus": "Update progress from the dashboard."
 }

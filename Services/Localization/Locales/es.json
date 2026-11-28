@@ -949,5 +949,13 @@
   "api.seats.autostart": "Cambia el autoarranque del puesto (también con el puesto encendido).",
   "api.seats.delete": "Borra un puesto.",
   "api.seats.start": "Enciende el puesto: ajusta la sesión y activa su monitor.",
-  "api.seats.stop": "Apaga el puesto y saca su monitor del escritorio."
+  "api.seats.stop": "Apaga el puesto y saca su monitor del escritorio.",
+  "api.power.shutdown": "Apaga el equipo.",
+  "api.power.restart": "Reinicia el equipo.",
+  "api.power.cancel": "Cancela un apagado o reinicio pendiente.",
+  "api.updates.status": "Versión instalada y última publicada. Consulta GitHub como máximo cada 6 horas y solo si está activado.",
+  "api.updates.check": "Busca ahora en GitHub si hay una versión nueva, aunque la comprobación automática esté desactivada.",
+  "api.updates.settings": "Activa o desactiva la comprobación automática o deja de anunciar una versión en la barra.",
+  "api.updates.install": "Descarga, comprueba (tamaño y SHA-256 de GitHub) e instala en silencio la nueva versión. El servicio se reinicia y se interrumpen las sesiones y los puestos en marcha.",
+  "api.updates.installStatus": "Estado de la actualización desde el panel."
 }

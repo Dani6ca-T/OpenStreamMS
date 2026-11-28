@@ -949,5 +949,13 @@
   "api.seats.autostart": "Modifie le démarrage automatique du poste (même lorsqu'il est actif).",
   "api.seats.delete": "Supprime un poste.",
   "api.seats.start": "Démarre le poste : configure la session et active son moniteur.",
-  "api.seats.stop": "Arrête le poste et retire son moniteur du bureau."
+  "api.seats.stop": "Arrête le poste et retire son moniteur du bureau.",
+  "api.power.shutdown": "Éteint le PC.",
+  "api.power.restart": "Redémarre le PC.",
+  "api.power.cancel": "Annule un arrêt ou un redémarrage en attente.",
+  "api.updates.status": "Version installée et dernière version publiée. Consulte GitHub au maximum toutes les 6 heures, uniquement si l'option est activée.",
+  "api.updates.check": "Recherche maintenant une nouvelle version sur GitHub, même si la vérification automatique est désactivée.",
+  "api.updates.settings": "Active ou désactive la vérification automatique ou cesse d'annoncer une version dans la bannière.",
+  "api.updates.install": "Télécharge, vérifie (taille et SHA-256 depuis GitHub) et installe silencieusement la nouvelle version. Le service redémarre et interrompt les sessions et postes actifs.",
+  "api.updates.installStatus": "Progression de la mise à jour depuis le panneau."
 }
