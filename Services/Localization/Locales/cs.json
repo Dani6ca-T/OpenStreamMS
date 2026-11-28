@@ -895,5 +895,6 @@
   "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
   "app.webView2Unavailable": "WebView2 není k dispozici; panel se otevře ve výchozím prohlížeči: {0}",
   "app.externalOpenFailed": "Nepodařilo se otevřít {0}: {1}",
-  "app.themeApplyFailed": "Nepodařilo se použít motiv okna: {0}"
+  "app.themeApplyFailed": "Nepodařilo se použít motiv okna: {0}",
+  "processInSession.waitTimeout": "Čekání WaitForSingleObject vypršelo po {0} ms pro „{1}“"
 }
