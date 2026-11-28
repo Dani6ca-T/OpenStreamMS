@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "Nem sikerült HID-vezérlőket keresni: {0}",
   "hud.hotkeyUnavailable": "A Ctrl+Alt+H gyorsbillentyű regisztrálása nem sikerült ({0} hiba); a Guide + Back továbbra is használható.",
   "hud.webView2Unavailable": "A WebView2 nem érhető el: {0}",
-  "hud.backdropCaptureFailed": "Nem áll rendelkezésre képernyőkép a háttérhez: {0}"
+  "hud.backdropCaptureFailed": "Nem áll rendelkezésre képernyőkép a háttérhez: {0}",
+  "service.webAvailable": "A webes felület itt érhető el: http://localhost:{0}.",
+  "service.apiDocsAvailable": "Az API dokumentációja itt érhető el: http://localhost:{0}/scalar/v1.",
+  "service.executablePathUnavailable": "Nem sikerült meghatározni a végrehajtható fájl elérési útját."
 }
