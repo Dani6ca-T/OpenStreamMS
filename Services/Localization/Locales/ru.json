@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "Не удалось найти HID-контроллеры: {0}",
   "hud.hotkeyUnavailable": "Не удалось зарегистрировать Ctrl+Alt+H (ошибка {0}); сочетание Guide + Back остаётся доступным.",
   "hud.webView2Unavailable": "WebView2 недоступен: {0}",
-  "hud.backdropCaptureFailed": "Нет снимка экрана для фона: {0}"
+  "hud.backdropCaptureFailed": "Нет снимка экрана для фона: {0}",
+  "service.webAvailable": "Веб-интерфейс доступен по адресу http://localhost:{0}.",
+  "service.apiDocsAvailable": "Документация API доступна по адресу http://localhost:{0}/scalar/v1.",
+  "service.executablePathUnavailable": "Не удалось определить путь к исполняемому файлу."
 }
