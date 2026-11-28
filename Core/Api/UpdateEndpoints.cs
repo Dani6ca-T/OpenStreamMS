@@ -1,3 +1,4 @@
+using OpenStreamMS.Services.Localization;
 using OpenStreamMS.Core.Helpers;
 using OpenStreamMS.Services.Updates;
 
