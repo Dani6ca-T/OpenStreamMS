@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Ne jelenjenek meg automatikusan újra a panel ezen verziójának újdonságai egyetlen böngészőben sem.",
   "api.settings.logging": "Módosítja a globális naplózási szintet (szolgáltatás, tálca, állomások és a következő indításkor a Sunshine).",
   "api.settings.windowsAppearance": "A konzolfelhasználó Windows kiemelőszíne és világos/sötét módja (a panel „Windows” témája).",
-  "api.settings.network": "A számítógép neve és helyi hálózati IP-címei a Moonlight vagy egy TV csatlakoztatásához."
+  "api.settings.network": "A számítógép neve és helyi hálózati IP-címei a Moonlight vagy egy TV csatlakoztatásához.",
+  "api.diagnostics.bundle": "Letölt egy diagnosztikai ZIP-fájlt."
 }

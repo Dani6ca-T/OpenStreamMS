@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Non mostrare automaticamente di nuovo le novità di questa versione del pannello in alcun browser.",
   "api.settings.logging": "Modifica il livello di log globale (servizio, area di notifica, postazioni e Sunshine al prossimo avvio).",
   "api.settings.windowsAppearance": "Colore principale e modalità chiara/scura di Windows dell'utente della console (tema «Windows» del pannello).",
-  "api.settings.network": "Nome e indirizzi IP locali di questo PC per connettere Moonlight o una TV."
+  "api.settings.network": "Nome e indirizzi IP locali di questo PC per connettere Moonlight o una TV.",
+  "api.diagnostics.bundle": "Scarica un file ZIP di diagnostica."
 }

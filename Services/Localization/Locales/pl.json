@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Nie wyświetlaj ponownie automatycznie informacji o nowościach tej wersji panelu w żadnej przeglądarce.",
   "api.settings.logging": "Zmienia globalny poziom rejestrowania (usługa, zasobnik, stanowiska i Sunshine przy następnym uruchomieniu).",
   "api.settings.windowsAppearance": "Kolor akcentu i jasny/ciemny tryb systemu Windows użytkownika konsoli (motyw „Windows” panelu).",
-  "api.settings.network": "Nazwa i lokalne adresy IP tego komputera do połączenia z Moonlight lub telewizorem."
+  "api.settings.network": "Nazwa i lokalne adresy IP tego komputera do połączenia z Moonlight lub telewizorem.",
+  "api.diagnostics.bundle": "Pobiera plik ZIP z diagnostyką."
 }

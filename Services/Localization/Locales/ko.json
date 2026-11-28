@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "어떤 브라우저에서도 이 대시보드 버전의 새로운 기능을 자동으로 다시 표시하지 않습니다.",
   "api.settings.logging": "전역 로그 수준을 변경합니다(서비스, 트레이, 좌석 및 다음 실행 시 Sunshine).",
   "api.settings.windowsAppearance": "콘솔 사용자의 Windows 강조 색상 및 라이트/다크 모드(대시보드의 'Windows' 테마)입니다.",
-  "api.settings.network": "Moonlight 또는 TV 연결에 사용할 이 PC의 이름과 로컬 네트워크 IP 주소입니다."
+  "api.settings.network": "Moonlight 또는 TV 연결에 사용할 이 PC의 이름과 로컬 네트워크 IP 주소입니다.",
+  "api.diagnostics.bundle": "진단 ZIP 파일을 다운로드합니다."
 }

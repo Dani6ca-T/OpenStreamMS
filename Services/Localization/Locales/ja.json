@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "このパネルバージョンの新機能を、どのブラウザーでも自動的に再表示しないようにします。",
   "api.settings.logging": "グローバルログレベルを変更します（サービス、トレイ、シート、および次回起動時の Sunshine）。",
   "api.settings.windowsAppearance": "コンソールユーザーの Windows のアクセントカラーとライト/ダークモード（パネルの「Windows」テーマ）。",
-  "api.settings.network": "Moonlight またはテレビを接続するための、この PC の名前とローカルネットワーク IP アドレス。"
+  "api.settings.network": "Moonlight またはテレビを接続するための、この PC の名前とローカルネットワーク IP アドレス。",
+  "api.diagnostics.bundle": "診断 ZIP ファイルをダウンロードします。"
 }
