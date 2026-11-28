@@ -892,5 +892,8 @@
   "ext.format.appsLimit": "{0}: no more than {1} apps are allowed",
   "ext.format.appName": "{0}: every app must have a name of no more than {1} characters",
   "ext.format.panelTitle": "{0}: panel.title is required and must be no longer than {1} characters",
-  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package"
+  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
+  "app.webView2Unavailable": "WebView2 не е наличен; панелът ще се отвори в браузъра по подразбиране: {0}",
+  "app.externalOpenFailed": "Неуспешно отваряне на {0}: {1}",
+  "app.themeApplyFailed": "Неуспешно прилагане на темата на прозореца: {0}"
 }
