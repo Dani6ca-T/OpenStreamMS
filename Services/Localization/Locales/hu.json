@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "A WebView2 nem érhető el; a panel megnyitása az alapértelmezett böngészőben: {0}",
   "app.externalOpenFailed": "Nem sikerült megnyitni: {0}. Hiba: {1}",
   "app.themeApplyFailed": "Nem sikerült alkalmazni az ablak témáját: {0}",
-  "processInSession.waitTimeout": "A WaitForSingleObject időkorlátja lejárt ({0} ms), folyamat: „{1}“"
+  "processInSession.waitTimeout": "A WaitForSingleObject időkorlátja lejárt ({0} ms), folyamat: „{1}“",
+  "metrics.sampleStarted": "A használat mérése elindult (a panel megnyílt).",
+  "metrics.sampleStopped": "A használat mérése leállt (senki sem nézi a panelt).",
+  "metrics.sampleFailed": "A rendszerhasználat nem mérhető: {0}",
+  "metrics.countersUnavailable": "A teljesítményszámlálók nem érhetők el: {0}",
+  "hud.controllerDetected": "{0} vezérlő észlelve: a Share + Options (1 mp) vagy a PS + Share megnyitja a HUD-ot.",
+  "hud.controllerScanFailed": "Nem sikerült HID-vezérlőket keresni: {0}",
+  "hud.hotkeyUnavailable": "A Ctrl+Alt+H gyorsbillentyű regisztrálása nem sikerült ({0} hiba); a Guide + Back továbbra is használható.",
+  "hud.webView2Unavailable": "A WebView2 nem érhető el: {0}",
+  "hud.backdropCaptureFailed": "Nem áll rendelkezésre képernyőkép a háttérhez: {0}"
 }
