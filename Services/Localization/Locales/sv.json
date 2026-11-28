@@ -895,5 +895,6 @@
   "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
   "app.webView2Unavailable": "WebView2 är inte tillgängligt; panelen öppnas i standardwebbläsaren: {0}",
   "app.externalOpenFailed": "Det gick inte att öppna {0}: {1}",
-  "app.themeApplyFailed": "Det gick inte att använda fönstrets tema: {0}"
+  "app.themeApplyFailed": "Det gick inte att använda fönstrets tema: {0}",
+  "processInSession.waitTimeout": "Tidsgränsen för WaitForSingleObject överskreds efter {0} ms för '{1}'"
 }
