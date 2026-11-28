@@ -895,5 +895,6 @@
   "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
   "app.webView2Unavailable": "WebView2 не е наличен; панелът ще се отвори в браузъра по подразбиране: {0}",
   "app.externalOpenFailed": "Неуспешно отваряне на {0}: {1}",
-  "app.themeApplyFailed": "Неуспешно прилагане на темата на прозореца: {0}"
+  "app.themeApplyFailed": "Неуспешно прилагане на темата на прозореца: {0}",
+  "processInSession.waitTimeout": "Изчакването на WaitForSingleObject изтече след {0} ms за „{1}“"
 }
