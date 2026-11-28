@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using OpenStreamMS.Services.Localization;
 
 namespace OpenStreamMS.Services.TrayApp;
 
@@ -70,7 +71,7 @@ internal sealed class AppWindow : Form
         }
         catch (Exception ex)
         {
-            Logger.Warning($"[App] WebView2 no disponible, se abre el navegador: {ex.Message}");
+            Logger.Warning(BackendText.Get("app.webView2Unavailable", ex.Message));
             OpenExternal(_baseUri.AbsoluteUri);
             Close();
             return;
@@ -123,7 +124,7 @@ internal sealed class AppWindow : Form
     {
         if (!Uri.TryCreate(uri, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https")) return;
         try { Process.Start(new ProcessStartInfo(u.AbsoluteUri) { UseShellExecute = true }); }
-        catch (Exception ex) { Logger.Warning($"[App] No se pudo abrir {u.AbsoluteUri}: {ex.Message}"); }
+        catch (Exception ex) { Logger.Warning(BackendText.Get("app.externalOpenFailed", u.AbsoluteUri, ex.Message)); }
     }
 
     // ── Barra de título del color del tema ──────────────────────────────────────
@@ -159,7 +160,7 @@ internal sealed class AppWindow : Form
             BackColor = color;
             ApplyCaption(color, dark);
         }
-        catch (Exception ex) { Logger.Warning($"[App] Tema de la ventana no aplicado: {ex.Message}"); }
+        catch (Exception ex) { Logger.Warning(BackendText.Get("app.themeApplyFailed", ex.Message)); }
     }
 
     /// <summary>Modo oscuro de la barra (Windows 10/11) y, en Windows 11, su color y el del texto.</summary>
