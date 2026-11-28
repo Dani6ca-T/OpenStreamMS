@@ -959,5 +959,11 @@
   "api.updates.install": "Hämtar, verifierar (storlek och SHA-256 från GitHub) och installerar den nya versionen tyst. Tjänsten startas om och aktiva sessioner och platser avbryts.",
   "api.updates.installStatus": "Uppdateringsförlopp från kontrollpanelen.",
   "api.power.shutdown.description": "Kör `shutdown.exe /s /t <delay> /f`. Kan avbrytas med /api/power/cancel medan nedräkningen pågår.",
-  "api.power.restart.description": "Kör `shutdown.exe /r /t <delay> /f`. Kan avbrytas med /api/power/cancel medan nedräkningen pågår."
+  "api.power.restart.description": "Kör `shutdown.exe /r /t <delay> /f`. Kan avbrytas med /api/power/cancel medan nedräkningen pågår.",
+  "api.settings.theme": "Tema som valts i kontrollpanelen och används av sessionernas HUD.",
+  "api.settings.get": "Globala inställningar.",
+  "api.settings.whatsNew": "Visa inte automatiskt nyheterna för den här panelversionen igen i någon webbläsare.",
+  "api.settings.logging": "Ändrar den globala loggnivån (tjänst, aktivitetsfält, platser och Sunshine vid nästa start).",
+  "api.settings.windowsAppearance": "Windows accentfärg och ljust/mörkt läge för konsolanvändaren (kontrollpanelens tema ”Windows”).",
+  "api.settings.network": "Den här datorns namn och lokala IP-adresser för anslutning till Moonlight eller en TV."
 }

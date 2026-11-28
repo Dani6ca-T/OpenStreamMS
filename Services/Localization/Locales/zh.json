@@ -959,5 +959,11 @@
   "api.updates.install": "下载、验证（文件大小和 GitHub SHA-256）并静默安装新版本。服务将重新启动，正在运行的会话和席位会中断。",
   "api.updates.installStatus": "从控制面板查看更新进度。",
   "api.power.shutdown.description": "执行 `shutdown.exe /s /t <delay> /f`。倒计时期间可通过 /api/power/cancel 取消。",
-  "api.power.restart.description": "执行 `shutdown.exe /r /t <delay> /f`。倒计时期间可通过 /api/power/cancel 取消。"
+  "api.power.restart.description": "执行 `shutdown.exe /r /t <delay> /f`。倒计时期间可通过 /api/power/cancel 取消。",
+  "api.settings.theme": "在控制面板中选择并由会话 HUD 使用的主题。",
+  "api.settings.get": "全局设置。",
+  "api.settings.whatsNew": "不再在任何浏览器中自动显示此控制面板版本的更新内容。",
+  "api.settings.logging": "更改全局日志级别（服务、托盘、席位以及 Sunshine 下次启动时）。",
+  "api.settings.windowsAppearance": "控制台用户的 Windows 强调色和浅色/深色模式（控制面板的“Windows”主题）。",
+  "api.settings.network": "此电脑在本地网络中的名称和 IP 地址，用于连接 Moonlight 或电视。"
 }

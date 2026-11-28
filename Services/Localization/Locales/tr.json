@@ -959,5 +959,11 @@
   "api.updates.install": "Yeni sürümü indirir, doğrular (boyut ve GitHub SHA-256) ve sessizce yükler. Hizmet yeniden başlatılır; etkin oturumlar ve koltuklar kesilir.",
   "api.updates.installStatus": "Panelden güncelleme ilerleme durumu.",
   "api.power.shutdown.description": "`shutdown.exe /s /t <delay> /f` komutunu çalıştırır. Geri sayım sürerken /api/power/cancel ile iptal edilebilir.",
-  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f` komutunu çalıştırır. Geri sayım sürerken /api/power/cancel ile iptal edilebilir."
+  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f` komutunu çalıştırır. Geri sayım sürerken /api/power/cancel ile iptal edilebilir.",
+  "api.settings.theme": "Panelde seçilen ve oturum HUD'ları tarafından kullanılan tema.",
+  "api.settings.get": "Genel ayarlar.",
+  "api.settings.whatsNew": "Bu panel sürümünün yeniliklerini hiçbir tarayıcıda otomatik olarak yeniden gösterme.",
+  "api.settings.logging": "Genel günlük düzeyini değiştirir (hizmet, sistem tepsisi, koltuklar ve sonraki başlatmada Sunshine).",
+  "api.settings.windowsAppearance": "Konsol kullanıcısının Windows vurgu rengi ve açık/koyu modu (panelin 'Windows' teması).",
+  "api.settings.network": "Moonlight veya TV bağlantısı için bu bilgisayarın adı ve yerel ağ IP adresleri."
 }

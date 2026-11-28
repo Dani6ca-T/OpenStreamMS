@@ -959,5 +959,11 @@
   "api.updates.install": "Загружает, проверяет (размер и SHA-256 с GitHub) и устанавливает новую версию в фоновом режиме. Служба перезапускается, прерывая активные сессии и рабочие места.",
   "api.updates.installStatus": "Ход обновления из панели управления.",
   "api.power.shutdown.description": "Выполняет `shutdown.exe /s /t <delay> /f`. Пока идёт обратный отсчёт, операцию можно отменить через /api/power/cancel.",
-  "api.power.restart.description": "Выполняет `shutdown.exe /r /t <delay> /f`. Пока идёт обратный отсчёт, операцию можно отменить через /api/power/cancel."
+  "api.power.restart.description": "Выполняет `shutdown.exe /r /t <delay> /f`. Пока идёт обратный отсчёт, операцию можно отменить через /api/power/cancel.",
+  "api.settings.theme": "Тема, выбранная в панели и используемая HUD сессий.",
+  "api.settings.get": "Общие настройки.",
+  "api.settings.whatsNew": "Больше не показывать автоматически новости этой версии панели ни в одном браузере.",
+  "api.settings.logging": "Изменяет глобальный уровень журналирования (служба, трей, рабочие места и Sunshine при следующем запуске).",
+  "api.settings.windowsAppearance": "Акцентный цвет и светлая/тёмная тема Windows для пользователя консоли (тема «Windows» в панели).",
+  "api.settings.network": "Имя и IP-адреса этого ПК в локальной сети для подключения Moonlight или телевизора."
 }

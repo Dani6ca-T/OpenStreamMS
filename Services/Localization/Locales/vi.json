@@ -959,5 +959,11 @@
   "api.updates.install": "Tải xuống, xác minh (kích thước và SHA-256 từ GitHub) rồi cài đặt phiên bản mới ở chế độ im lặng. Dịch vụ sẽ khởi động lại, làm gián đoạn các phiên và chỗ máy đang chạy.",
   "api.updates.installStatus": "Tiến trình cập nhật từ bảng điều khiển.",
   "api.power.shutdown.description": "Chạy `shutdown.exe /s /t <delay> /f`. Có thể hủy bằng /api/power/cancel khi bộ đếm ngược vẫn đang chạy.",
-  "api.power.restart.description": "Chạy `shutdown.exe /r /t <delay> /f`. Có thể hủy bằng /api/power/cancel khi bộ đếm ngược vẫn đang chạy."
+  "api.power.restart.description": "Chạy `shutdown.exe /r /t <delay> /f`. Có thể hủy bằng /api/power/cancel khi bộ đếm ngược vẫn đang chạy.",
+  "api.settings.theme": "Chủ đề được chọn trong bảng điều khiển và được HUD của các phiên sử dụng.",
+  "api.settings.get": "Cài đặt chung.",
+  "api.settings.whatsNew": "Không tự động hiển thị lại mục Tin mới của phiên bản bảng điều khiển này trong bất kỳ trình duyệt nào.",
+  "api.settings.logging": "Thay đổi mức ghi nhật ký toàn cục (dịch vụ, khay hệ thống, chỗ máy và Sunshine trong lần khởi chạy tiếp theo).",
+  "api.settings.windowsAppearance": "Màu nhấn và chế độ sáng/tối Windows của người dùng phiên console (chủ đề 'Windows' của bảng điều khiển).",
+  "api.settings.network": "Tên và địa chỉ IP mạng cục bộ của PC này để kết nối Moonlight hoặc TV."
 }
