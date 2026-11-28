@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "Dokumentace API je dostupná na adrese http://localhost:{0}/scalar/v1.",
   "service.executablePathUnavailable": "Nelze zjistit cestu ke spustitelnému souboru.",
   "rdp.freeRdpExecutableNotFound": "Spustitelný soubor FreeRDP nebyl nalezen: {0}",
-  "rdp.displayFrequencyEnumFailed": "Volání EnumDisplaySettings se nezdařilo."
+  "rdp.displayFrequencyEnumFailed": "Volání EnumDisplaySettings se nezdařilo.",
+  "api.document.description": "REST API pro správu OpenStreamMS, streamovacích relací a místních stanovišť.",
+  "api.seats.list": "Seznam místních stanovišť.",
+  "api.seats.inventory": "Monitory, zvukové výstupy, mikrofony a volná USB zařízení k přiřazení ke stanovišti (pomocí ?seatId= se zahrnou také zařízení daného stanoviště).",
+  "api.seats.identifyMonitor": "Na několik sekund zobrazí na tomto monitoru logo OpenStreamMS.",
+  "api.seats.identifyAudio": "Přehraje zvukové upozornění přes tento zvukový výstup.",
+  "api.seats.identifyMic": "Úroveň mikrofonu (0..1) od předchozího požadavku. Služba jej otevírá jako RDP klient stanoviště; chyba znamená, že stanoviště také nebude mít mikrofon.",
+  "api.seats.identifyInput": "USB porty zařízení, na která bylo právě stisknuto. Dotazování udržuje naslouchání aktivní.",
+  "api.seats.create": "Vytvoří stanoviště.",
+  "api.seats.update": "Upraví stanoviště. Za chodu lze změnit pouze název a automatické spouštění.",
+  "api.seats.autostart": "Změní automatické spouštění stanoviště (i když je zapnuté).",
+  "api.seats.delete": "Odstraní stanoviště.",
+  "api.seats.start": "Spustí stanoviště: nastaví relaci a aktivuje jeho monitor.",
+  "api.seats.stop": "Vypne stanoviště a odebere jeho monitor z plochy."
 }

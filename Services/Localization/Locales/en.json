@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "API documentation available at http://localhost:{0}/scalar/v1.",
   "service.executablePathUnavailable": "Could not determine the executable path.",
   "rdp.freeRdpExecutableNotFound": "FreeRDP executable was not found: {0}",
-  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings failed."
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings failed.",
+  "api.document.description": "REST API for managing OpenStreamMS, streaming sessions, and local seats.",
+  "api.seats.list": "Lists the local seats.",
+  "api.seats.inventory": "Monitors, audio outputs, microphones, and free USB devices available for assignment to a seat (with ?seatId=, devices assigned to that seat are included too).",
+  "api.seats.identifyMonitor": "Shows the OpenStreamMS logo on this monitor for a few seconds.",
+  "api.seats.identifyAudio": "Plays a notification sound through this audio output.",
+  "api.seats.identifyMic": "Microphone level (0..1) since the previous request. The service opens it just like the seat's RDP client; an error here means the seat will not have a microphone either.",
+  "api.seats.identifyInput": "USB ports of devices that were just pressed. Polling keeps the listener active.",
+  "api.seats.create": "Creates a seat.",
+  "api.seats.update": "Edits a seat. While it is running, only its name and auto-start setting can be changed.",
+  "api.seats.autostart": "Changes the seat's auto-start setting (including while the seat is running).",
+  "api.seats.delete": "Deletes a seat.",
+  "api.seats.start": "Starts the seat: configures its session and activates its monitor.",
+  "api.seats.stop": "Stops the seat and removes its monitor from the desktop."
 }

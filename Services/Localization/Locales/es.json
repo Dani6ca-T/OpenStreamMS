@@ -936,5 +936,18 @@
   "service.apiDocsAvailable": "La documentación de la API está disponible en http://localhost:{0}/scalar/v1.",
   "service.executablePathUnavailable": "No se pudo obtener la ruta del ejecutable.",
   "rdp.freeRdpExecutableNotFound": "No se encontró el ejecutable de FreeRDP: {0}",
-  "rdp.displayFrequencyEnumFailed": "Error al ejecutar EnumDisplaySettings."
+  "rdp.displayFrequencyEnumFailed": "Error al ejecutar EnumDisplaySettings.",
+  "api.document.description": "API REST para gestionar OpenStreamMS, las sesiones de streaming y los puestos locales.",
+  "api.seats.list": "Lista los puestos locales.",
+  "api.seats.inventory": "Monitores, salidas de audio, micrófonos y dispositivos USB libres para asignar a un puesto (con ?seatId= también se incluyen los de ese puesto).",
+  "api.seats.identifyMonitor": "Muestra el logotipo de OpenStreamMS durante unos segundos en ese monitor.",
+  "api.seats.identifyAudio": "Reproduce un aviso por esa salida de audio.",
+  "api.seats.identifyMic": "Nivel (0..1) del micrófono desde la consulta anterior. Lo abre el servicio, igual que el cliente RDP del puesto; un error aquí significa que el puesto tampoco tendrá micrófono.",
+  "api.seats.identifyInput": "Puertos USB de los dispositivos que se acaban de pulsar. Consultarlo mantiene la escucha.",
+  "api.seats.create": "Crea un puesto.",
+  "api.seats.update": "Edita un puesto. Encendido solo admite cambiar el nombre y el autoarranque.",
+  "api.seats.autostart": "Cambia el autoarranque del puesto (también con el puesto encendido).",
+  "api.seats.delete": "Borra un puesto.",
+  "api.seats.start": "Enciende el puesto: ajusta la sesión y activa su monitor.",
+  "api.seats.stop": "Apaga el puesto y saca su monitor del escritorio."
 }
