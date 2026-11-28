@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "HID kontrolcüleri taranamadı: {0}",
   "hud.hotkeyUnavailable": "Ctrl+Alt+H kaydedilemedi (hata {0}); Guide + Back kullanılabilir durumda kalır.",
   "hud.webView2Unavailable": "WebView2 kullanılamıyor: {0}",
-  "hud.backdropCaptureFailed": "Arka plan için ekran görüntüsü alınamadı: {0}"
+  "hud.backdropCaptureFailed": "Arka plan için ekran görüntüsü alınamadı: {0}",
+  "service.webAvailable": "Web arayüzü http://localhost:{0} adresinde kullanılabilir.",
+  "service.apiDocsAvailable": "API belgeleri http://localhost:{0}/scalar/v1 adresinde kullanılabilir.",
+  "service.executablePathUnavailable": "Çalıştırılabilir dosyanın yolu belirlenemedi."
 }
