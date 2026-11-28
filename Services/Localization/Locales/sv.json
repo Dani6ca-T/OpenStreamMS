@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Visa inte automatiskt nyheterna för den här panelversionen igen i någon webbläsare.",
   "api.settings.logging": "Ändrar den globala loggnivån (tjänst, aktivitetsfält, platser och Sunshine vid nästa start).",
   "api.settings.windowsAppearance": "Windows accentfärg och ljust/mörkt läge för konsolanvändaren (kontrollpanelens tema ”Windows”).",
-  "api.settings.network": "Den här datorns namn och lokala IP-adresser för anslutning till Moonlight eller en TV."
+  "api.settings.network": "Den här datorns namn och lokala IP-adresser för anslutning till Moonlight eller en TV.",
+  "api.diagnostics.bundle": "Laddar ned en diagnostik-ZIP-fil."
 }

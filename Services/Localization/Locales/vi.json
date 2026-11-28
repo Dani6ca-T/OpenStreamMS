@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Không tự động hiển thị lại mục Tin mới của phiên bản bảng điều khiển này trong bất kỳ trình duyệt nào.",
   "api.settings.logging": "Thay đổi mức ghi nhật ký toàn cục (dịch vụ, khay hệ thống, chỗ máy và Sunshine trong lần khởi chạy tiếp theo).",
   "api.settings.windowsAppearance": "Màu nhấn và chế độ sáng/tối Windows của người dùng phiên console (chủ đề 'Windows' của bảng điều khiển).",
-  "api.settings.network": "Tên và địa chỉ IP mạng cục bộ của PC này để kết nối Moonlight hoặc TV."
+  "api.settings.network": "Tên và địa chỉ IP mạng cục bộ của PC này để kết nối Moonlight hoặc TV.",
+  "api.diagnostics.bundle": "Tải xuống tệp ZIP chẩn đoán."
 }

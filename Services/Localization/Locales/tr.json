@@ -965,5 +965,6 @@
   "api.settings.whatsNew": "Bu panel sürümünün yeniliklerini hiçbir tarayıcıda otomatik olarak yeniden gösterme.",
   "api.settings.logging": "Genel günlük düzeyini değiştirir (hizmet, sistem tepsisi, koltuklar ve sonraki başlatmada Sunshine).",
   "api.settings.windowsAppearance": "Konsol kullanıcısının Windows vurgu rengi ve açık/koyu modu (panelin 'Windows' teması).",
-  "api.settings.network": "Moonlight veya TV bağlantısı için bu bilgisayarın adı ve yerel ağ IP adresleri."
+  "api.settings.network": "Moonlight veya TV bağlantısı için bu bilgisayarın adı ve yerel ağ IP adresleri.",
+  "api.diagnostics.bundle": "Tanılama ZIP dosyasını indirir."
 }
