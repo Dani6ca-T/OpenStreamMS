@@ -957,5 +957,7 @@
   "api.updates.check": "Most ellenőrzi a GitHubon, hogy van-e új verzió, akkor is, ha az automatikus ellenőrzés ki van kapcsolva.",
   "api.updates.settings": "Be- vagy kikapcsolja az automatikus frissítésellenőrzést, illetve leállítja a verzió bejelentését a sávban.",
   "api.updates.install": "Letölti, ellenőrzi (méret és GitHub SHA-256), majd csendben telepíti az új verziót. A szolgáltatás újraindul, megszakítva az aktív munkameneteket és állomásokat.",
-  "api.updates.installStatus": "A frissítés állapota a kezelőfelületről."
+  "api.updates.installStatus": "A frissítés állapota a kezelőfelületről.",
+  "api.power.shutdown.description": "A `shutdown.exe /s /t <delay> /f` parancsot futtatja. A visszaszámlálás alatt az /api/power/cancel végponttal megszakítható.",
+  "api.power.restart.description": "A `shutdown.exe /r /t <delay> /f` parancsot futtatja. A visszaszámlálás alatt az /api/power/cancel végponttal megszakítható."
 }

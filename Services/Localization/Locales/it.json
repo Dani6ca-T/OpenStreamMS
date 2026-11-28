@@ -957,5 +957,7 @@
   "api.updates.check": "Controlla subito su GitHub se è disponibile una nuova versione, anche se il controllo automatico è disattivato.",
   "api.updates.settings": "Attiva o disattiva il controllo automatico degli aggiornamenti oppure interrompe l'annuncio di una versione nella barra.",
   "api.updates.install": "Scarica, verifica (dimensione e SHA-256 da GitHub) e installa silenziosamente la nuova versione. Il servizio si riavvia, interrompendo le sessioni e le postazioni attive.",
-  "api.updates.installStatus": "Avanzamento dell'aggiornamento dal pannello."
+  "api.updates.installStatus": "Avanzamento dell'aggiornamento dal pannello.",
+  "api.power.shutdown.description": "Esegue `shutdown.exe /s /t <delay> /f`. Può essere annullato con /api/power/cancel mentre il conto alla rovescia è attivo.",
+  "api.power.restart.description": "Esegue `shutdown.exe /r /t <delay> /f`. Può essere annullato con /api/power/cancel mentre il conto alla rovescia è attivo."
 }

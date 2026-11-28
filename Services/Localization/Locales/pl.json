@@ -957,5 +957,7 @@
   "api.updates.check": "Sprawdza teraz na GitHubie, czy jest nowa wersja, nawet jeśli automatyczne sprawdzanie jest wyłączone.",
   "api.updates.settings": "Włącza lub wyłącza automatyczne sprawdzanie aktualizacji albo przestaje ogłaszać wersję na pasku.",
   "api.updates.install": "Pobiera, weryfikuje (rozmiar i SHA-256 z GitHuba) i po cichu instaluje nową wersję. Usługa uruchamia się ponownie, przerywając aktywne sesje i stanowiska.",
-  "api.updates.installStatus": "Postęp aktualizacji z poziomu panelu."
+  "api.updates.installStatus": "Postęp aktualizacji z poziomu panelu.",
+  "api.power.shutdown.description": "Uruchamia `shutdown.exe /s /t <delay> /f`. Operację można anulować przez /api/power/cancel, gdy trwa odliczanie.",
+  "api.power.restart.description": "Uruchamia `shutdown.exe /r /t <delay> /f`. Operację można anulować przez /api/power/cancel, gdy trwa odliczanie."
 }

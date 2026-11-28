@@ -957,5 +957,7 @@
   "api.updates.check": "自動確認が無効でも、今すぐ GitHub で新しいバージョンを確認します。",
   "api.updates.settings": "自動更新確認を有効または無効にするか、バナーでのバージョン通知を停止します。",
   "api.updates.install": "新しいバージョンをダウンロードし、サイズと GitHub の SHA-256 を検証してサイレントインストールします。サービスが再起動し、実行中のセッションとシートは中断されます。",
-  "api.updates.installStatus": "パネルからの更新の進行状況。"
+  "api.updates.installStatus": "パネルからの更新の進行状況。",
+  "api.power.shutdown.description": "`shutdown.exe /s /t <delay> /f` を実行します。カウントダウン中は /api/power/cancel でキャンセルできます。",
+  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f` を実行します。カウントダウン中は /api/power/cancel でキャンセルできます。"
 }

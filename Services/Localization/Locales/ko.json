@@ -957,5 +957,7 @@
   "api.updates.check": "자동 확인이 비활성화되어 있어도 지금 GitHub에서 새 버전을 확인합니다.",
   "api.updates.settings": "자동 업데이트 확인을 활성화하거나 비활성화하고, 배너의 버전 알림을 중지합니다.",
   "api.updates.install": "새 버전을 다운로드하고 크기와 GitHub SHA-256을 확인한 뒤 자동으로 설치합니다. 서비스가 다시 시작되며 실행 중인 세션과 좌석이 중단됩니다.",
-  "api.updates.installStatus": "대시보드에서 확인하는 업데이트 진행 상태입니다."
+  "api.updates.installStatus": "대시보드에서 확인하는 업데이트 진행 상태입니다.",
+  "api.power.shutdown.description": "`shutdown.exe /s /t <delay> /f`를 실행합니다. 카운트다운이 진행 중일 때 /api/power/cancel로 취소할 수 있습니다.",
+  "api.power.restart.description": "`shutdown.exe /r /t <delay> /f`를 실행합니다. 카운트다운이 진행 중일 때 /api/power/cancel로 취소할 수 있습니다."
 }

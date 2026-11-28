@@ -957,5 +957,7 @@
   "api.updates.check": "Verifica agora no GitHub se existe uma nova versão, mesmo que a verificação automática esteja desativada.",
   "api.updates.settings": "Ativa ou desativa a verificação automática de atualizações ou deixa de anunciar uma versão na faixa.",
   "api.updates.install": "Transfere, verifica (tamanho e SHA-256 do GitHub) e instala silenciosamente a nova versão. O serviço reinicia e interrompe as sessões e os postos em execução.",
-  "api.updates.installStatus": "Progresso da atualização a partir do painel."
+  "api.updates.installStatus": "Progresso da atualização a partir do painel.",
+  "api.power.shutdown.description": "Executa `shutdown.exe /s /t <delay> /f`. Pode ser cancelado através de /api/power/cancel enquanto a contagem decrescente estiver ativa.",
+  "api.power.restart.description": "Executa `shutdown.exe /r /t <delay> /f`. Pode ser cancelado através de /api/power/cancel enquanto a contagem decrescente estiver ativa."
 }
