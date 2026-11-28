@@ -895,5 +895,6 @@
   "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
   "app.webView2Unavailable": "A WebView2 nem érhető el; a panel megnyitása az alapértelmezett böngészőben: {0}",
   "app.externalOpenFailed": "Nem sikerült megnyitni: {0}. Hiba: {1}",
-  "app.themeApplyFailed": "Nem sikerült alkalmazni az ablak témáját: {0}"
+  "app.themeApplyFailed": "Nem sikerült alkalmazni az ablak témáját: {0}",
+  "processInSession.waitTimeout": "A WaitForSingleObject időkorlátja lejárt ({0} ms), folyamat: „{1}“"
 }
