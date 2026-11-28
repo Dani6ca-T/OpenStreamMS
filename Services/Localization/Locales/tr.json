@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 kullanılamıyor; panel varsayılan tarayıcıda açılıyor: {0}",
   "app.externalOpenFailed": "{0} açılamadı: {1}",
   "app.themeApplyFailed": "Pencere teması uygulanamadı: {0}",
-  "processInSession.waitTimeout": "'{1}' için WaitForSingleObject zaman aşımına uğradı ({0} ms)"
+  "processInSession.waitTimeout": "'{1}' için WaitForSingleObject zaman aşımına uğradı ({0} ms)",
+  "metrics.sampleStarted": "Kullanım örneklemesi başlatıldı (panel açıldı).",
+  "metrics.sampleStopped": "Kullanım örneklemesi durduruldu (paneli görüntüleyen kimse yok).",
+  "metrics.sampleFailed": "Sistem kullanımı ölçülemedi: {0}",
+  "metrics.countersUnavailable": "Performans sayaçları kullanılamıyor: {0}",
+  "hud.controllerDetected": "{0} kontrolcüsü algılandı: Share + Options (1 sn) veya PS + Share HUD'yi açar.",
+  "hud.controllerScanFailed": "HID kontrolcüleri taranamadı: {0}",
+  "hud.hotkeyUnavailable": "Ctrl+Alt+H kaydedilemedi (hata {0}); Guide + Back kullanılabilir durumda kalır.",
+  "hud.webView2Unavailable": "WebView2 kullanılamıyor: {0}",
+  "hud.backdropCaptureFailed": "Arka plan için ekran görüntüsü alınamadı: {0}"
 }
