@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "HID-Controller konnten nicht gesucht werden: {0}",
   "hud.hotkeyUnavailable": "Ctrl+Alt+H konnte nicht registriert werden (Fehler {0}); Guide + Back bleibt verfügbar.",
   "hud.webView2Unavailable": "WebView2 ist nicht verfügbar: {0}",
-  "hud.backdropCaptureFailed": "Für den Hintergrund ist keine Bildschirmaufnahme verfügbar: {0}"
+  "hud.backdropCaptureFailed": "Für den Hintergrund ist keine Bildschirmaufnahme verfügbar: {0}",
+  "service.webAvailable": "Die Weboberfläche ist unter http://localhost:{0} verfügbar.",
+  "service.apiDocsAvailable": "Die API-Dokumentation ist unter http://localhost:{0}/scalar/v1 verfügbar.",
+  "service.executablePathUnavailable": "Der Pfad zur ausführbaren Datei konnte nicht ermittelt werden."
 }
