@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2를 사용할 수 없어 기본 브라우저에서 패널을 엽니다: {0}",
   "app.externalOpenFailed": "{0}을(를) 열 수 없습니다: {1}",
   "app.themeApplyFailed": "창 테마를 적용할 수 없습니다: {0}",
-  "processInSession.waitTimeout": "'{1}'에 대한 WaitForSingleObject가 {0}ms 후 시간 초과되었습니다"
+  "processInSession.waitTimeout": "'{1}'에 대한 WaitForSingleObject가 {0}ms 후 시간 초과되었습니다",
+  "metrics.sampleStarted": "사용량 샘플링을 시작했습니다(패널 열림).",
+  "metrics.sampleStopped": "사용량 샘플링을 중지했습니다(패널을 보는 사용자가 없습니다).",
+  "metrics.sampleFailed": "시스템 사용량을 측정할 수 없습니다: {0}",
+  "metrics.countersUnavailable": "성능 카운터를 사용할 수 없습니다: {0}",
+  "hud.controllerDetected": "{0} 컨트롤러 감지됨: Share + Options(1초) 또는 PS + Share로 HUD를 엽니다.",
+  "hud.controllerScanFailed": "HID 컨트롤러를 검색할 수 없습니다: {0}",
+  "hud.hotkeyUnavailable": "Ctrl+Alt+H를 등록할 수 없습니다(오류 {0}). Guide + Back은 계속 사용할 수 있습니다.",
+  "hud.webView2Unavailable": "WebView2를 사용할 수 없습니다: {0}",
+  "hud.backdropCaptureFailed": "배경에 사용할 화면 캡처가 없습니다: {0}"
 }
