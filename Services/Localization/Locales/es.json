@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "No se pudieron buscar mandos HID: {0}",
   "hud.hotkeyUnavailable": "No se pudo registrar Ctrl+Alt+H (error {0}); Guide + Back sigue disponible.",
   "hud.webView2Unavailable": "WebView2 no está disponible: {0}",
-  "hud.backdropCaptureFailed": "No hay una captura de pantalla disponible para el fondo: {0}"
+  "hud.backdropCaptureFailed": "No hay una captura de pantalla disponible para el fondo: {0}",
+  "service.webAvailable": "La interfaz web está disponible en http://localhost:{0}.",
+  "service.apiDocsAvailable": "La documentación de la API está disponible en http://localhost:{0}/scalar/v1.",
+  "service.executablePathUnavailable": "No se pudo obtener la ruta del ejecutable."
 }
