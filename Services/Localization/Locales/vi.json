@@ -895,5 +895,6 @@
   "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
   "app.webView2Unavailable": "WebView2 không khả dụng; đang mở bảng điều khiển trong trình duyệt mặc định: {0}",
   "app.externalOpenFailed": "Không thể mở {0}: {1}",
-  "app.themeApplyFailed": "Không thể áp dụng giao diện cửa sổ: {0}"
+  "app.themeApplyFailed": "Không thể áp dụng giao diện cửa sổ: {0}",
+  "processInSession.waitTimeout": "WaitForSingleObject đã hết thời gian chờ sau {0} ms cho '{1}'"
 }
