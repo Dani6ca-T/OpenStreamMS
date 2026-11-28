@@ -221,7 +221,7 @@ namespace OpenStreamMS.Core.Helpers
                 {
                     var result = WaitForSingleObject(pi.hProcess, waitTimeoutMs);
                     if (result == WAIT_TIMEOUT)
-                        Logger.Warning($"[ProcessInSession] WaitForSingleObject timeout ({waitTimeoutMs}ms) para '{exe}'");
+                        Logger.Warning(BackendText.Get("processInSession.waitTimeout", waitTimeoutMs, exe));
                     else if (GetExitCodeProcess(pi.hProcess, out uint code))
                         ExitCode = code;
                 }
