@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "没有可用作背景的屏幕截图：{0}",
   "service.webAvailable": "Web 界面可通过 http://localhost:{0} 访问。",
   "service.apiDocsAvailable": "API 文档可通过 http://localhost:{0}/scalar/v1 访问。",
-  "service.executablePathUnavailable": "无法确定可执行文件的路径。"
+  "service.executablePathUnavailable": "无法确定可执行文件的路径。",
+  "rdp.freeRdpExecutableNotFound": "未找到 FreeRDP 可执行文件：{0}",
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings 调用失败。"
 }
