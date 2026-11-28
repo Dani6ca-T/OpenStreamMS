@@ -908,5 +908,7 @@
   "hud.backdropCaptureFailed": "Ingen skärmbild är tillgänglig för bakgrunden: {0}",
   "service.webAvailable": "Webbgränssnittet är tillgängligt på http://localhost:{0}.",
   "service.apiDocsAvailable": "API-dokumentationen är tillgänglig på http://localhost:{0}/scalar/v1.",
-  "service.executablePathUnavailable": "Det gick inte att fastställa sökvägen till den körbara filen."
+  "service.executablePathUnavailable": "Det gick inte att fastställa sökvägen till den körbara filen.",
+  "rdp.freeRdpExecutableNotFound": "FreeRDP-programfilen kunde inte hittas: {0}",
+  "rdp.displayFrequencyEnumFailed": "EnumDisplaySettings misslyckades."
 }
