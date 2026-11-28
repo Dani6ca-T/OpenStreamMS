@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "Impossible de rechercher les manettes HID : {0}",
   "hud.hotkeyUnavailable": "Impossible d’enregistrer Ctrl+Alt+H (erreur {0}) ; Guide + Back reste disponible.",
   "hud.webView2Unavailable": "WebView2 n’est pas disponible : {0}",
-  "hud.backdropCaptureFailed": "Aucune capture d’écran n’est disponible pour l’arrière-plan : {0}"
+  "hud.backdropCaptureFailed": "Aucune capture d’écran n’est disponible pour l’arrière-plan : {0}",
+  "service.webAvailable": "L’interface web est disponible à l’adresse http://localhost:{0}.",
+  "service.apiDocsAvailable": "La documentation de l’API est disponible à l’adresse http://localhost:{0}/scalar/v1.",
+  "service.executablePathUnavailable": "Impossible de déterminer le chemin de l’exécutable."
 }
