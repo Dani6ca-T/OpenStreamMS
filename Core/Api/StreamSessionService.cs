@@ -534,7 +534,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         }
 
         if (session.State == SessionState.Running)
-            RelaunchSunshine(session, "cambio de protocolo");
+            RelaunchSunshine(session, BackendText.Get("session.reasonProtocolChanged"));
 
         return session;
     }
