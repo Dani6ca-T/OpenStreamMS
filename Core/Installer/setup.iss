@@ -220,7 +220,7 @@ end;
 // ha dejado el estado de instalación hace falta reiniciar para que TermService lo cargue.
 function NeedRestart(): Boolean;
 begin
-  Result := FileExists(ExpandConstant('{commonappdata}\\OpenStreamMS\\remoteidd-install.json'));
+  Result := FileExists(ExpandConstant('{commonappdata}\OpenStreamMS\remoteidd-install.json'));
 end;
 
 var
