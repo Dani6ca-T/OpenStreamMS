@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "HID 컨트롤러를 검색할 수 없습니다: {0}",
   "hud.hotkeyUnavailable": "Ctrl+Alt+H를 등록할 수 없습니다(오류 {0}). Guide + Back은 계속 사용할 수 있습니다.",
   "hud.webView2Unavailable": "WebView2를 사용할 수 없습니다: {0}",
-  "hud.backdropCaptureFailed": "배경에 사용할 화면 캡처가 없습니다: {0}"
+  "hud.backdropCaptureFailed": "배경에 사용할 화면 캡처가 없습니다: {0}",
+  "service.webAvailable": "웹 인터페이스를 http://localhost:{0}에서 사용할 수 있습니다.",
+  "service.apiDocsAvailable": "API 문서를 http://localhost:{0}/scalar/v1에서 사용할 수 있습니다.",
+  "service.executablePathUnavailable": "실행 파일 경로를 확인할 수 없습니다."
 }
