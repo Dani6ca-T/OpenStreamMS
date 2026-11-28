@@ -896,5 +896,14 @@
   "app.webView2Unavailable": "WebView2 är inte tillgängligt; panelen öppnas i standardwebbläsaren: {0}",
   "app.externalOpenFailed": "Det gick inte att öppna {0}: {1}",
   "app.themeApplyFailed": "Det gick inte att använda fönstrets tema: {0}",
-  "processInSession.waitTimeout": "Tidsgränsen för WaitForSingleObject överskreds efter {0} ms för '{1}'"
+  "processInSession.waitTimeout": "Tidsgränsen för WaitForSingleObject överskreds efter {0} ms för '{1}'",
+  "metrics.sampleStarted": "Användningsmätningen startades (panelen öppnades).",
+  "metrics.sampleStopped": "Användningsmätningen stoppades (ingen tittar på panelen).",
+  "metrics.sampleFailed": "Det gick inte att mäta systemanvändningen: {0}",
+  "metrics.countersUnavailable": "Prestandaräknare är inte tillgängliga: {0}",
+  "hud.controllerDetected": "Handkontrollen {0} upptäcktes: Share + Options (1 s) eller PS + Share öppnar HUD:en.",
+  "hud.controllerScanFailed": "Det gick inte att söka efter HID-handkontroller: {0}",
+  "hud.hotkeyUnavailable": "Det gick inte att registrera Ctrl+Alt+H (fel {0}); Guide + Back är fortfarande tillgängligt.",
+  "hud.webView2Unavailable": "WebView2 är inte tillgängligt: {0}",
+  "hud.backdropCaptureFailed": "Ingen skärmbild är tillgänglig för bakgrunden: {0}"
 }
