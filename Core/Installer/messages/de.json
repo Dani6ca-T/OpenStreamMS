@@ -6,7 +6,7 @@
   "StatusRemoveRemoteIdd": "Entfernen des vorherigen Bildschirmtreibers (RemoteIdd)...",
   "StatusInstallRemoteIdd": "Installieren des Workstation-Anzeigetreibers (RemoteIdd)...",
   "StatusStartService": "Dienst starten...",
-  "AskPurgeData": "Außerdem alle OpenStreamMS-Daten löschen?%n%nSitzungen, lokale Workstations und Einstellungen; die osms--Benutzer isolierter Sitzungen und ihre Profile (einschließlich der darin gespeicherten Spiele und Einstellungen); Stream-Profile, ProgramData\\OpenStreamMS und temporäre Dateien.%n%nWenn Sie mit „Nein“ antworten, bleiben Sitzungen und Einstellungen für eine Neuinstallation erhalten.",
+  "AskPurgeData": "Außerdem alle OpenStreamMS-Daten löschen?%n%nSitzungen, lokale Workstations und Einstellungen; die osms-Benutzer isolierter Sitzungen und ihre Profile (einschließlich der darin gespeicherten Spiele und Einstellungen); Stream-Profile, ProgramData\\OpenStreamMS und temporäre Dateien.%n%nWenn Sie mit „Nein“ antworten, bleiben Sitzungen und Einstellungen für eine Neuinstallation erhalten.",
   "AskRemoveDeps": "Deinstallieren Sie auch ViGEmBus und HidHide?%n%nAntworten Sie mit „Nein“, wenn andere Anwendungen sie verwenden.",
   "MultiSessionTitle": "Mehrere Sitzungen gleichzeitig",
   "MultiSessionSubtitle": "Wichtige Änderung in dieser Version",
