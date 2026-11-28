@@ -23,6 +23,19 @@ if defined APP_VERSION if defined GITHUB_ACTIONS if /I not "%GITHUB_REF_TYPE%"==
     set VERSION_ARGS=%VERSION_ARGS% -p:InformationalVersion=%APP_VERSION%-dev
 )
 
+:: ── Validar y regenerar traducciones del instalador ──────────────────────────
+echo [0/3] Validando y generando idiomas del instalador...
+where python >nul 2>&1
+if errorlevel 1 (
+    echo ERROR: Python 3 no encontrado. Instala Python 3 y vuelve a ejecutar.
+    exit /b 1
+)
+python "%~dp0..\..\tools\generate-installer-locales.py"
+if errorlevel 1 (
+    echo ERROR: las traducciones del instalador no pasaron la validacion.
+    exit /b 1
+)
+
 :: ── Limpiar salida anterior ──────────────────────────────────────────────────
 echo [1/3] Limpiando publicacion anterior...
 if exist "%PUBLISH_DIR%" rmdir /s /q "%PUBLISH_DIR%"
