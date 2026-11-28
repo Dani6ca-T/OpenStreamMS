@@ -905,5 +905,8 @@
   "hud.controllerScanFailed": "Không thể quét tay cầm HID: {0}",
   "hud.hotkeyUnavailable": "Không thể đăng ký Ctrl+Alt+H (lỗi {0}); Guide + Back vẫn khả dụng.",
   "hud.webView2Unavailable": "WebView2 không khả dụng: {0}",
-  "hud.backdropCaptureFailed": "Không có ảnh chụp màn hình để làm nền: {0}"
+  "hud.backdropCaptureFailed": "Không có ảnh chụp màn hình để làm nền: {0}",
+  "service.webAvailable": "Giao diện web khả dụng tại http://localhost:{0}.",
+  "service.apiDocsAvailable": "Tài liệu API khả dụng tại http://localhost:{0}/scalar/v1.",
+  "service.executablePathUnavailable": "Không thể xác định đường dẫn đến tệp thực thi."
 }
