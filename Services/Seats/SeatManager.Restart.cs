@@ -55,7 +55,7 @@ public sealed partial class SeatManager
 
             // Sunshine vuelve a arrancar con la sesión: en modo exclusivo se pausa otra vez.
             if (seat.ExclusiveSession)
-                sessions.PauseSunshine(session.Id, $"puesto '{seat.Name}'");
+                sessions.PauseSunshine(session.Id, BackendText.Get("seats.reasonExclusiveSession", seat.Name));
 
             // La sesión vuelve a su resolución propia: al tamaño de las texturas del presentador.
             string? mic = MicrophoneFor(seat);
