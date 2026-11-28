@@ -949,5 +949,13 @@
   "api.seats.autostart": "Zmienia autostart stanowiska (również podczas jego działania).",
   "api.seats.delete": "Usuwa stanowisko.",
   "api.seats.start": "Uruchamia stanowisko: konfiguruje sesję i aktywuje monitor.",
-  "api.seats.stop": "Zatrzymuje stanowisko i usuwa jego monitor z pulpitu."
+  "api.seats.stop": "Zatrzymuje stanowisko i usuwa jego monitor z pulpitu.",
+  "api.power.shutdown": "Wyłącza komputer.",
+  "api.power.restart": "Uruchamia ponownie komputer.",
+  "api.power.cancel": "Anuluje oczekujące wyłączenie lub ponowne uruchomienie.",
+  "api.updates.status": "Zainstalowana i najnowsza opublikowana wersja. Sprawdza GitHub najwyżej co 6 godzin i tylko wtedy, gdy funkcja jest włączona.",
+  "api.updates.check": "Sprawdza teraz na GitHubie, czy jest nowa wersja, nawet jeśli automatyczne sprawdzanie jest wyłączone.",
+  "api.updates.settings": "Włącza lub wyłącza automatyczne sprawdzanie aktualizacji albo przestaje ogłaszać wersję na pasku.",
+  "api.updates.install": "Pobiera, weryfikuje (rozmiar i SHA-256 z GitHuba) i po cichu instaluje nową wersję. Usługa uruchamia się ponownie, przerywając aktywne sesje i stanowiska.",
+  "api.updates.installStatus": "Postęp aktualizacji z poziomu panelu."
 }

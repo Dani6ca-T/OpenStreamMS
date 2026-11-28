@@ -949,5 +949,13 @@
   "api.seats.autostart": "シートの自動起動設定を変更します（起動中でも変更可能）。",
   "api.seats.delete": "シートを削除します。",
   "api.seats.start": "シートを起動します。セッションを調整し、モニターを有効にします。",
-  "api.seats.stop": "シートを停止し、モニターをデスクトップから取り外します。"
+  "api.seats.stop": "シートを停止し、モニターをデスクトップから取り外します。",
+  "api.power.shutdown": "PC をシャットダウンします。",
+  "api.power.restart": "PC を再起動します。",
+  "api.power.cancel": "保留中のシャットダウンまたは再起動をキャンセルします。",
+  "api.updates.status": "インストール済みバージョンと最新の公開バージョン。機能が有効な場合に限り、最大 6 時間ごとに GitHub を確認します。",
+  "api.updates.check": "自動確認が無効でも、今すぐ GitHub で新しいバージョンを確認します。",
+  "api.updates.settings": "自動更新確認を有効または無効にするか、バナーでのバージョン通知を停止します。",
+  "api.updates.install": "新しいバージョンをダウンロードし、サイズと GitHub の SHA-256 を検証してサイレントインストールします。サービスが再起動し、実行中のセッションとシートは中断されます。",
+  "api.updates.installStatus": "パネルからの更新の進行状況。"
 }

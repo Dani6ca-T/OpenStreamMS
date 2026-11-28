@@ -949,5 +949,13 @@
   "api.seats.autostart": "좌석의 자동 시작 설정을 변경합니다(좌석이 실행 중일 때도 가능).",
   "api.seats.delete": "좌석을 삭제합니다.",
   "api.seats.start": "좌석을 시작합니다. 세션을 구성하고 모니터를 활성화합니다.",
-  "api.seats.stop": "좌석을 중지하고 모니터를 데스크톱에서 제거합니다."
+  "api.seats.stop": "좌석을 중지하고 모니터를 데스크톱에서 제거합니다.",
+  "api.power.shutdown": "PC를 종료합니다.",
+  "api.power.restart": "PC를 다시 시작합니다.",
+  "api.power.cancel": "예약된 종료 또는 다시 시작을 취소합니다.",
+  "api.updates.status": "설치된 버전과 최신 공개 버전입니다. 기능이 활성화된 경우에만 최대 6시간마다 GitHub를 확인합니다.",
+  "api.updates.check": "자동 확인이 비활성화되어 있어도 지금 GitHub에서 새 버전을 확인합니다.",
+  "api.updates.settings": "자동 업데이트 확인을 활성화하거나 비활성화하고, 배너의 버전 알림을 중지합니다.",
+  "api.updates.install": "새 버전을 다운로드하고 크기와 GitHub SHA-256을 확인한 뒤 자동으로 설치합니다. 서비스가 다시 시작되며 실행 중인 세션과 좌석이 중단됩니다.",
+  "api.updates.installStatus": "대시보드에서 확인하는 업데이트 진행 상태입니다."
 }

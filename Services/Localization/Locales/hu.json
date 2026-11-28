@@ -949,5 +949,13 @@
   "api.seats.autostart": "Módosítja az állomás automatikus indítását (bekapcsolt állapotban is).",
   "api.seats.delete": "Törli az állomást.",
   "api.seats.start": "Elindítja az állomást: beállítja a munkamenetet és aktiválja a monitort.",
-  "api.seats.stop": "Leállítja az állomást, és eltávolítja a monitorát az asztalról."
+  "api.seats.stop": "Leállítja az állomást, és eltávolítja a monitorát az asztalról.",
+  "api.power.shutdown": "Leállítja a számítógépet.",
+  "api.power.restart": "Újraindítja a számítógépet.",
+  "api.power.cancel": "Megszakítja a függőben lévő leállítást vagy újraindítást.",
+  "api.updates.status": "A telepített és a legújabb közzétett verzió. Legfeljebb 6 óránként ellenőrzi a GitHubot, és csak bekapcsolt állapotban.",
+  "api.updates.check": "Most ellenőrzi a GitHubon, hogy van-e új verzió, akkor is, ha az automatikus ellenőrzés ki van kapcsolva.",
+  "api.updates.settings": "Be- vagy kikapcsolja az automatikus frissítésellenőrzést, illetve leállítja a verzió bejelentését a sávban.",
+  "api.updates.install": "Letölti, ellenőrzi (méret és GitHub SHA-256), majd csendben telepíti az új verziót. A szolgáltatás újraindul, megszakítva az aktív munkameneteket és állomásokat.",
+  "api.updates.installStatus": "A frissítés állapota a kezelőfelületről."
 }
