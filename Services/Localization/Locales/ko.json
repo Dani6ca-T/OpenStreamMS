@@ -1047,5 +1047,6 @@
   "api.composites.templates": "복합 세션 레이아웃 템플릿",
   "api.composites.create": "복합 세션 만들기",
   "api.composites.update": "중지된 복합 세션 편집",
-  "api.composites.steam": "복합 세션의 모든 세션에서 Steam Big Picture 열기 또는 닫기"
+  "api.composites.steam": "복합 세션의 모든 세션에서 Steam Big Picture 열기 또는 닫기",
+  "diagnostics.commandResult": "명령: {0} {1}\n종료 코드: {2}\n표준 출력:\n{3}\n표준 오류 출력:\n{4}"
 }

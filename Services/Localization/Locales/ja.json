@@ -1047,5 +1047,6 @@
   "api.hud.power": "HUD または Moonlight アプリからシャットダウン、再起動、キャンセルを実行します（呼び出し元セッションに権限がある場合のみ）。",
   "api.rdpwrap.status": "この PC が複数の同時セッションをサポートしているかどうか",
   "api.rdpwrap.status.description": "読み取り専用です。OpenStreamMS は複数セッションのサポートをインストールまたは構成しません。`allowed` は、リモート デスクトップ セッション ホスト役割を持つ Windows Server、マルチセッション Windows Enterprise、ユーザーがインストールしたコンポーネントをリモート デスクトップ サービスが使用している場合、または複数のセッションが現在アクティブな場合に true になります。",
-  "api.diagnostics.bundle.description": "システム情報（Windows のバージョンとビルド、GPU、ドライバー）、OpenStreamMS の状態、OpenStreamMS および各 Sunshine インスタンスのログ（前回の実行分を含む）、過去 `days` 日間（1～30 日、既定値は 3 日）の Windows イベント ログ エラーを含む ZIP をダウンロードします。コンピューター名、アカウント、メール アドレス、Sunshine の認証情報は伏せられます。"
+  "api.diagnostics.bundle.description": "システム情報（Windows のバージョンとビルド、GPU、ドライバー）、OpenStreamMS の状態、OpenStreamMS および各 Sunshine インスタンスのログ（前回の実行分を含む）、過去 `days` 日間（1～30 日、既定値は 3 日）の Windows イベント ログ エラーを含む ZIP をダウンロードします。コンピューター名、アカウント、メール アドレス、Sunshine の認証情報は伏せられます。",
+  "diagnostics.commandResult": "コマンド: {0} {1}\n終了コード: {2}\n標準出力:\n{3}\n標準エラー出力:\n{4}"
 }

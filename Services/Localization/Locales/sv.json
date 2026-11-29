@@ -1047,5 +1047,6 @@
   "api.hud.power": "Stäng av, starta om eller avbryt från HUD eller Moonlight-appar (endast om den anropande sessionen har behörighet).",
   "api.rdpwrap.status": "Om den här datorn stöder flera samtidiga sessioner",
   "api.rdpwrap.status.description": "Endast läsning. OpenStreamMS installerar eller konfigurerar inte stöd för flera sessioner. `allowed` är true i Windows Server med rollen Fjärrskrivbordssessionsvärd, i Windows Enterprise med flera sessioner, när tjänsten Fjärrskrivbord använder en komponent som installerats av användaren eller så länge flera sessioner är aktiva.",
-  "api.diagnostics.bundle.description": "Laddar ned en ZIP-fil med systeminformation (Windows-version och build, GPU och drivrutiner), OpenStreamMS-status, loggar från OpenStreamMS och varje Sunshine-instans (inklusive föregående körning) samt fel i Windows händelselogg från de senaste `days` dagarna (1–30; standardvärde 3). Datornamn, konton, e-postadresser och Sunshine-autentiseringsuppgifter maskeras."
+  "api.diagnostics.bundle.description": "Laddar ned en ZIP-fil med systeminformation (Windows-version och build, GPU och drivrutiner), OpenStreamMS-status, loggar från OpenStreamMS och varje Sunshine-instans (inklusive föregående körning) samt fel i Windows händelselogg från de senaste `days` dagarna (1–30; standardvärde 3). Datornamn, konton, e-postadresser och Sunshine-autentiseringsuppgifter maskeras.",
+  "diagnostics.commandResult": "Kommando: {0} {1}\nSlutkod: {2}\nStandardutdata:\n{3}\nStandardfelutdata:\n{4}"
 }

@@ -1047,5 +1047,6 @@
   "api.hud.power": "HUD veya Moonlight uygulamalarından kapatma, yeniden başlatma ya da iptal (yalnızca çağıran oturumun izni varsa).",
   "api.rdpwrap.status": "Bu bilgisayarın aynı anda birden çok oturumu destekleyip desteklemediği",
   "api.rdpwrap.status.description": "Salt okunurdur. OpenStreamMS çoklu oturum desteğini yüklemez veya yapılandırmaz. `allowed`; Uzak Masaüstü Oturum Ana Bilgisayarı rolüne sahip Windows Server'da, çok oturumlu Windows Enterprise'da, Uzak Masaüstü hizmeti kullanıcı tarafından yüklenen bir bileşen kullandığında veya birden çok oturum etkin olduğunda true olur.",
-  "api.diagnostics.bundle.description": "Sistem ayrıntılarını (Windows sürümü ve derlemesi, GPU ve sürücüler), OpenStreamMS durumunu, OpenStreamMS ve her Sunshine örneğinin günlüklerini (önceki çalıştırma dâhil) ve son `days` güne (1–30; varsayılan 3) ait Windows Olay Günlüğü hatalarını içeren bir ZIP indirir. Bilgisayar adı, hesaplar, e-posta adresleri ve Sunshine kimlik bilgileri gizlenir."
+  "api.diagnostics.bundle.description": "Sistem ayrıntılarını (Windows sürümü ve derlemesi, GPU ve sürücüler), OpenStreamMS durumunu, OpenStreamMS ve her Sunshine örneğinin günlüklerini (önceki çalıştırma dâhil) ve son `days` güne (1–30; varsayılan 3) ait Windows Olay Günlüğü hatalarını içeren bir ZIP indirir. Bilgisayar adı, hesaplar, e-posta adresleri ve Sunshine kimlik bilgileri gizlenir.",
+  "diagnostics.commandResult": "Komut: {0} {1}\nÇıkış kodu: {2}\nStandart çıktı:\n{3}\nStandart hata çıktısı:\n{4}"
 }
