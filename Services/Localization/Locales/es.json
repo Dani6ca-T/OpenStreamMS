@@ -1046,5 +1046,6 @@
   "api.hud.keyboard": "Transfiere el teclado y el ratón de la sesión compuesta de quien llama a otro de sus miembros.",
   "api.hud.power": "Apagar, reiniciar o cancelar desde el HUD o las aplicaciones de Moonlight (solo si la sesión que llama tiene permiso).",
   "api.rdpwrap.status": "Si este equipo admite varias sesiones simultáneas",
-  "api.rdpwrap.status.description": "Solo lectura. OpenStreamMS no instala ni configura la compatibilidad con varias sesiones. `allowed` es true en Windows Server con el rol Host de sesión de Escritorio remoto, en Windows Enterprise multisesión, cuando el servicio de Escritorio remoto usa un componente instalado por el usuario o mientras haya varias sesiones activas."
+  "api.rdpwrap.status.description": "Solo lectura. OpenStreamMS no instala ni configura la compatibilidad con varias sesiones. `allowed` es true en Windows Server con el rol Host de sesión de Escritorio remoto, en Windows Enterprise multisesión, cuando el servicio de Escritorio remoto usa un componente instalado por el usuario o mientras haya varias sesiones activas.",
+  "api.diagnostics.bundle.description": "Descarga un ZIP con datos del sistema (versión y compilación de Windows, GPU y controladores), el estado de OpenStreamMS, los registros de OpenStreamMS y de cada instancia de Sunshine (incluida la ejecución anterior), y los errores del registro de eventos de Windows de los últimos `days` días (1–30; 3 por defecto). Se ocultan el nombre del equipo, las cuentas, las direcciones de correo y las credenciales de Sunshine."
 }
