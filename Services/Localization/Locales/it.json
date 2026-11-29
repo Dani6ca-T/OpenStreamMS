@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Installa driver",
   "api.drivers.install.description": "Esegue in modalità silenziosa il programma di installazione incluso in OpenStreamMS oppure, se non disponibile, scarica l’ultima versione da GitHub. Il codice 3010 indica che è necessario riavviare Windows per attivare completamente il driver.",
   "api.drivers.uninstall.summary": "Disinstalla driver",
-  "api.drivers.uninstall.description": "Esegue in modalità silenziosa il comando di disinstallazione registrato."
+  "api.drivers.uninstall.description": "Esegue in modalità silenziosa il comando di disinstallazione registrato.",
+  "api.extensions.list": "Estensioni installate e operazione in corso",
+  "api.extensions.operationLog": "Output dell’ultima installazione o disinstallazione",
+  "api.extensions.preview": "Scaricare e verificare un’estensione senza installarla",
+  "api.extensions.preview.description": "Accetta un collegamento GitHub o una voce di catalogo. Restituisce funzione, versione, commit, SHA-256 del pacchetto e un token per installare esattamente il pacchetto verificato.",
+  "api.extensions.install": "Installare l’estensione visualizzata in anteprima (lo SHA-256 deve corrispondere)",
+  "api.extensions.uninstall": "Disinstallare un’estensione",
+  "api.extensions.enabled": "Abilitare o disabilitare hook, app e scheda (il componente resta installato)",
+  "api.extensions.detect": "Verificare di nuovo se il componente è installato",
+  "api.extensions.update": "Cercare una nuova versione (restituisce un’anteprima se disponibile)",
+  "api.extensions.log": "Registro degli script dell’estensione",
+  "api.extensions.icon": "Icona di un’estensione installata",
+  "api.extensions.catalogIcon": "Icona di una voce di catalogo (scaricata da GitHub e memorizzata per un’ora)",
+  "api.extensions.catalogs": "Cataloghi e relative estensioni",
+  "api.extensions.addCatalog": "Aggiungere un catalogo (repository con osms-catalog.json)",
+  "api.extensions.removeCatalog": "Rimuovere un catalogo"
 }

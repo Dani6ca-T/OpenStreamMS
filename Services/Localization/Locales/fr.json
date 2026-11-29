@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Installer le pilote",
   "api.drivers.install.description": "Exécute en mode silencieux le programme d’installation fourni avec OpenStreamMS ou, s’il est absent, télécharge la dernière version depuis GitHub. Le code 3010 indique qu’un redémarrage de Windows est nécessaire pour activer complètement le pilote.",
   "api.drivers.uninstall.summary": "Désinstaller le pilote",
-  "api.drivers.uninstall.description": "Exécute en mode silencieux la commande de désinstallation enregistrée."
+  "api.drivers.uninstall.description": "Exécute en mode silencieux la commande de désinstallation enregistrée.",
+  "api.extensions.list": "Extensions installées et opération en cours",
+  "api.extensions.operationLog": "Résultat de la dernière installation ou désinstallation",
+  "api.extensions.preview": "Télécharger et vérifier une extension sans l’installer",
+  "api.extensions.preview.description": "Accepte un lien GitHub ou une entrée de catalogue. Renvoie sa fonction, sa version, le commit, le SHA-256 du paquet et un jeton permettant d’installer exactement le paquet vérifié.",
+  "api.extensions.install": "Installer l’extension prévisualisée (le SHA-256 doit correspondre)",
+  "api.extensions.uninstall": "Désinstaller une extension",
+  "api.extensions.enabled": "Activer ou désactiver les hooks, applications et l’onglet (le composant reste installé)",
+  "api.extensions.detect": "Vérifier à nouveau si le composant est installé",
+  "api.extensions.update": "Rechercher une nouvelle version (renvoie un aperçu si disponible)",
+  "api.extensions.log": "Journal des scripts de l’extension",
+  "api.extensions.icon": "Icône d’une extension installée",
+  "api.extensions.catalogIcon": "Icône d’une entrée de catalogue (téléchargée depuis GitHub et mise en cache pendant une heure)",
+  "api.extensions.catalogs": "Catalogues et leurs extensions",
+  "api.extensions.addCatalog": "Ajouter un catalogue (dépôt contenant osms-catalog.json)",
+  "api.extensions.removeCatalog": "Supprimer un catalogue"
 }

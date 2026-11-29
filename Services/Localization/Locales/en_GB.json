@@ -354,5 +354,20 @@
   "api.drivers.install.summary": "Install driver",
   "api.drivers.install.description": "Runs the installer bundled with OpenStreamMS in silent mode or, if unavailable, downloads the latest GitHub release. Exit code 3010 indicates that Windows must be restarted to fully activate the driver.",
   "api.drivers.uninstall.summary": "Uninstall driver",
-  "api.drivers.uninstall.description": "Runs the registered uninstallation command in silent mode."
+  "api.drivers.uninstall.description": "Runs the registered uninstallation command in silent mode.",
+  "api.extensions.list": "Installed extensions and current operation",
+  "api.extensions.operationLog": "Output from the last installation or uninstallation",
+  "api.extensions.preview": "Download and verify an extension without installing it",
+  "api.extensions.preview.description": "Accepts a GitHub link or a catalogue entry. Returns its purpose, version, commit, package SHA-256, and a token to install exactly the verified package.",
+  "api.extensions.install": "Install the previewed extension (SHA-256 must match)",
+  "api.extensions.uninstall": "Uninstall an extension",
+  "api.extensions.enabled": "Enable or disable hooks, apps and tab (the component remains installed)",
+  "api.extensions.detect": "Check again whether the component is installed",
+  "api.extensions.update": "Check for a new version (returns a preview if available)",
+  "api.extensions.log": "Extension script log",
+  "api.extensions.icon": "Icon of an installed extension",
+  "api.extensions.catalogIcon": "Icon for a catalogue entry (downloaded from GitHub and cached for one hour)",
+  "api.extensions.catalogs": "Catalogues and their extensions",
+  "api.extensions.addCatalog": "Add a catalogue (repository containing osms-catalog.json)",
+  "api.extensions.removeCatalog": "Remove a catalogue"
 }

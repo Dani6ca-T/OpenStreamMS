@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Instalovat ovladač",
   "api.drivers.install.description": "Spustí v tichém režimu instalátor dodávaný s OpenStreamMS, nebo pokud není k dispozici, stáhne nejnovější vydání z GitHubu. Kód 3010 znamená, že k úplné aktivaci ovladače je nutné restartovat Windows.",
   "api.drivers.uninstall.summary": "Odinstalovat ovladač",
-  "api.drivers.uninstall.description": "Spustí registrovaný příkaz pro odinstalaci v tichém režimu."
+  "api.drivers.uninstall.description": "Spustí registrovaný příkaz pro odinstalaci v tichém režimu.",
+  "api.extensions.list": "Nainstalovaná rozšíření a probíhající operace",
+  "api.extensions.operationLog": "Výstup poslední instalace nebo odinstalace",
+  "api.extensions.preview": "Stáhnout a ověřit rozšíření bez instalace",
+  "api.extensions.preview.description": "Přijímá odkaz GitHub nebo položku katalogu. Vrací účel, verzi, commit, SHA-256 balíčku a token pro instalaci přesně ověřeného balíčku.",
+  "api.extensions.install": "Nainstalovat zobrazené rozšíření (SHA-256 se musí shodovat)",
+  "api.extensions.uninstall": "Odinstalovat rozšíření",
+  "api.extensions.enabled": "Povolit nebo zakázat hooks, aplikace a kartu (komponenta zůstane nainstalována)",
+  "api.extensions.detect": "Znovu ověřit, zda je komponenta nainstalována",
+  "api.extensions.update": "Vyhledat novou verzi (pokud existuje, vrátí náhled)",
+  "api.extensions.log": "Protokol skriptů rozšíření",
+  "api.extensions.icon": "Ikona nainstalovaného rozšíření",
+  "api.extensions.catalogIcon": "Ikona položky katalogu (stáhne se z GitHubu a uloží na jednu hodinu)",
+  "api.extensions.catalogs": "Katalogy a jejich rozšíření",
+  "api.extensions.addCatalog": "Přidat katalog (úložiště s osms-catalog.json)",
+  "api.extensions.removeCatalog": "Odebrat katalog"
 }

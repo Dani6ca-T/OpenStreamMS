@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Treiber installieren",
   "api.drivers.install.description": "Führt den mit OpenStreamMS gelieferten Installer im Hintergrund aus oder lädt, falls dieser fehlt, die neueste GitHub-Version herunter. Der Exitcode 3010 bedeutet, dass Windows neu gestartet werden muss, um den Treiber vollständig zu aktivieren.",
   "api.drivers.uninstall.summary": "Treiber deinstallieren",
-  "api.drivers.uninstall.description": "Führt den registrierten Deinstallationsbefehl im Hintergrund aus."
+  "api.drivers.uninstall.description": "Führt den registrierten Deinstallationsbefehl im Hintergrund aus.",
+  "api.extensions.list": "Installierte Erweiterungen und laufender Vorgang",
+  "api.extensions.operationLog": "Ausgabe der letzten Installation oder Deinstallation",
+  "api.extensions.preview": "Erweiterung herunterladen und prüfen, ohne sie zu installieren",
+  "api.extensions.preview.description": "Akzeptiert einen GitHub-Link oder einen Katalogeintrag. Gibt Zweck, Version, Commit, SHA-256 des Pakets und ein Token zurück, mit dem genau dieses geprüfte Paket installiert werden kann.",
+  "api.extensions.install": "Vorschau installieren (SHA-256 muss übereinstimmen)",
+  "api.extensions.uninstall": "Erweiterung deinstallieren",
+  "api.extensions.enabled": "Hooks, Apps und Registerkarte aktivieren oder deaktivieren (die Komponente bleibt installiert)",
+  "api.extensions.detect": "Erneut prüfen, ob die Komponente installiert ist",
+  "api.extensions.update": "Nach einer neuen Version suchen (liefert ggf. eine Vorschau)",
+  "api.extensions.log": "Protokoll der Erweiterungsskripte",
+  "api.extensions.icon": "Symbol einer installierten Erweiterung",
+  "api.extensions.catalogIcon": "Symbol eines Katalogeintrags (wird von GitHub geladen und eine Stunde gespeichert)",
+  "api.extensions.catalogs": "Kataloge und ihre Erweiterungen",
+  "api.extensions.addCatalog": "Katalog hinzufügen (Repository mit osms-catalog.json)",
+  "api.extensions.removeCatalog": "Katalog entfernen"
 }

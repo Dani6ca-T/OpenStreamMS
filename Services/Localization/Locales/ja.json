@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "ドライバーをインストール",
   "api.drivers.install.description": "OpenStreamMS に同梱されたインストーラーをサイレントモードで実行します。利用できない場合は GitHub の最新リリースをダウンロードします。終了コード 3010 は、ドライバーを完全に有効化するために Windows の再起動が必要であることを示します。",
   "api.drivers.uninstall.summary": "ドライバーをアンインストール",
-  "api.drivers.uninstall.description": "登録済みのアンインストールコマンドをサイレントモードで実行します。"
+  "api.drivers.uninstall.description": "登録済みのアンインストールコマンドをサイレントモードで実行します。",
+  "api.extensions.list": "インストール済み拡張機能と実行中の操作",
+  "api.extensions.operationLog": "直近のインストールまたはアンインストールの出力",
+  "api.extensions.preview": "拡張機能をインストールせずにダウンロードして検証",
+  "api.extensions.preview.description": "GitHub リンクまたはカタログ項目を受け付けます。用途、バージョン、コミット、パッケージの SHA-256、および検証済みパッケージをインストールするためのトークンを返します。",
+  "api.extensions.install": "プレビューした拡張機能をインストール（SHA-256 の一致が必要）",
+  "api.extensions.uninstall": "拡張機能をアンインストール",
+  "api.extensions.enabled": "フック、アプリ、タブを有効化または無効化（コンポーネントはインストールされたままです）",
+  "api.extensions.detect": "コンポーネントがインストールされているか再確認",
+  "api.extensions.update": "新しいバージョンを確認（利用可能な場合はプレビューを返します）",
+  "api.extensions.log": "拡張機能スクリプトのログ",
+  "api.extensions.icon": "インストール済み拡張機能のアイコン",
+  "api.extensions.catalogIcon": "カタログ項目のアイコン（GitHub から取得し、1 時間キャッシュ）",
+  "api.extensions.catalogs": "カタログとその拡張機能",
+  "api.extensions.addCatalog": "カタログを追加（osms-catalog.json を含むリポジトリ）",
+  "api.extensions.removeCatalog": "カタログを削除"
 }

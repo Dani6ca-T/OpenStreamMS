@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.StaticFiles;
 using OpenStreamMS.Services.Extensions;
+using OpenStreamMS.Services.Localization;
 
 namespace OpenStreamMS.Core.Api;
 
@@ -15,42 +16,37 @@ public static class ExtensionEndpoints
         var g = app.MapGroup("/api/extensions").WithTags("Extensions");
 
         g.MapGet("", (ExtensionManager m) => TypedResults.Ok(m.GetAll()))
-         .WithSummary("Extensiones instaladas y operación en curso");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.list"));
 
         g.MapGet("/operation/log", (ExtensionManager m) => TypedResults.Ok(new ExtensionLogResponse(m.GetOperationLog())))
-         .WithSummary("Salida de la última instalación o desinstalación");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.operationLog"));
 
         g.MapPost("/preview", (PreviewRequest req, ExtensionManager m, CancellationToken ct) =>
                 Guard(async () => Results.Ok(await m.PreviewAsync(req, ct))))
-         .WithSummary("Descargar y comprobar una extensión sin instalarla")
-         .WithDescription("""
-            Acepta un enlace de GitHub (owner/repo, …/tree/ref/carpeta, …/releases/tag/x) o una
-            entrada de catálogo. Devuelve lo que hace, la versión, el commit y el SHA-256 del
-            paquete, y un token para instalar exactamente eso.
-            """);
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.preview", "api.extensions.preview.description"));
 
         g.MapPost("/install", (ExtensionInstallRequest req, ExtensionManager m) =>
                 Guard(() => { m.StartInstall(req.Token, req.Sha256, req.Replace); return Task.FromResult(Results.Accepted("/api/extensions")); }))
-         .WithSummary("Instalar lo previsualizado (el SHA-256 debe coincidir)");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.install"));
 
         g.MapPost("/{id}/uninstall", (string id, ExtensionManager m) =>
                 Guard(() => { m.StartUninstall(id); return Task.FromResult(Results.Accepted("/api/extensions")); }))
-         .WithSummary("Desinstalar una extensión");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.uninstall"));
 
         g.MapPost("/{id}/enabled", (string id, ExtensionEnableRequest req, ExtensionManager m) =>
                 Guard(() => { m.SetEnabled(id, req.Enabled); return Task.FromResult(Results.NoContent()); }))
-         .WithSummary("Activar o desactivar ganchos, apps y pestaña (el componente sigue instalado)");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.enabled"));
 
         g.MapPost("/{id}/detect", (string id, ExtensionManager m) =>
                 Guard(() => Task.FromResult(Results.Ok(new { installed = m.Recheck(id) }))))
-         .WithSummary("Volver a comprobar si el componente está instalado");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.detect"));
 
         g.MapGet("/{id}/update", (string id, ExtensionManager m, CancellationToken ct) =>
                 Guard(async () => Results.Ok(await m.CheckUpdateAsync(id, ct))))
-         .WithSummary("Buscar una versión nueva (devuelve la vista previa si la hay)");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.update"));
 
         g.MapGet("/{id}/log", (string id, ExtensionManager m) => TypedResults.Ok(new ExtensionLogResponse(m.GetLog(id))))
-         .WithSummary("Registro de scripts de la extensión");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.log"));
 
         // Iconos: imágenes de terceros. Con "sandbox" y nosniff, un SVG abierto fuera de un <img>
         // no puede ejecutar nada con el origen del panel.
@@ -60,7 +56,7 @@ public static class ExtensionEndpoints
             if (file is null) return Results.NotFound();
             IconHeaders(ctx);
             return Results.File(file, ExtensionFormat.IconContentType(file));
-        }).WithSummary("Icono de una extensión instalada");
+        }).WithMetadata(new LocalizedOpenApiSummary("api.extensions.icon"));
 
         g.MapGet("/catalogs/icon", async (string url, int index, HttpContext ctx, ExtensionManager m, CancellationToken ct) =>
         {
@@ -68,19 +64,19 @@ public static class ExtensionEndpoints
             if (icon is not { } i) return Results.NotFound();
             IconHeaders(ctx);
             return Results.Bytes(i.Bytes, i.ContentType);
-        }).WithSummary("Icono de una entrada de catálogo (se descarga de GitHub y se guarda una hora)");
+        }).WithMetadata(new LocalizedOpenApiSummary("api.extensions.catalogIcon"));
 
         g.MapGet("/catalogs", (bool? refresh, ExtensionManager m, CancellationToken ct) =>
                 Guard(async () => Results.Ok(await m.GetCatalogsAsync(refresh == true, ct))))
-         .WithSummary("Catálogos y sus extensiones");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.catalogs"));
 
         g.MapPost("/catalogs", (CatalogAddRequest req, ExtensionManager m, CancellationToken ct) =>
                 Guard(async () => Results.Ok(await m.AddCatalogAsync(req.Url, ct))))
-         .WithSummary("Añadir un catálogo (repositorio con osms-catalog.json)");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.addCatalog"));
 
         g.MapDelete("/catalogs", (string url, ExtensionManager m) =>
                 Guard(() => { m.RemoveCatalog(url); return Task.FromResult(Results.NoContent()); }))
-         .WithSummary("Quitar un catálogo");
+         .WithMetadata(new LocalizedOpenApiSummary("api.extensions.removeCatalog"));
 
         // Pestañas: ficheros estáticos del paquete, con un token en la ruta (ver ResolvePanelFile).
         // La CSP "sandbox" aísla la página aunque se abra fuera del iframe del panel.

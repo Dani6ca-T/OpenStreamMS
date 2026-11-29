@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Illesztőprogram telepítése",
   "api.drivers.install.description": "Csendes módban futtatja az OpenStreamMS csomagban található telepítőt, vagy ha az nem érhető el, letölti a legújabb GitHub-kiadást. A 3010-es kilépési kód azt jelzi, hogy az illesztőprogram teljes aktiválásához újra kell indítani a Windowst.",
   "api.drivers.uninstall.summary": "Illesztőprogram eltávolítása",
-  "api.drivers.uninstall.description": "Csendes módban futtatja a regisztrált eltávolítási parancsot."
+  "api.drivers.uninstall.description": "Csendes módban futtatja a regisztrált eltávolítási parancsot.",
+  "api.extensions.list": "Telepített bővítmények és folyamatban lévő művelet",
+  "api.extensions.operationLog": "A legutóbbi telepítés vagy eltávolítás kimenete",
+  "api.extensions.preview": "Bővítmény letöltése és ellenőrzése telepítés nélkül",
+  "api.extensions.preview.description": "GitHub-hivatkozást vagy katalógusbejegyzést fogad. Visszaadja a célt, verziót, commitot, a csomag SHA-256 értékét és az ellenőrzött csomag telepítéséhez szükséges tokent.",
+  "api.extensions.install": "Az előnézetben ellenőrzött bővítmény telepítése (a SHA-256 értéknek egyeznie kell)",
+  "api.extensions.uninstall": "Bővítmény eltávolítása",
+  "api.extensions.enabled": "Hookok, alkalmazások és lap engedélyezése vagy letiltása (a komponens telepítve marad)",
+  "api.extensions.detect": "A komponens telepítettségének újbóli ellenőrzése",
+  "api.extensions.update": "Új verzió keresése (ha van, előnézetet ad vissza)",
+  "api.extensions.log": "A bővítmény szkriptjeinek naplója",
+  "api.extensions.icon": "Telepített bővítmény ikonja",
+  "api.extensions.catalogIcon": "Katalógusbejegyzés ikonja (a GitHubról töltődik le, és egy órán át gyorsítótárban marad)",
+  "api.extensions.catalogs": "Katalógusok és bővítményeik",
+  "api.extensions.addCatalog": "Katalógus hozzáadása (osms-catalog.json fájlt tartalmazó tárház)",
+  "api.extensions.removeCatalog": "Katalógus eltávolítása"
 }
