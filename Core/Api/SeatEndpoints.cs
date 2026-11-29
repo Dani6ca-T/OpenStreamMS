@@ -43,7 +43,6 @@ public static class SeatEndpoints
         var group = app.MapGroup("/api/seats").WithTags("Seats");
 
         group.MapGet("/", (SeatManager mgr) => TypedResults.Ok(mgr.GetAll().Select(ToDto)))
-             .WithSummary("Lista los puestos locales.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.list"));
 
         group.MapGet("/inventory", (SeatManager mgr, Guid? seatId) => TypedResults.Ok(new InventoryResponse(
@@ -51,18 +50,14 @@ public static class SeatEndpoints
                 mgr.AvailableAudioOutputs().Select(a => new AudioOutputDto(a.Id, a.Name)).ToList(),
                 mgr.AvailableInputDevices(seatId).Select(d => new InputDeviceDto(d.Kind.ToString(), d.UsbPort, d.Name)).ToList(),
                 mgr.AvailableAudioInputs(seatId).Select(a => new AudioOutputDto(a.Id, a.Name)).ToList())))
-             .WithSummary("Monitores, salidas de audio, micrófonos y dispositivos USB libres para asignar a un puesto " +
-                          "(con ?seatId= se incluyen también los de ese puesto).")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.inventory"));
 
         // Identificar el hardware al configurar un puesto (ver SeatIdentify).
         group.MapPost("/identify/monitor", (IdentifyRequest req, SeatManager mgr) =>
                  Action(() => mgr.TestMonitor(req.Id)))
-             .WithSummary("Muestra el logo de OpenStreamMS unos segundos en ese monitor.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.identifyMonitor"));
 
         group.MapPost("/identify/audio", (IdentifyRequest req) => Action(() => SeatIdentify.TestAudio(req.Id)))
-             .WithSummary("Hace sonar un aviso por esa salida de audio.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.identifyAudio"));
 
         group.MapGet("/identify/mic", (string id) =>
@@ -70,12 +65,9 @@ public static class SeatEndpoints
                  try { return Results.Ok(new MicLevelResponse(MicMeter.Level(id), null)); }
                  catch (Exception ex) { return Results.Ok(new MicLevelResponse(0, ex.Message)); }
              })
-             .WithSummary("Nivel (0..1) del micrófono desde la consulta anterior. Lo abre el servicio, igual que el " +
-                          "cliente RDP del puesto: un error aquí significa que el puesto tampoco tendrá micrófono.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.identifyMic"));
 
         group.MapGet("/identify/input", () => TypedResults.Ok(SeatIdentify.ActiveInputPorts()))
-             .WithSummary("Puertos USB de los dispositivos que se acaban de pulsar. Consultarlo mantiene la escucha.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.identifyInput"));
 
         group.MapPost("/", (SeatUpsertRequest req, SeatManager mgr) =>
@@ -83,7 +75,6 @@ public static class SeatEndpoints
                  try { return Results.Ok(ToDto(mgr.Create(FromRequest(new Seat(), req)))); }
                  catch (ArgumentException ex) { return Results.BadRequest(ex.Message); }
              })
-             .WithSummary("Crea un puesto.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.create"));
 
         group.MapPut("/{id:guid}", (Guid id, SeatUpsertRequest req, SeatManager mgr) =>
@@ -93,7 +84,6 @@ public static class SeatEndpoints
                  catch (InvalidOperationException ex) { return Results.BadRequest(ex.Message); }
                  catch (ArgumentException ex) { return Results.BadRequest(ex.Message); }
              })
-             .WithSummary("Edita un puesto. Encendido solo admite cambiar el nombre y el autoarranque.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.update"));
 
         group.MapPatch("/{id:guid}/autostart", (Guid id, SetEnabledRequest req, SeatManager mgr) =>
@@ -102,7 +92,6 @@ public static class SeatEndpoints
                  catch (KeyNotFoundException) { return Results.NotFound(); }
                  catch (ArgumentException ex) { return Results.BadRequest(ex.Message); }
              })
-             .WithSummary("Cambia el autoarranque del puesto (también con el puesto encendido).")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.autostart"));
 
         group.MapDelete("/{id:guid}", (Guid id, SeatManager mgr) =>
@@ -110,15 +99,12 @@ public static class SeatEndpoints
                  try { mgr.Delete(id); return Results.NoContent(); }
                  catch (KeyNotFoundException) { return Results.NotFound(); }
              })
-             .WithSummary("Borra un puesto.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.delete"));
 
         group.MapPost("/{id:guid}/start", (Guid id, SeatManager mgr) => Action(() => mgr.Start(id)))
-             .WithSummary("Enciende el puesto: ajusta la sesión y activa su monitor.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.start"));
 
         group.MapPost("/{id:guid}/stop", (Guid id, SeatManager mgr) => Action(() => mgr.Stop(id)))
-             .WithSummary("Apaga el puesto y saca su monitor del escritorio.")
              .WithMetadata(new LocalizedOpenApiSummary("api.seats.stop"));
 
         return app;

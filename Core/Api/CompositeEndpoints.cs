@@ -53,12 +53,7 @@ public static class CompositeEndpoints
 
         group.MapPost("/", Create)
              .WithName("CreateComposite")
-             .WithMetadata(new LocalizedOpenApiSummary("api.composites.create", "api.composites.create.description"))
-             .WithDescription("""
-                Junta en un stream propio las pantallas de 2 a 4 sesiones RDP con captura RemoteIdd,
-                cada una en su hueco. Tiene su propio Sunshine (puertos, emparejamiento y nombre en
-                Moonlight). Al arrancarla se arrancan las sesiones paradas.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.composites.create", "api.composites.create.description"));
 
         group.MapPut("/{id:guid}", Update)
              .WithName("UpdateComposite")
@@ -66,12 +61,7 @@ public static class CompositeEndpoints
 
         group.MapPost("/{id:guid}/steam/{action}", Steam)
              .WithName("CompositeSteam")
-             .WithMetadata(new LocalizedOpenApiSummary("api.composites.steam", "api.composites.steam.description"))
-             .WithDescription("""
-                `action` = `open` o `close`. Lo llama la app Steam de la compuesta
-                (Scripts\osms-composite-steam.ps1) desde su Sunshine; sin credenciales solo se acepta
-                desde un proceso de la sesión de Windows de esa compuesta.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.composites.steam", "api.composites.steam.description"));
 
         return app;
     }

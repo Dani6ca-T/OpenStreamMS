@@ -55,11 +55,7 @@ public static class DiagnosticsEndpoints
             })
            .WithTags("Diagnostics")
            .WithName("DiagnosticsBundle")
-           .WithMetadata(new LocalizedOpenApiSummary("api.diagnostics.bundle"))
-           .WithDescription("Datos del equipo (versión y compilación de Windows, GPU, drivers), estado de OpenStreamMS, " +
-                            "logs de OpenStreamMS y de cada Sunshine (con la ejecución anterior) y errores del registro de " +
-                            "eventos de los últimos `days` días (1–30, por defecto 3). Nombre del equipo, cuentas, correos y " +
-                            "credenciales de Sunshine van sustituidos.");
+           .WithMetadata(new LocalizedOpenApiSummary("api.diagnostics.bundle", "api.diagnostics.bundle.description"));
         return app;
     }
 
