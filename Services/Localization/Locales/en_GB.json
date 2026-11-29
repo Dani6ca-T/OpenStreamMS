@@ -385,5 +385,9 @@
   "api.sessions.list": "List all sessions",
   "api.sessions.list.description": "Returns the complete list of registered sessions with their current status.",
   "api.sessions.create": "Create a session",
-  "api.sessions.create.description": "Registers a new streaming session. The session is created in the 'Created' state and does not start until /start is called. Set 'Enabled=true' to have the service launch it automatically on every restart."
+  "api.sessions.create.description": "Registers a new streaming session. The session is created in the 'Created' state and does not start until /start is called. Set 'Enabled=true' to have the service launch it automatically on every restart.",
+  "api.sessions.get": "Get a session",
+  "api.sessions.get.description": "Returns the details and current status of a specific session.",
+  "api.sessions.delete": "Delete a session",
+  "api.sessions.delete.description": "Deletes a session. The session must be stopped before it can be deleted. With ?keepUser=true, an isolated session retains its dedicated user and profile for reuse."
 }

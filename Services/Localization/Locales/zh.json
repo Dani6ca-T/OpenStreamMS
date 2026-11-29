@@ -1012,5 +1012,9 @@
   "api.sessions.list": "列出所有会话",
   "api.sessions.list.description": "返回已注册会话的完整列表及其当前状态。",
   "api.sessions.create": "创建会话",
-  "api.sessions.create.description": "注册新的流媒体会话。会话创建时处于 'Created' 状态，只有调用 /start 后才会启动。设置 'Enabled=true' 可让服务在每次重启时自动启动该会话。"
+  "api.sessions.create.description": "注册新的流媒体会话。会话创建时处于 'Created' 状态，只有调用 /start 后才会启动。设置 'Enabled=true' 可让服务在每次重启时自动启动该会话。",
+  "api.sessions.get": "获取会话",
+  "api.sessions.get.description": "返回指定会话的详细信息和当前状态。",
+  "api.sessions.delete": "删除会话",
+  "api.sessions.delete.description": "删除会话。必须先停止会话才能删除。使用 ?keepUser=true 时，隔离会话会保留其专用用户和配置文件以供重复使用。"
 }

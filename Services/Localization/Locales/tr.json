@@ -1012,5 +1012,9 @@
   "api.sessions.list": "Tüm oturumları listele",
   "api.sessions.list.description": "Kayıtlı oturumların geçerli durumlarıyla birlikte tam listesini döndürür.",
   "api.sessions.create": "Oturum oluştur",
-  "api.sessions.create.description": "Yeni bir akış oturumu kaydeder. Oturum 'Created' durumunda oluşturulur ve /start çağrılana kadar başlatılmaz. Hizmetin her yeniden başlatmada otomatik olarak başlatması için 'Enabled=true' ayarlayın."
+  "api.sessions.create.description": "Yeni bir akış oturumu kaydeder. Oturum 'Created' durumunda oluşturulur ve /start çağrılana kadar başlatılmaz. Hizmetin her yeniden başlatmada otomatik olarak başlatması için 'Enabled=true' ayarlayın.",
+  "api.sessions.get": "Oturum al",
+  "api.sessions.get.description": "Belirli bir oturumun ayrıntılarını ve geçerli durumunu döndürür.",
+  "api.sessions.delete": "Oturumu sil",
+  "api.sessions.delete.description": "Bir oturumu siler. Silinebilmesi için oturumun durdurulmuş olması gerekir. ?keepUser=true ile yalıtılmış oturum, yeniden kullanılabilmesi için özel kullanıcısını ve profilini korur."
 }

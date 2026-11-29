@@ -1012,5 +1012,9 @@
   "api.sessions.list": "Liệt kê tất cả phiên",
   "api.sessions.list.description": "Trả về danh sách đầy đủ các phiên đã đăng ký cùng trạng thái hiện tại.",
   "api.sessions.create": "Tạo phiên",
-  "api.sessions.create.description": "Đăng ký một phiên phát trực tuyến mới. Phiên được tạo ở trạng thái 'Created' và không bắt đầu cho đến khi gọi /start. Đặt 'Enabled=true' để dịch vụ tự động khởi chạy phiên mỗi khi khởi động lại."
+  "api.sessions.create.description": "Đăng ký một phiên phát trực tuyến mới. Phiên được tạo ở trạng thái 'Created' và không bắt đầu cho đến khi gọi /start. Đặt 'Enabled=true' để dịch vụ tự động khởi chạy phiên mỗi khi khởi động lại.",
+  "api.sessions.get": "Lấy phiên",
+  "api.sessions.get.description": "Trả về thông tin chi tiết và trạng thái hiện tại của một phiên cụ thể.",
+  "api.sessions.delete": "Xóa phiên",
+  "api.sessions.delete.description": "Xóa một phiên. Phải dừng phiên trước khi có thể xóa. Với ?keepUser=true, phiên cô lập sẽ giữ lại người dùng chuyên dụng và hồ sơ của họ để tái sử dụng."
 }

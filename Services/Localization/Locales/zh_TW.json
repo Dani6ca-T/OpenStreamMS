@@ -385,5 +385,9 @@
   "api.sessions.list": "列出所有工作階段",
   "api.sessions.list.description": "傳回已註冊工作階段的完整清單及其目前狀態。",
   "api.sessions.create": "建立工作階段",
-  "api.sessions.create.description": "註冊新的串流工作階段。工作階段建立時處於 'Created' 狀態，只有呼叫 /start 後才會啟動。設定 'Enabled=true' 可讓服務在每次重新啟動時自動啟動該工作階段。"
+  "api.sessions.create.description": "註冊新的串流工作階段。工作階段建立時處於 'Created' 狀態，只有呼叫 /start 後才會啟動。設定 'Enabled=true' 可讓服務在每次重新啟動時自動啟動該工作階段。",
+  "api.sessions.get": "取得工作階段",
+  "api.sessions.get.description": "傳回指定工作階段的詳細資料及目前狀態。",
+  "api.sessions.delete": "刪除工作階段",
+  "api.sessions.delete.description": "刪除工作階段。必須先停止工作階段才能刪除。使用 ?keepUser=true 時，隔離工作階段會保留其專用使用者及設定檔，以供重複使用。"
 }

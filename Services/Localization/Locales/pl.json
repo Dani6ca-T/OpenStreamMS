@@ -1012,5 +1012,9 @@
   "api.sessions.list": "Wyświetl wszystkie sesje",
   "api.sessions.list.description": "Zwraca pełną listę zarejestrowanych sesji wraz z ich bieżącym stanem.",
   "api.sessions.create": "Utwórz sesję",
-  "api.sessions.create.description": "Rejestruje nową sesję strumieniowania. Sesja jest tworzona w stanie 'Created' i nie uruchamia się, dopóki nie zostanie wywołane /start. Ustaw 'Enabled=true', aby usługa uruchamiała ją automatycznie przy każdym ponownym uruchomieniu."
+  "api.sessions.create.description": "Rejestruje nową sesję strumieniowania. Sesja jest tworzona w stanie 'Created' i nie uruchamia się, dopóki nie zostanie wywołane /start. Ustaw 'Enabled=true', aby usługa uruchamiała ją automatycznie przy każdym ponownym uruchomieniu.",
+  "api.sessions.get": "Pobierz sesję",
+  "api.sessions.get.description": "Zwraca szczegóły i bieżący stan określonej sesji.",
+  "api.sessions.delete": "Usuń sesję",
+  "api.sessions.delete.description": "Usuwa sesję. Przed usunięciem sesja musi być zatrzymana. Przy ?keepUser=true izolowana sesja zachowuje dedykowanego użytkownika i jego profil do ponownego użycia."
 }

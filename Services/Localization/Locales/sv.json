@@ -1012,5 +1012,9 @@
   "api.sessions.list": "Lista alla sessioner",
   "api.sessions.list.description": "Returnerar hela listan över registrerade sessioner med deras aktuella status.",
   "api.sessions.create": "Skapa en session",
-  "api.sessions.create.description": "Registrerar en ny strömningssession. Sessionen skapas i tillståndet 'Created' och startar inte förrän /start anropas. Ange 'Enabled=true' för att tjänsten ska starta den automatiskt vid varje omstart."
+  "api.sessions.create.description": "Registrerar en ny strömningssession. Sessionen skapas i tillståndet 'Created' och startar inte förrän /start anropas. Ange 'Enabled=true' för att tjänsten ska starta den automatiskt vid varje omstart.",
+  "api.sessions.get": "Hämta en session",
+  "api.sessions.get.description": "Returnerar information om och aktuell status för en specifik session.",
+  "api.sessions.delete": "Ta bort en session",
+  "api.sessions.delete.description": "Tar bort en session. Sessionen måste stoppas innan den kan tas bort. Med ?keepUser=true behåller en isolerad session sin dedikerade användare och profil för återanvändning."
 }
