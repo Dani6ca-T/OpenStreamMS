@@ -1047,5 +1047,6 @@
   "api.hud.power": "Tắt máy, khởi động lại hoặc hủy từ HUD hay ứng dụng Moonlight (chỉ khi phiên gọi có quyền).",
   "api.rdpwrap.status": "Máy tính này có hỗ trợ nhiều phiên đồng thời hay không",
   "api.rdpwrap.status.description": "Chỉ đọc. OpenStreamMS không cài đặt hoặc cấu hình hỗ trợ nhiều phiên. `allowed` là true trên Windows Server có vai trò Remote Desktop Session Host, Windows Enterprise nhiều phiên, khi dịch vụ Remote Desktop sử dụng thành phần do người dùng cài đặt hoặc khi hiện có nhiều phiên đang hoạt động.",
-  "api.diagnostics.bundle.description": "Tải xuống tệp ZIP chứa thông tin hệ thống (phiên bản và bản dựng Windows, GPU và trình điều khiển), trạng thái OpenStreamMS, nhật ký OpenStreamMS và từng phiên bản Sunshine (bao gồm lần chạy trước), cùng lỗi Nhật ký sự kiện Windows trong `days` ngày gần nhất (1–30; mặc định 3). Tên máy tính, tài khoản, địa chỉ email và thông tin xác thực Sunshine được ẩn đi."
+  "api.diagnostics.bundle.description": "Tải xuống tệp ZIP chứa thông tin hệ thống (phiên bản và bản dựng Windows, GPU và trình điều khiển), trạng thái OpenStreamMS, nhật ký OpenStreamMS và từng phiên bản Sunshine (bao gồm lần chạy trước), cùng lỗi Nhật ký sự kiện Windows trong `days` ngày gần nhất (1–30; mặc định 3). Tên máy tính, tài khoản, địa chỉ email và thông tin xác thực Sunshine được ẩn đi.",
+  "diagnostics.commandResult": "Lệnh: {0} {1}\nMã thoát: {2}\nĐầu ra tiêu chuẩn:\n{3}\nĐầu ra lỗi tiêu chuẩn:\n{4}"
 }
