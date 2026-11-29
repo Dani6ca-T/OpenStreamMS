@@ -1048,5 +1048,7 @@
   "api.rdpwrap.status": "Se questo PC supporta più sessioni simultanee",
   "api.rdpwrap.status.description": "Sola lettura. OpenStreamMS non installa né configura il supporto per più sessioni. `allowed` è true su Windows Server con il ruolo Host sessione Desktop remoto, su Windows Enterprise multi-sessione, quando il servizio Desktop remoto usa un componente installato dall'utente oppure mentre sono attive più sessioni.",
   "api.diagnostics.bundle.description": "Scarica un file ZIP con i dati del sistema (versione e build di Windows, GPU e driver), lo stato di OpenStreamMS, i log di OpenStreamMS e di ogni istanza Sunshine (inclusa l'esecuzione precedente) e gli errori del registro eventi di Windows degli ultimi `days` giorni (1–30; 3 per impostazione predefinita). Il nome del computer, gli account, gli indirizzi e-mail e le credenziali Sunshine vengono oscurati.",
-  "diagnostics.commandResult": "Comando: {0} {1}\nCodice di uscita: {2}\nOutput standard:\n{3}\nOutput di errore standard:\n{4}"
+  "diagnostics.commandResult": "Comando: {0} {1}\nCodice di uscita: {2}\nOutput standard:\n{3}\nOutput di errore standard:\n{4}",
+  "api.composites.invalidAction": "Azione non valida. Usa 'open' o 'close'.",
+  "api.hud.invalidPowerAction": "Azione non valida. Usa 'restart', 'shutdown' o 'cancel'."
 }
