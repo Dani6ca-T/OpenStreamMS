@@ -1012,5 +1012,9 @@
   "api.sessions.list": "すべてのセッションを一覧表示",
   "api.sessions.list.description": "登録されているすべてのセッションと現在の状態を返します。",
   "api.sessions.create": "セッションを作成",
-  "api.sessions.create.description": "新しいストリーミング セッションを登録します。セッションは 'Created' 状態で作成され、/start が呼び出されるまで開始されません。サービスが再起動のたびに自動起動するようにするには、'Enabled=true' を設定します。"
+  "api.sessions.create.description": "新しいストリーミング セッションを登録します。セッションは 'Created' 状態で作成され、/start が呼び出されるまで開始されません。サービスが再起動のたびに自動起動するようにするには、'Enabled=true' を設定します。",
+  "api.sessions.get": "セッションを取得",
+  "api.sessions.get.description": "指定したセッションの詳細と現在の状態を返します。",
+  "api.sessions.delete": "セッションを削除",
+  "api.sessions.delete.description": "セッションを削除します。削除する前にセッションを停止する必要があります。?keepUser=true を指定すると、分離セッションの専用ユーザーとプロファイルを再利用できるよう保持します。"
 }

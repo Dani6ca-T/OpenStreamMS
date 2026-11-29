@@ -436,14 +436,12 @@ public static class SessionEndpoints
         // GET /api/sessions/{id}
         group.MapGet("/{id:guid}", GetById)
              .WithName("GetSession")
-             .WithSummary("Obtener una sesión")
-             .WithDescription("Devuelve los detalles y el estado actual de una sesión específica.");
+              .WithMetadata(new LocalizedOpenApiSummary("api.sessions.get", "api.sessions.get.description"));
 
         // DELETE /api/sessions/{id}
         group.MapDelete("/{id:guid}", Delete)
              .WithName("DeleteSession")
-             .WithSummary("Eliminar una sesión")
-             .WithDescription("Elimina una sesión. La sesión debe estar detenida antes de poder eliminarse. Con ?keepUser=true, una sesión aislada conserva su usuario dedicado y su perfil para reutilizarlos.");
+              .WithMetadata(new LocalizedOpenApiSummary("api.sessions.delete", "api.sessions.delete.description"));
 
         // POST /api/sessions/{id}/start
         group.MapPost("/{id:guid}/start", Start)

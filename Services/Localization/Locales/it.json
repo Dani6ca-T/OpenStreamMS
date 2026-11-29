@@ -1012,5 +1012,9 @@
   "api.sessions.list": "Elencare tutte le sessioni",
   "api.sessions.list.description": "Restituisce l'elenco completo delle sessioni registrate con il relativo stato corrente.",
   "api.sessions.create": "Creare una sessione",
-  "api.sessions.create.description": "Registra una nuova sessione di streaming. La sessione viene creata nello stato 'Created' e non si avvia finché non viene chiamato /start. Impostare 'Enabled=true' affinché il servizio la avvii automaticamente a ogni riavvio."
+  "api.sessions.create.description": "Registra una nuova sessione di streaming. La sessione viene creata nello stato 'Created' e non si avvia finché non viene chiamato /start. Impostare 'Enabled=true' affinché il servizio la avvii automaticamente a ogni riavvio.",
+  "api.sessions.get": "Ottenere una sessione",
+  "api.sessions.get.description": "Restituisce i dettagli e lo stato corrente di una sessione specifica.",
+  "api.sessions.delete": "Eliminare una sessione",
+  "api.sessions.delete.description": "Elimina una sessione. La sessione deve essere arrestata prima di poterla eliminare. Con ?keepUser=true, una sessione isolata conserva l'utente dedicato e il relativo profilo per riutilizzarli."
 }

@@ -1012,5 +1012,9 @@
   "api.sessions.list": "Alle Sitzungen auflisten",
   "api.sessions.list.description": "Gibt die vollständige Liste der registrierten Sitzungen mit ihrem aktuellen Status zurück.",
   "api.sessions.create": "Sitzung erstellen",
-  "api.sessions.create.description": "Registriert eine neue Streaming-Sitzung. Die Sitzung wird im Status 'Created' erstellt und erst gestartet, wenn /start aufgerufen wird. Setzen Sie 'Enabled=true', damit der Dienst sie bei jedem Neustart automatisch startet."
+  "api.sessions.create.description": "Registriert eine neue Streaming-Sitzung. Die Sitzung wird im Status 'Created' erstellt und erst gestartet, wenn /start aufgerufen wird. Setzen Sie 'Enabled=true', damit der Dienst sie bei jedem Neustart automatisch startet.",
+  "api.sessions.get": "Sitzung abrufen",
+  "api.sessions.get.description": "Gibt die Details und den aktuellen Status einer bestimmten Sitzung zurück.",
+  "api.sessions.delete": "Sitzung löschen",
+  "api.sessions.delete.description": "Löscht eine Sitzung. Die Sitzung muss vor dem Löschen angehalten werden. Mit ?keepUser=true behält eine isolierte Sitzung ihren dedizierten Benutzer und dessen Profil zur Wiederverwendung."
 }

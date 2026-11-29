@@ -1012,5 +1012,9 @@
   "api.sessions.list": "Vypsat všechny relace",
   "api.sessions.list.description": "Vrátí úplný seznam registrovaných relací s jejich aktuálním stavem.",
   "api.sessions.create": "Vytvořit relaci",
-  "api.sessions.create.description": "Zaregistruje novou streamovací relaci. Relace se vytvoří ve stavu 'Created' a nespustí se, dokud nebude zavoláno /start. Nastavte 'Enabled=true', aby ji služba automaticky spouštěla při každém restartu."
+  "api.sessions.create.description": "Zaregistruje novou streamovací relaci. Relace se vytvoří ve stavu 'Created' a nespustí se, dokud nebude zavoláno /start. Nastavte 'Enabled=true', aby ji služba automaticky spouštěla při každém restartu.",
+  "api.sessions.get": "Získat relaci",
+  "api.sessions.get.description": "Vrátí podrobnosti a aktuální stav konkrétní relace.",
+  "api.sessions.delete": "Odstranit relaci",
+  "api.sessions.delete.description": "Odstraní relaci. Před odstraněním musí být relace zastavena. Při použití ?keepUser=true si izolovaná relace ponechá vyhrazeného uživatele a jeho profil pro opětovné použití."
 }
