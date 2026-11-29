@@ -420,5 +420,7 @@
   "api.hud.power": "Shut down, restart, or cancel from the HUD or Moonlight apps (only when the calling session is allowed).",
   "api.rdpwrap.status": "Whether this PC supports multiple simultaneous sessions",
   "api.rdpwrap.status.description": "Read-only. OpenStreamMS does not install or configure multi-session support. `allowed` is true on Windows Server with the Remote Desktop Session Host role, on multi-session Windows Enterprise, when the Remote Desktop service uses a component installed by the user, or while multiple sessions are currently active.",
-  "api.diagnostics.bundle.description": "Downloads a ZIP containing system details (Windows version and build, GPU and drivers), OpenStreamMS status, OpenStreamMS logs and logs from each Sunshine instance (including the previous run), and Windows Event Log errors from the last `days` days (1–30; defaults to 3). The computer name, accounts, email addresses, and Sunshine credentials are redacted."
+  "api.diagnostics.bundle.description": "Downloads a ZIP containing system details (Windows version and build, GPU and drivers), OpenStreamMS status, OpenStreamMS logs and logs from each Sunshine instance (including the previous run), and Windows Event Log errors from the last `days` days (1–30; defaults to 3). The computer name, accounts, email addresses, and Sunshine credentials are redacted.",
+  "api.power.shutdown.description": "Runs `shutdown.exe /s /t <delay> /f`. Can be cancelled with /api/power/cancel while the countdown is active.",
+  "api.power.restart.description": "Runs `shutdown.exe /r /t <delay> /f`. Can be cancelled with /api/power/cancel while the countdown is active."
 }
