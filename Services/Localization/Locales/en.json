@@ -972,5 +972,14 @@
   "api.composites.create.description": "Combines the displays of 2 to 4 RDP sessions into a dedicated stream, placing each display in its own area. It has its own Sunshine instance, ports, pairing, and Moonlight name. Stopped member sessions are started when the composite session starts.",
   "api.composites.update": "Edit a stopped composite session",
   "api.composites.steam": "Open or close Steam Big Picture in every session of a composite",
-  "api.composites.steam.description": "`action` is `open` or `close`. The composite's Steam app calls this from its Windows session. Without credentials, the request is accepted only from a process running in that session."
+  "api.composites.steam.description": "`action` is `open` or `close`. The composite's Steam app calls this from its Windows session. Without credentials, the request is accepted only from a process running in that session.",
+  "api.drivers.status.summary": "Driver status",
+  "api.drivers.vigembus.status.description": "Detects whether the ViGEmBus virtual gamepad driver is installed, its version, and its service status.",
+  "api.drivers.hidhide.status.description": "Detects whether the HidHide per-session gamepad isolation driver is installed, its version, and its service status.",
+  "api.drivers.log.summary": "Latest operation log",
+  "api.drivers.log.description": "The latest log lines generated during driver installation or uninstallation.",
+  "api.drivers.install.summary": "Install driver",
+  "api.drivers.install.description": "Runs the installer bundled with OpenStreamMS in silent mode or, if unavailable, downloads the latest GitHub release. Installer exit code 3010 indicates that Windows must be restarted to fully activate the driver.",
+  "api.drivers.uninstall.summary": "Uninstall driver",
+  "api.drivers.uninstall.description": "Runs the registered uninstallation command in silent mode."
 }
