@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "Lister les clients appairés",
   "api.sessions.clients.description": "Renvoie les clients Moonlight appairés à la session.",
   "api.sessions.unpairClient": "Dissocier un client",
-  "api.sessions.unpairAllClients": "Dissocier tous les clients"
+  "api.sessions.unpairAllClients": "Dissocier tous les clients",
+  "api.hud.status": "État du HUD : utilisation du système, sessions actives et leurs périphériques.",
+  "api.hud.restartSession": "Redémarre la session depuis laquelle le HUD est ouvert (pas la session clavier d'une session composite active ni une session affectée à un poste actif).",
+  "api.hud.keyboard": "Transfère le clavier et la souris de la session composite de l'appelant vers un autre de ses membres.",
+  "api.hud.power": "Arrêter, redémarrer ou annuler depuis le HUD ou les applications Moonlight (uniquement si la session appelante y est autorisée).",
+  "api.rdpwrap.status": "Si ce PC prend en charge plusieurs sessions simultanées",
+  "api.rdpwrap.status.description": "Lecture seule. OpenStreamMS n'installe ni ne configure la prise en charge de plusieurs sessions. `allowed` vaut true sous Windows Server avec le rôle Hôte de session Bureau à distance, sous Windows Enterprise multisession, lorsque le service Bureau à distance utilise un composant installé par l'utilisateur, ou tant que plusieurs sessions sont actives."
 }

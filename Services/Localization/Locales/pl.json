@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "Lista sparowanych klientów",
   "api.sessions.clients.description": "Zwraca klientów Moonlight sparowanych z sesją.",
   "api.sessions.unpairClient": "Usuń sparowanie klienta",
-  "api.sessions.unpairAllClients": "Usuń sparowanie wszystkich klientów"
+  "api.sessions.unpairAllClients": "Usuń sparowanie wszystkich klientów",
+  "api.hud.status": "Stan HUD: użycie systemu, uruchomione sesje i ich urządzenia.",
+  "api.hud.restartSession": "Uruchamia ponownie sesję, z której otwarto HUD (nie sesję obsługującą klawiaturę działającej sesji złożonej ani sesję przypisaną do działającego stanowiska).",
+  "api.hud.keyboard": "Przekazuje klawiaturę i mysz z sesji złożonej wywołującego do innego jej członka.",
+  "api.hud.power": "Wyłącza, uruchamia ponownie lub anuluje operację z HUD albo aplikacji Moonlight (tylko gdy sesja wywołująca ma uprawnienia).",
+  "api.rdpwrap.status": "Czy ten komputer obsługuje wiele jednoczesnych sesji",
+  "api.rdpwrap.status.description": "Tylko do odczytu. OpenStreamMS nie instaluje ani nie konfiguruje obsługi wielu sesji. `allowed` ma wartość true w systemie Windows Server z rolą Host sesji usług pulpitu zdalnego, w wielosesyjnym Windows Enterprise, gdy usługa pulpitu zdalnego korzysta z komponentu zainstalowanego przez użytkownika lub gdy aktywnych jest obecnie kilka sesji."
 }

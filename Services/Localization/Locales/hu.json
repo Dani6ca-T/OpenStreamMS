@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "Párosított kliensek listázása",
   "api.sessions.clients.description": "Visszaadja a munkamenethez párosított Moonlight-klienseket.",
   "api.sessions.unpairClient": "Kliens párosításának törlése",
-  "api.sessions.unpairAllClients": "Minden kliens párosításának törlése"
+  "api.sessions.unpairAllClients": "Minden kliens párosításának törlése",
+  "api.hud.status": "HUD-állapot: rendszerhasználat, futó munkamenetek és eszközeik.",
+  "api.hud.restartSession": "Újraindítja azt a munkamenetet, amelyből a HUD megnyílt (nem egy futó összetett munkamenet billentyűzetes munkamenetét, és nem egy futó munkahelyhez rendelt munkamenetet).",
+  "api.hud.keyboard": "A hívó összetett munkamenetének billentyűzet- és egérbemenetét egy másik taghoz irányítja.",
+  "api.hud.power": "Leállítás, újraindítás vagy megszakítás a HUD-ból vagy a Moonlight-alkalmazásokból (csak ha a hívó munkamenet jogosult rá).",
+  "api.rdpwrap.status": "Támogat-e ez a számítógép több egyidejű munkamenetet",
+  "api.rdpwrap.status.description": "Csak olvasható. Az OpenStreamMS nem telepíti és nem konfigurálja a több munkamenet támogatását. Az `allowed` értéke true Windows Server és a Távoli asztali munkamenetgazda szerepkör esetén, többmunkamenetes Windows Enterprise rendszeren, ha a Távoli asztal szolgáltatás felhasználó által telepített összetevőt használ, vagy amíg több munkamenet aktív."
 }

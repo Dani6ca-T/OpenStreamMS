@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "Seznam spárovaných klientů",
   "api.sessions.clients.description": "Vrátí spárované klienty Moonlight relace.",
   "api.sessions.unpairClient": "Odebrat klienta",
-  "api.sessions.unpairAllClients": "Odebrat všechny klienty"
+  "api.sessions.unpairAllClients": "Odebrat všechny klienty",
+  "api.hud.status": "Stav HUD: využití systému, běžící relace a jejich zařízení.",
+  "api.hud.restartSession": "Restartuje relaci, ze které byl HUD otevřen (nikoli relaci s klávesnicí běžící složené relace ani relaci přiřazenou k běžícímu pracovišti).",
+  "api.hud.keyboard": "Předá klávesnici a myš ze složené relace volajícího jinému jejímu členu.",
+  "api.hud.power": "Vypnutí, restart nebo zrušení z HUD či aplikací Moonlight (pouze pokud to volající relace povoluje).",
+  "api.rdpwrap.status": "Zda tento počítač podporuje více současných relací",
+  "api.rdpwrap.status.description": "Pouze pro čtení. OpenStreamMS neinstaluje ani nekonfiguruje podporu více relací. `allowed` je true v systému Windows Server s rolí Hostitel relace vzdálené plochy, ve víceuživatelském Windows Enterprise, pokud služba Vzdálená plocha používá komponentu nainstalovanou uživatelem, nebo pokud je právě aktivních více relací."
 }

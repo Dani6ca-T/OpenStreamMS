@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "ペアリング済みクライアント一覧",
   "api.sessions.clients.description": "セッションにペアリングされた Moonlight クライアントを返します。",
   "api.sessions.unpairClient": "クライアントのペアリングを解除",
-  "api.sessions.unpairAllClients": "すべてのクライアントのペアリングを解除"
+  "api.sessions.unpairAllClients": "すべてのクライアントのペアリングを解除",
+  "api.hud.status": "HUD の状態: システム使用率、実行中のセッション、および各セッションのデバイス。",
+  "api.hud.restartSession": "HUD を開いたセッションを再起動します（実行中の複合セッションでキーボードを担当するセッション、または稼働中のシートに割り当てられたセッションは対象外です）。",
+  "api.hud.keyboard": "呼び出し元の複合セッションのキーボードとマウス入力を、別のメンバーに切り替えます。",
+  "api.hud.power": "HUD または Moonlight アプリからシャットダウン、再起動、キャンセルを実行します（呼び出し元セッションに権限がある場合のみ）。",
+  "api.rdpwrap.status": "この PC が複数の同時セッションをサポートしているかどうか",
+  "api.rdpwrap.status.description": "読み取り専用です。OpenStreamMS は複数セッションのサポートをインストールまたは構成しません。`allowed` は、リモート デスクトップ セッション ホスト役割を持つ Windows Server、マルチセッション Windows Enterprise、ユーザーがインストールしたコンポーネントをリモート デスクトップ サービスが使用している場合、または複数のセッションが現在アクティブな場合に true になります。"
 }
