@@ -1047,5 +1047,6 @@
   "api.hud.power": "Vypnutí, restart nebo zrušení z HUD či aplikací Moonlight (pouze pokud to volající relace povoluje).",
   "api.rdpwrap.status": "Zda tento počítač podporuje více současných relací",
   "api.rdpwrap.status.description": "Pouze pro čtení. OpenStreamMS neinstaluje ani nekonfiguruje podporu více relací. `allowed` je true v systému Windows Server s rolí Hostitel relace vzdálené plochy, ve víceuživatelském Windows Enterprise, pokud služba Vzdálená plocha používá komponentu nainstalovanou uživatelem, nebo pokud je právě aktivních více relací.",
-  "api.diagnostics.bundle.description": "Stáhne ZIP se systémovými údaji (verze a sestavení Windows, GPU a ovladače), stavem OpenStreamMS, protokoly OpenStreamMS a každé instance Sunshine (včetně předchozího běhu) a chybami z protokolu událostí Windows za posledních `days` dní (1–30; výchozí hodnota 3). Název počítače, účty, e-mailové adresy a přihlašovací údaje Sunshine jsou anonymizovány."
+  "api.diagnostics.bundle.description": "Stáhne ZIP se systémovými údaji (verze a sestavení Windows, GPU a ovladače), stavem OpenStreamMS, protokoly OpenStreamMS a každé instance Sunshine (včetně předchozího běhu) a chybami z protokolu událostí Windows za posledních `days` dní (1–30; výchozí hodnota 3). Název počítače, účty, e-mailové adresy a přihlašovací údaje Sunshine jsou anonymizovány.",
+  "diagnostics.commandResult": "Příkaz: {0} {1}\nNávratový kód: {2}\nStandardní výstup:\n{3}\nStandardní chybový výstup:\n{4}"
 }
