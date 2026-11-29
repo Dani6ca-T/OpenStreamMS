@@ -446,116 +446,69 @@ public static class SessionEndpoints
         // POST /api/sessions/{id}/start
         group.MapPost("/{id:guid}/start", Start)
              .WithName("StartSession")
-             .WithSummary("Iniciar una sesión")
-             .WithDescription("""
-                Inicia la sesión: crea la sesión RDP para el usuario configurado y lanza Sunshine en ella.
-                La operación es asíncrona; la sesión pasa a estado 'Starting' de inmediato.
-                Consulta el estado con GET /api/sessions/{id} y el log con GET /api/sessions/{id}/logs.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.start", "api.sessions.start.description"));
 
         // POST /api/sessions/{id}/stop
         group.MapPost("/{id:guid}/stop", Stop)
              .WithName("StopSession")
-             .WithSummary("Detener una sesión")
-             .WithDescription("Detiene Sunshine y marca la sesión como detenida. La sesión RDP se mantiene abierta.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.stop", "api.sessions.stop.description"));
 
         // POST /api/sessions/{id}/restart
         group.MapPost("/{id:guid}/restart", Restart)
              .WithName("RestartSession")
-             .WithSummary("Reiniciar una sesión")
-             .WithDescription("""
-                Cierra la sesión por completo (mata FreeRDP, Sunshine y hace logoff de la sesión Windows)
-                y la vuelve a iniciar. Funciona incluso si la sesión está colgada en Starting/Stopping/Error.
-                Operación asíncrona: responde 202 y la sesión pasa primero a 'Stopping' y luego a 'Starting'.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.restart", "api.sessions.restart.description"));
 
         // PATCH /api/sessions/{id}/enabled
         group.MapPatch("/{id:guid}/enabled", SetEnabled)
              .WithName("SetSessionEnabled")
-             .WithSummary("Activar o desactivar el auto-arranque")
-             .WithDescription("""
-                Cambia el flag 'Enabled' de la sesión sin necesidad de recrearla.
-                Cuando Enabled=true, el servicio lanzará esta sesión automáticamente
-                al arrancar o reiniciarse. El cambio se persiste en sessions.json.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.enabled", "api.sessions.enabled.description"));
 
         // PATCH /api/sessions/{id}/config
         group.MapPatch("/{id:guid}/config", UpdateConfig)
              .WithName("UpdateSessionConfig")
-             .WithSummary("Editar la configuración de una sesión")
-             .WithDescription("""
-                Actualiza la configuración de la sesión (nombre, resolución, puerto de Sunshine, etc.).
-                Con la sesión detenida, los cambios se aplican en el próximo inicio. Con la sesión
-                iniciada hace falta RestartIfActive=true: la detiene (se cierra la sesión Windows),
-                aplica los cambios y la vuelve a iniciar.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.config", "api.sessions.config.description"));
 
         // PUT /api/sessions/{id}/gamepads
         group.MapPut("/{id:guid}/gamepads", SetGamepads)
              .WithName("SetSessionGamepads")
-             .WithSummary("Asignar mandos físicos a la sesión")
-             .WithDescription("""
-                Mandos conectados a este PC (por puerto USB) que juegan en la sesión: mientras está
-                en marcha solo los ve su sesión de Windows y el juego los lee directamente, sin pasar
-                por el cliente ni la red. Funciona en caliente, sin reiniciar la sesión. Un puesto
-                encendido que tenga el mismo puerto tiene prioridad.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.gamepads", "api.sessions.gamepads.description"));
 
         // PUT /api/sessions/{id}/protocol
         group.MapPut("/{id:guid}/protocol", SetStreamProtocol)
              .WithName("SetSessionStreamProtocol")
-             .WithSummary("Elegir protocolo de streaming (Moonlight, WebRTC o ambos)")
-             .WithDescription("""
-                Cambia los protocolos que sirve el Sunshine de la sesión: Moonlight, WebRtc o Both.
-                Funciona en caliente: escribe stream_protocol en sunshine.conf, abre o cierra los
-                puertos correspondientes en el firewall y, si la sesión está activa, relanza solo
-                Sunshine (la sesión RDP se mantiene). El mismo ajuste existe como interruptor en la
-                pestaña Red del panel de Sunshine; OpenStreamMS adopta el cambio al relanzar Sunshine.
-                Requiere la build de sunshine-webrtc para WebRtc/Both.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.protocol", "api.sessions.protocol.description"));
 
         // GET /api/sessions/{id}/logs?lines=200
         group.MapGet("/{id:guid}/logs", GetLogs)
              .WithName("GetSessionLogs")
-             .WithSummary("Ver el log de una sesión")
-             .WithDescription("Devuelve las últimas N líneas del log de actividad de la sesión.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.logs", "api.sessions.logs.description"));
 
         // ── Gestión Sunshine (reverse proxy con Basic Auth interna) ──────────
 
         // GET /api/sessions/pairings
         group.MapGet("/pairings", PendingPairings)
              .WithName("PendingPairings")
-             .WithSummary("Moonlight esperando PIN")
-             .WithDescription("""
-                Solicitudes de emparejamiento pendientes en todas las sesiones activas. El icono
-                de bandeja lo consulta para avisar en la consola. Requiere Sunshine 2026.9+.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.pairings", "api.sessions.pairings.description"));
 
         // POST /api/sessions/{id}/pair
         group.MapPost("/{id:guid}/pair", PairClient)
              .WithName("PairSessionClient")
-             .WithSummary("Emparejar un cliente Moonlight")
-             .WithDescription("""
-                Envía el PIN mostrado por el cliente Moonlight al Sunshine de la sesión.
-                La sesión debe estar activa. OpenStreamMS actúa como proxy con sus
-                credenciales internas; el puerto del panel de Sunshine no se expone.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.pair", "api.sessions.pair.description"));
 
         // GET /api/sessions/{id}/clients
         group.MapGet("/{id:guid}/clients", ListClients)
              .WithName("ListSessionClients")
-             .WithSummary("Listar clientes pareados")
-             .WithDescription("Devuelve la lista de clientes Moonlight pareados con la sesión.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.clients", "api.sessions.clients.description"));
 
         // DELETE /api/sessions/{id}/clients/{uuid}
         group.MapDelete("/{id:guid}/clients/{uuid}", UnpairClient)
              .WithName("UnpairSessionClient")
-             .WithSummary("Eliminar un cliente pareado");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.unpairClient"));
 
         // DELETE /api/sessions/{id}/clients
         group.MapDelete("/{id:guid}/clients", UnpairAllClients)
              .WithName("UnpairAllSessionClients")
-             .WithSummary("Eliminar todos los clientes pareados");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.unpairAllClients"));
 
         return app;
     }
