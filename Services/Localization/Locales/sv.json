@@ -1002,5 +1002,11 @@
   "api.sessions.suggestPorts": "Föreslå lediga portar",
   "api.sessions.suggestPorts.description": "Returnerar de första tillgängliga basportarna för Moonlight och WebRTC som inte krockar med befintliga sessioner.",
   "api.sessions.isolatedUsers": "Isolerade användare och profiler utan session",
-  "api.sessions.isolatedUsers.description": "Visar oanvända osms-*-konton, profiler från borttagna konton och föräldralösa mappar. sizes=true beräknar profilernas storlek."
+  "api.sessions.isolatedUsers.description": "Visar oanvända osms-*-konton, profiler från borttagna konton och föräldralösa mappar. sizes=true beräknar profilernas storlek.",
+  "api.sessions.localUsers": "Lokala Windows-användare för en RDP-session",
+  "api.sessions.localUsers.description": "Vanliga, aktiverade och olåsta lokala konton på den här datorn, med undantag för dedikerade osms-*-användare. De erbjuds när en icke-isolerad RDP-session skapas. Console=true markerar användaren med det fysiska skrivbordet öppet.",
+  "api.sessions.deleteIsolatedUser": "Ta bort en dedikerad användare eller profil utan session",
+  "api.sessions.deleteIsolatedUser.description": "Tar bort ett objekt från GET /api/sessions/isolated-users med dess Key. Nyckeln kontrolleras mot listan; endast osms-*-användare eller profiler utan en öppen Windows-session kan tas bort.",
+  "api.sessions.logoffIsolatedUser": "Logga ut en dedikerad användares kvarvarande Windows-session",
+  "api.sessions.logoffIsolatedUser.description": "Stänger den kvarvarande Windows-sessionen (WTSLogoffSession) för en osms-*-användare från GET /api/sessions/isolated-users. Så länge den är öppen kan användaren inte återanvändas eller tas bort. Öppna program stängs utan att sparas."
 }

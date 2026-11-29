@@ -1002,5 +1002,11 @@
   "api.sessions.suggestPorts": "建议可用端口",
   "api.sessions.suggestPorts.description": "返回与现有会话不冲突的首个可用 Moonlight 和 WebRTC 基础端口。",
   "api.sessions.isolatedUsers": "无会话的隔离用户和配置文件",
-  "api.sessions.isolatedUsers.description": "列出未使用的 osms-* 帐户、已删除帐户的配置文件及孤立文件夹。sizes=true 可计算配置文件大小。"
+  "api.sessions.isolatedUsers.description": "列出未使用的 osms-* 帐户、已删除帐户的配置文件及孤立文件夹。sizes=true 可计算配置文件大小。",
+  "api.sessions.localUsers": "RDP 会话的本地 Windows 用户",
+  "api.sessions.localUsers.description": "此电脑上普通、已启用且未锁定的本地帐户，不包括专用 osms-* 用户。创建非隔离 RDP 会话时会提供这些帐户。Console=true 表示当前打开物理桌面的用户。",
+  "api.sessions.deleteIsolatedUser": "删除没有会话的专用用户或配置文件",
+  "api.sessions.deleteIsolatedUser.description": "根据 Key 删除 GET /api/sessions/isolated-users 中的项目。系统会将键与列表核对；只有没有打开的 Windows 会话的 osms-* 用户或配置文件才能删除。",
+  "api.sessions.logoffIsolatedUser": "注销专用用户遗留的 Windows 会话",
+  "api.sessions.logoffIsolatedUser.description": "关闭 GET /api/sessions/isolated-users 中 osms-* 用户遗留的 Windows 会话 (WTSLogoffSession)。会话关闭前，用户无法重复使用或删除。打开的应用程序将关闭且不会保存。"
 }

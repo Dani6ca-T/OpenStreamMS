@@ -1002,5 +1002,11 @@
   "api.sessions.suggestPorts": "Đề xuất cổng khả dụng",
   "api.sessions.suggestPorts.description": "Trả về các cổng cơ sở Moonlight và WebRTC khả dụng đầu tiên không xung đột với các phiên hiện có.",
   "api.sessions.isolatedUsers": "Người dùng cô lập và hồ sơ không có phiên",
-  "api.sessions.isolatedUsers.description": "Liệt kê tài khoản osms-* không sử dụng, hồ sơ của tài khoản đã xóa và thư mục mồ côi. sizes=true tính kích thước hồ sơ."
+  "api.sessions.isolatedUsers.description": "Liệt kê tài khoản osms-* không sử dụng, hồ sơ của tài khoản đã xóa và thư mục mồ côi. sizes=true tính kích thước hồ sơ.",
+  "api.sessions.localUsers": "Người dùng Windows cục bộ cho phiên RDP",
+  "api.sessions.localUsers.description": "Các tài khoản cục bộ thông thường, được bật và không bị khóa trên PC này, ngoại trừ người dùng osms-* chuyên dụng. Chúng được đề xuất khi tạo phiên RDP không cô lập. Console=true đánh dấu người dùng đang mở màn hình nền vật lý.",
+  "api.sessions.deleteIsolatedUser": "Xóa người dùng chuyên dụng hoặc hồ sơ không có phiên",
+  "api.sessions.deleteIsolatedUser.description": "Xóa mục khỏi GET /api/sessions/isolated-users theo Key của mục đó. Khóa được đối chiếu với danh sách; chỉ có thể xóa người dùng hoặc hồ sơ osms-* không có phiên Windows đang mở.",
+  "api.sessions.logoffIsolatedUser": "Đăng xuất phiên Windows còn sót lại của người dùng chuyên dụng",
+  "api.sessions.logoffIsolatedUser.description": "Đóng phiên Windows còn mở (WTSLogoffSession) của người dùng osms-* trong GET /api/sessions/isolated-users. Khi phiên còn mở, không thể tái sử dụng hoặc xóa người dùng. Các ứng dụng đang mở sẽ bị đóng mà không lưu."
 }

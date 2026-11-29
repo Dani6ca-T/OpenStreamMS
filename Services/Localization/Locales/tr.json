@@ -1002,5 +1002,11 @@
   "api.sessions.suggestPorts": "Kullanılabilir bağlantı noktalarını öner",
   "api.sessions.suggestPorts.description": "Mevcut oturumlarla çakışmayan ilk kullanılabilir Moonlight ve WebRTC temel bağlantı noktalarını döndürür.",
   "api.sessions.isolatedUsers": "Oturumu olmayan yalıtılmış kullanıcılar ve profiller",
-  "api.sessions.isolatedUsers.description": "Kullanılmayan osms-* hesaplarını, silinmiş hesap profillerini ve sahipsiz klasörleri listeler. sizes=true profil boyutlarını hesaplar."
+  "api.sessions.isolatedUsers.description": "Kullanılmayan osms-* hesaplarını, silinmiş hesap profillerini ve sahipsiz klasörleri listeler. sizes=true profil boyutlarını hesaplar.",
+  "api.sessions.localUsers": "RDP oturumu için yerel Windows kullanıcıları",
+  "api.sessions.localUsers.description": "Özel osms-* kullanıcıları hariç, bu bilgisayardaki normal, etkin ve kilitlenmemiş yerel hesaplar. Yalıtılmamış bir RDP oturumu oluşturulurken sunulurlar. Console=true, fiziksel masaüstü açık olan kullanıcıyı belirtir.",
+  "api.sessions.deleteIsolatedUser": "Oturumu olmayan özel kullanıcıyı veya profili sil",
+  "api.sessions.deleteIsolatedUser.description": "Key değerine göre GET /api/sessions/isolated-users listesindeki bir öğeyi siler. Anahtar listeyle doğrulanır; yalnızca açık Windows oturumu bulunmayan osms-* kullanıcıları veya profilleri silinebilir.",
+  "api.sessions.logoffIsolatedUser": "Özel kullanıcının kalan Windows oturumunu kapat",
+  "api.sessions.logoffIsolatedUser.description": "GET /api/sessions/isolated-users listesindeki osms-* kullanıcısının açık kalan Windows oturumunu kapatır (WTSLogoffSession). Oturum açıkken kullanıcı yeniden kullanılamaz veya silinemez. Açık uygulamalar kaydedilmeden kapatılır."
 }

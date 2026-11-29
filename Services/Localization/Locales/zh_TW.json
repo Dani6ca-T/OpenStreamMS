@@ -375,5 +375,11 @@
   "api.sessions.suggestPorts": "建議可用連接埠",
   "api.sessions.suggestPorts.description": "傳回與現有工作階段不衝突的第一組可用 Moonlight 與 WebRTC 基礎連接埠。",
   "api.sessions.isolatedUsers": "沒有工作階段的隔離使用者與設定檔",
-  "api.sessions.isolatedUsers.description": "列出未使用的 osms-* 帳戶、已刪除帳戶的設定檔及孤立資料夾。sizes=true 可計算設定檔大小。"
+  "api.sessions.isolatedUsers.description": "列出未使用的 osms-* 帳戶、已刪除帳戶的設定檔及孤立資料夾。sizes=true 可計算設定檔大小。",
+  "api.sessions.localUsers": "RDP 工作階段的本機 Windows 使用者",
+  "api.sessions.localUsers.description": "此電腦上一般、已啟用且未鎖定的本機帳戶，不包括專用 osms-* 使用者。建立非隔離 RDP 工作階段時會提供這些帳戶。Console=true 表示目前開啟實體桌面的使用者。",
+  "api.sessions.deleteIsolatedUser": "刪除沒有工作階段的專用使用者或設定檔",
+  "api.sessions.deleteIsolatedUser.description": "依據 Key 刪除 GET /api/sessions/isolated-users 中的項目。系統會將金鑰與清單核對；只有沒有開啟中 Windows 工作階段的 osms-* 使用者或設定檔才能刪除。",
+  "api.sessions.logoffIsolatedUser": "登出專用使用者遺留的 Windows 工作階段",
+  "api.sessions.logoffIsolatedUser.description": "關閉 GET /api/sessions/isolated-users 中 osms-* 使用者遺留的 Windows 工作階段 (WTSLogoffSession)。工作階段關閉前，使用者無法重複使用或刪除。開啟的應用程式將關閉且不會儲存。"
 }

@@ -1002,5 +1002,11 @@
   "api.sessions.suggestPorts": "Предложить свободные порты",
   "api.sessions.suggestPorts.description": "Возвращает первые свободные базовые порты Moonlight и WebRTC, не конфликтующие с существующими сеансами.",
   "api.sessions.isolatedUsers": "Изолированные пользователи и профили без сеанса",
-  "api.sessions.isolatedUsers.description": "Показывает неиспользуемые учётные записи osms-*, профили удалённых учётных записей и оставшиеся папки. sizes=true рассчитывает размер профилей."
+  "api.sessions.isolatedUsers.description": "Показывает неиспользуемые учётные записи osms-*, профили удалённых учётных записей и оставшиеся папки. sizes=true рассчитывает размер профилей.",
+  "api.sessions.localUsers": "Локальные пользователи Windows для RDP-сеанса",
+  "api.sessions.localUsers.description": "Обычные включённые и незаблокированные локальные учётные записи этого ПК, кроме выделенных пользователей osms-*. Они предлагаются при создании неизолированного RDP-сеанса. Console=true отмечает пользователя с открытым физическим рабочим столом.",
+  "api.sessions.deleteIsolatedUser": "Удалить выделенного пользователя или профиль без сеанса",
+  "api.sessions.deleteIsolatedUser.description": "Удаляет элемент из GET /api/sessions/isolated-users по его Key. Ключ сверяется со списком; удалять можно только пользователей или профили osms-*, у которых нет открытого сеанса Windows.",
+  "api.sessions.logoffIsolatedUser": "Завершить оставшийся сеанс Windows выделенного пользователя",
+  "api.sessions.logoffIsolatedUser.description": "Закрывает оставшийся сеанс Windows (WTSLogoffSession) пользователя osms-* из GET /api/sessions/isolated-users. Пока он открыт, пользователя нельзя использовать повторно или удалить. Открытые приложения будут закрыты без сохранения."
 }
