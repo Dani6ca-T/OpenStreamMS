@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Sürücüyü yükle",
   "api.drivers.install.description": "OpenStreamMS ile birlikte gelen yükleyiciyi sessiz modda çalıştırır veya mevcut değilse GitHub'daki en son sürümü indirir. 3010 çıkış kodu, sürücünün tamamen etkinleşmesi için Windows'un yeniden başlatılması gerektiğini belirtir.",
   "api.drivers.uninstall.summary": "Sürücüyü kaldır",
-  "api.drivers.uninstall.description": "Kayıtlı kaldırma komutunu sessiz modda çalıştırır."
+  "api.drivers.uninstall.description": "Kayıtlı kaldırma komutunu sessiz modda çalıştırır.",
+  "api.extensions.list": "Yüklü uzantılar ve devam eden işlem",
+  "api.extensions.operationLog": "Son yükleme veya kaldırma işleminin çıktısı",
+  "api.extensions.preview": "Bir uzantıyı yüklemeden indir ve doğrula",
+  "api.extensions.preview.description": "Bir GitHub bağlantısını veya katalog girdisini kabul eder. Amacını, sürümünü, commit bilgisini, paket SHA-256 değerini ve doğrulanan paketin aynısını yüklemek için bir belirteç döndürür.",
+  "api.extensions.install": "Önizlemesi yapılan uzantıyı yükle (SHA-256 eşleşmelidir)",
+  "api.extensions.uninstall": "Uzantıyı kaldır",
+  "api.extensions.enabled": "Hook'ları, uygulamaları ve sekmeyi etkinleştir veya devre dışı bırak (bileşen yüklü kalır)",
+  "api.extensions.detect": "Bileşenin yüklü olup olmadığını yeniden denetle",
+  "api.extensions.update": "Yeni sürüm ara (varsa önizlemeyi döndürür)",
+  "api.extensions.log": "Uzantı betik günlüğü",
+  "api.extensions.icon": "Yüklü uzantının simgesi",
+  "api.extensions.catalogIcon": "Katalog girdisinin simgesi (GitHub'dan indirilir ve bir saat önbelleğe alınır)",
+  "api.extensions.catalogs": "Kataloglar ve uzantıları",
+  "api.extensions.addCatalog": "Katalog ekle (osms-catalog.json içeren depo)",
+  "api.extensions.removeCatalog": "Kataloğu kaldır"
 }

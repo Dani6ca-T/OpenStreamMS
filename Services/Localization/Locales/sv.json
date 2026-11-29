@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Installera drivrutin",
   "api.drivers.install.description": "Kör installationsprogrammet som medföljer OpenStreamMS i tyst läge eller hämtar den senaste GitHub-versionen om det saknas. Avslutskod 3010 innebär att Windows måste startas om för att aktivera drivrutinen helt.",
   "api.drivers.uninstall.summary": "Avinstallera drivrutin",
-  "api.drivers.uninstall.description": "Kör det registrerade avinstallationskommandot i tyst läge."
+  "api.drivers.uninstall.description": "Kör det registrerade avinstallationskommandot i tyst läge.",
+  "api.extensions.list": "Installerade tillägg och pågående åtgärd",
+  "api.extensions.operationLog": "Utdata från den senaste installationen eller avinstallationen",
+  "api.extensions.preview": "Ladda ned och verifiera ett tillägg utan att installera det",
+  "api.extensions.preview.description": "Accepterar en GitHub-länk eller en katalogpost. Returnerar syfte, version, commit, paketets SHA-256 och en token för att installera exakt det verifierade paketet.",
+  "api.extensions.install": "Installera det förhandsgranskade tillägget (SHA-256 måste stämma)",
+  "api.extensions.uninstall": "Avinstallera ett tillägg",
+  "api.extensions.enabled": "Aktivera eller inaktivera hooks, appar och flik (komponenten förblir installerad)",
+  "api.extensions.detect": "Kontrollera igen om komponenten är installerad",
+  "api.extensions.update": "Sök efter en ny version (returnerar en förhandsgranskning om en finns)",
+  "api.extensions.log": "Tilläggets skriptlogg",
+  "api.extensions.icon": "Ikon för ett installerat tillägg",
+  "api.extensions.catalogIcon": "Ikon för en katalogpost (hämtas från GitHub och cachas i en timme)",
+  "api.extensions.catalogs": "Kataloger och deras tillägg",
+  "api.extensions.addCatalog": "Lägg till en katalog (arkiv med osms-catalog.json)",
+  "api.extensions.removeCatalog": "Ta bort en katalog"
 }

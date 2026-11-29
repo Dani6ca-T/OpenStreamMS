@@ -354,5 +354,20 @@
   "api.drivers.install.summary": "安装驱动程式",
   "api.drivers.install.description": "以静默模式执行 OpenStreamMS 随附的安装程式；若无法使用，则下载 GitHub 上的最新版本。结束代码 3010 表示必须重新启动 Windows 才能完全启用驱动程式。",
   "api.drivers.uninstall.summary": "解除安装驱动程式",
-  "api.drivers.uninstall.description": "以静默模式执行已登记的解除安装命令。"
+  "api.drivers.uninstall.description": "以静默模式执行已登记的解除安装命令。",
+  "api.extensions.list": "已安裝的擴充功能與目前作業",
+  "api.extensions.operationLog": "上次安裝或解除安裝的輸出",
+  "api.extensions.preview": "下載並驗證擴充功能，但不安裝",
+  "api.extensions.preview.description": "接受 GitHub 連結或目錄項目。回傳用途、版本、commit、套件 SHA-256，以及用來安裝該已驗證套件的權杖。",
+  "api.extensions.install": "安裝預覽的擴充功能（SHA-256 必須相符）",
+  "api.extensions.uninstall": "解除安裝擴充功能",
+  "api.extensions.enabled": "啟用或停用 hooks、應用程式與索引標籤（元件仍會保持安裝）",
+  "api.extensions.detect": "重新檢查元件是否已安裝",
+  "api.extensions.update": "檢查新版本（若有則回傳預覽）",
+  "api.extensions.log": "擴充功能指令碼記錄",
+  "api.extensions.icon": "已安裝擴充功能的圖示",
+  "api.extensions.catalogIcon": "目錄項目的圖示（從 GitHub 下載並快取一小時）",
+  "api.extensions.catalogs": "目錄及其擴充功能",
+  "api.extensions.addCatalog": "新增目錄（包含 osms-catalog.json 的儲存庫）",
+  "api.extensions.removeCatalog": "移除目錄"
 }

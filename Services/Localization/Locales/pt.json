@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Instalar controlador",
   "api.drivers.install.description": "Executa em modo silencioso o instalador incluído no OpenStreamMS ou, se não estiver disponível, transfere a versão mais recente do GitHub. O código 3010 indica que é necessário reiniciar o Windows para ativar totalmente o controlador.",
   "api.drivers.uninstall.summary": "Desinstalar controlador",
-  "api.drivers.uninstall.description": "Executa em modo silencioso o comando de desinstalação registado."
+  "api.drivers.uninstall.description": "Executa em modo silencioso o comando de desinstalação registado.",
+  "api.extensions.list": "Extensões instaladas e operação em curso",
+  "api.extensions.operationLog": "Saída da última instalação ou desinstalação",
+  "api.extensions.preview": "Transferir e verificar uma extensão sem a instalar",
+  "api.extensions.preview.description": "Aceita uma ligação do GitHub ou uma entrada de catálogo. Devolve a finalidade, versão, commit, SHA-256 do pacote e um token para instalar exatamente o pacote verificado.",
+  "api.extensions.install": "Instalar a extensão pré-visualizada (o SHA-256 tem de corresponder)",
+  "api.extensions.uninstall": "Desinstalar uma extensão",
+  "api.extensions.enabled": "Ativar ou desativar hooks, aplicações e separador (o componente permanece instalado)",
+  "api.extensions.detect": "Verificar novamente se o componente está instalado",
+  "api.extensions.update": "Procurar uma nova versão (devolve uma pré-visualização, se disponível)",
+  "api.extensions.log": "Registo dos scripts da extensão",
+  "api.extensions.icon": "Ícone de uma extensão instalada",
+  "api.extensions.catalogIcon": "Ícone de uma entrada do catálogo (transferido do GitHub e guardado durante uma hora)",
+  "api.extensions.catalogs": "Catálogos e respetivas extensões",
+  "api.extensions.addCatalog": "Adicionar um catálogo (repositório com osms-catalog.json)",
+  "api.extensions.removeCatalog": "Remover um catálogo"
 }

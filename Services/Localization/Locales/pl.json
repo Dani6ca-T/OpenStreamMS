@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Zainstaluj sterownik",
   "api.drivers.install.description": "Uruchamia w trybie cichym instalator dołączony do OpenStreamMS lub, jeśli jest niedostępny, pobiera najnowsze wydanie z GitHuba. Kod 3010 oznacza, że do pełnej aktywacji sterownika wymagany jest restart systemu Windows.",
   "api.drivers.uninstall.summary": "Odinstaluj sterownik",
-  "api.drivers.uninstall.description": "Uruchamia w trybie cichym zarejestrowane polecenie odinstalowania."
+  "api.drivers.uninstall.description": "Uruchamia w trybie cichym zarejestrowane polecenie odinstalowania.",
+  "api.extensions.list": "Zainstalowane rozszerzenia i bieżąca operacja",
+  "api.extensions.operationLog": "Wynik ostatniej instalacji lub deinstalacji",
+  "api.extensions.preview": "Pobierz i sprawdź rozszerzenie bez instalowania",
+  "api.extensions.preview.description": "Przyjmuje link GitHub lub wpis katalogu. Zwraca przeznaczenie, wersję, commit, SHA-256 pakietu i token umożliwiający instalację dokładnie sprawdzonego pakietu.",
+  "api.extensions.install": "Zainstaluj podglądane rozszerzenie (SHA-256 musi się zgadzać)",
+  "api.extensions.uninstall": "Odinstaluj rozszerzenie",
+  "api.extensions.enabled": "Włącz lub wyłącz hooki, aplikacje i kartę (komponent pozostaje zainstalowany)",
+  "api.extensions.detect": "Ponownie sprawdź, czy komponent jest zainstalowany",
+  "api.extensions.update": "Sprawdź, czy jest nowa wersja (zwraca podgląd, jeśli jest dostępny)",
+  "api.extensions.log": "Dziennik skryptów rozszerzenia",
+  "api.extensions.icon": "Ikona zainstalowanego rozszerzenia",
+  "api.extensions.catalogIcon": "Ikona wpisu katalogu (pobierana z GitHub i przechowywana przez godzinę)",
+  "api.extensions.catalogs": "Katalogi i ich rozszerzenia",
+  "api.extensions.addCatalog": "Dodaj katalog (repozytorium z osms-catalog.json)",
+  "api.extensions.removeCatalog": "Usuń katalog"
 }

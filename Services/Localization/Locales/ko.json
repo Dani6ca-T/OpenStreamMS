@@ -975,5 +975,20 @@
   "api.drivers.install.summary": "드라이버 설치",
   "api.drivers.install.description": "OpenStreamMS에 포함된 설치 프로그램을 자동 모드로 실행하거나, 사용할 수 없는 경우 GitHub의 최신 릴리스를 다운로드합니다. 종료 코드 3010은 드라이버를 완전히 활성화하려면 Windows를 다시 시작해야 함을 의미합니다.",
   "api.drivers.uninstall.summary": "드라이버 제거",
-  "api.drivers.uninstall.description": "등록된 제거 명령을 자동 모드로 실행합니다."
+  "api.drivers.uninstall.description": "등록된 제거 명령을 자동 모드로 실행합니다.",
+  "api.extensions.list": "설치된 확장 프로그램 및 진행 중인 작업",
+  "api.extensions.operationLog": "마지막 설치 또는 제거 작업의 출력",
+  "api.extensions.preview": "확장 프로그램을 설치하지 않고 다운로드 및 검증",
+  "api.extensions.preview.description": "GitHub 링크 또는 카탈로그 항목을 받습니다. 용도, 버전, 커밋, 패키지 SHA-256 및 검증한 패키지를 설치하기 위한 토큰을 반환합니다.",
+  "api.extensions.install": "미리 확인한 확장 프로그램 설치(SHA-256이 일치해야 함)",
+  "api.extensions.uninstall": "확장 프로그램 제거",
+  "api.extensions.enabled": "후크, 앱 및 탭 활성화 또는 비활성화(구성 요소는 설치된 상태로 유지)",
+  "api.extensions.detect": "구성 요소가 설치되어 있는지 다시 확인",
+  "api.extensions.update": "새 버전 확인(사용 가능한 경우 미리보기를 반환)",
+  "api.extensions.log": "확장 프로그램 스크립트 로그",
+  "api.extensions.icon": "설치된 확장 프로그램 아이콘",
+  "api.extensions.catalogIcon": "카탈로그 항목 아이콘(GitHub에서 다운로드하여 1시간 동안 캐시)",
+  "api.extensions.catalogs": "카탈로그 및 해당 확장 프로그램",
+  "api.extensions.addCatalog": "카탈로그 추가(osms-catalog.json이 있는 저장소)",
+  "api.extensions.removeCatalog": "카탈로그 제거"
 }

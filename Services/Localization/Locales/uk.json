@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Встановити драйвер",
   "api.drivers.install.description": "Запускає в тихому режимі інсталятор із комплекту OpenStreamMS або, якщо він недоступний, завантажує останній випуск із GitHub. Код 3010 означає, що для повної активації драйвера потрібно перезавантажити Windows.",
   "api.drivers.uninstall.summary": "Видалити драйвер",
-  "api.drivers.uninstall.description": "Запускає зареєстровану команду видалення в тихому режимі."
+  "api.drivers.uninstall.description": "Запускає зареєстровану команду видалення в тихому режимі.",
+  "api.extensions.list": "Встановлені розширення та поточна операція",
+  "api.extensions.operationLog": "Результат останнього встановлення або видалення",
+  "api.extensions.preview": "Завантажити й перевірити розширення без встановлення",
+  "api.extensions.preview.description": "Приймає посилання GitHub або запис каталогу. Повертає призначення, версію, commit, SHA-256 пакета та токен для встановлення саме перевіреного пакета.",
+  "api.extensions.install": "Встановити перевірене розширення (SHA-256 має збігатися)",
+  "api.extensions.uninstall": "Видалити розширення",
+  "api.extensions.enabled": "Увімкнути або вимкнути хуки, програми та вкладку (компонент залишається встановленим)",
+  "api.extensions.detect": "Повторно перевірити, чи встановлено компонент",
+  "api.extensions.update": "Перевірити наявність нової версії (якщо є, повернути попередній перегляд)",
+  "api.extensions.log": "Журнал скриптів розширення",
+  "api.extensions.icon": "Піктограма встановленого розширення",
+  "api.extensions.catalogIcon": "Піктограма запису каталогу (завантажується з GitHub і кешується на годину)",
+  "api.extensions.catalogs": "Каталоги та їхні розширення",
+  "api.extensions.addCatalog": "Додати каталог (репозиторій з osms-catalog.json)",
+  "api.extensions.removeCatalog": "Видалити каталог"
 }

@@ -981,5 +981,20 @@
   "api.drivers.install.summary": "Cài đặt trình điều khiển",
   "api.drivers.install.description": "Chạy trình cài đặt đi kèm OpenStreamMS ở chế độ im lặng hoặc tải bản phát hành GitHub mới nhất nếu không có sẵn. Mã thoát 3010 cho biết cần khởi động lại Windows để kích hoạt hoàn toàn trình điều khiển.",
   "api.drivers.uninstall.summary": "Gỡ cài đặt trình điều khiển",
-  "api.drivers.uninstall.description": "Chạy lệnh gỡ cài đặt đã đăng ký ở chế độ im lặng."
+  "api.drivers.uninstall.description": "Chạy lệnh gỡ cài đặt đã đăng ký ở chế độ im lặng.",
+  "api.extensions.list": "Các tiện ích mở rộng đã cài đặt và thao tác hiện tại",
+  "api.extensions.operationLog": "Kết quả của lần cài đặt hoặc gỡ cài đặt gần nhất",
+  "api.extensions.preview": "Tải xuống và xác minh tiện ích mở rộng mà không cài đặt",
+  "api.extensions.preview.description": "Chấp nhận liên kết GitHub hoặc mục danh mục. Trả về chức năng, phiên bản, commit, SHA-256 của gói và mã thông báo để cài đặt đúng gói đã xác minh.",
+  "api.extensions.install": "Cài đặt tiện ích mở rộng đã xem trước (SHA-256 phải khớp)",
+  "api.extensions.uninstall": "Gỡ cài đặt tiện ích mở rộng",
+  "api.extensions.enabled": "Bật hoặc tắt hook, ứng dụng và tab (thành phần vẫn được cài đặt)",
+  "api.extensions.detect": "Kiểm tra lại xem thành phần đã được cài đặt chưa",
+  "api.extensions.update": "Kiểm tra phiên bản mới (trả về bản xem trước nếu có)",
+  "api.extensions.log": "Nhật ký tập lệnh của tiện ích mở rộng",
+  "api.extensions.icon": "Biểu tượng của tiện ích mở rộng đã cài đặt",
+  "api.extensions.catalogIcon": "Biểu tượng mục danh mục (tải từ GitHub và lưu bộ nhớ đệm trong một giờ)",
+  "api.extensions.catalogs": "Danh mục và các tiện ích mở rộng",
+  "api.extensions.addCatalog": "Thêm danh mục (kho lưu trữ có osms-catalog.json)",
+  "api.extensions.removeCatalog": "Xóa danh mục"
 }
