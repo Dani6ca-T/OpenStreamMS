@@ -205,7 +205,7 @@ test('tray, installer and backend catalogs have matching effective keys, formatt
   const localeParents=JSON.parse(fs.readFileSync(path.join(root,'Core/Localization/locales.json'),'utf8')).parents;
   const backendText=fs.readFileSync(path.join(root,'Services/Localization/BackendText.cs'),'utf8');
   for (const [child,parent] of Object.entries(localeParents)) {
-    assert.ok(backendText.includes(\`["\${child}"] = "\${parent}"\`), 'BackendText parent fallback: '+child);
+    assert.ok(backendText.includes('["'+child+'"] = "'+parent+'"'), 'BackendText parent fallback: '+child);
   }
   for (const folder of ['Services/TrayApp/Locales','Core/Installer/messages','Services/Localization/Locales']) {
     const english=JSON.parse(fs.readFileSync(path.join(root,folder,'en.json'),'utf8'));
