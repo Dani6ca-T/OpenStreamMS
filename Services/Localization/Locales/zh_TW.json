@@ -345,5 +345,14 @@
   "api.composites.create.description": "根據選取的工作階段與範本建立複合工作階段。",
   "api.composites.update": "更新複合工作階段。",
   "api.composites.steam": "為複合工作階段啟動 Steam。",
-  "api.composites.steam.description": "在複合工作階段的內容中啟動 Steam。"
+  "api.composites.steam.description": "在複合工作階段的內容中啟動 Steam。",
+  "api.drivers.status.summary": "驱动程式状态",
+  "api.drivers.vigembus.status.description": "检测 ViGEmBus 虚拟游戏手柄驱动程式是否已安装、其版本及服务状态。",
+  "api.drivers.hidhide.status.description": "检测 HidHide 工作阶段手柄隔离驱动程式是否已安装、其版本及服务状态。",
+  "api.drivers.log.summary": "最近操作记录",
+  "api.drivers.log.description": "驱动程式安装或解除安装期间产生的最新记录行。",
+  "api.drivers.install.summary": "安装驱动程式",
+  "api.drivers.install.description": "以静默模式执行 OpenStreamMS 随附的安装程式；若无法使用，则下载 GitHub 上的最新版本。结束代码 3010 表示必须重新启动 Windows 才能完全启用驱动程式。",
+  "api.drivers.uninstall.summary": "解除安装驱动程式",
+  "api.drivers.uninstall.description": "以静默模式执行已登记的解除安装命令。"
 }
