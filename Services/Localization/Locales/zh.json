@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "列出已配对客户端",
   "api.sessions.clients.description": "返回与会话配对的 Moonlight 客户端。",
   "api.sessions.unpairClient": "取消客户端配对",
-  "api.sessions.unpairAllClients": "取消所有客户端配对"
+  "api.sessions.unpairAllClients": "取消所有客户端配对",
+  "api.hud.status": "HUD 状态：系统使用情况、正在运行的会话及其设备。",
+  "api.hud.restartSession": "重新启动打开 HUD 的会话（不包括正在运行的复合会话中的键盘会话，也不包括分配给正在运行的工作位的会话）。",
+  "api.hud.keyboard": "将调用方复合会话的键盘和鼠标输入切换到另一位成员。",
+  "api.hud.power": "通过 HUD 或 Moonlight 应用关机、重启或取消（仅当调用会话具有相应权限时）。",
+  "api.rdpwrap.status": "此电脑是否支持多个并发会话",
+  "api.rdpwrap.status.description": "只读。OpenStreamMS 不会安装或配置多会话支持。在具有远程桌面会话主机角色的 Windows Server、多会话 Windows Enterprise、远程桌面服务使用用户安装的组件时，或当前有多个活动会话时，`allowed` 为 true。"
 }

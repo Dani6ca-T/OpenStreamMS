@@ -413,5 +413,11 @@
   "api.sessions.clients": "Listar clientes emparelhados",
   "api.sessions.clients.description": "Retorna os clientes Moonlight emparelhados com a sessão.",
   "api.sessions.unpairClient": "Desemparelhar cliente",
-  "api.sessions.unpairAllClients": "Desemparelhar todos os clientes"
+  "api.sessions.unpairAllClients": "Desemparelhar todos os clientes",
+  "api.hud.status": "Status do HUD: uso do sistema, sessões em execução e seus dispositivos.",
+  "api.hud.restartSession": "Reinicia a sessão a partir da qual o HUD foi aberto (não a sessão do teclado de uma sessão composta em execução nem uma sessão atribuída a um assento ativo).",
+  "api.hud.keyboard": "Transfere o teclado e o mouse da sessão composta de quem chamou para outro membro.",
+  "api.hud.power": "Desligar, reiniciar ou cancelar pelo HUD ou pelos aplicativos Moonlight (somente se a sessão solicitante tiver permissão).",
+  "api.rdpwrap.status": "Se este PC oferece suporte a várias sessões simultâneas",
+  "api.rdpwrap.status.description": "Somente leitura. O OpenStreamMS não instala nem configura o suporte a várias sessões. `allowed` é true no Windows Server com a função Host da Sessão da Área de Trabalho Remota, no Windows Enterprise multisessão, quando o serviço de Área de Trabalho Remota usa um componente instalado pelo usuário ou enquanto várias sessões estiverem ativas."
 }

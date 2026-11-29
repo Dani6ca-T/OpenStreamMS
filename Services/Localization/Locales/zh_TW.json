@@ -413,5 +413,11 @@
   "api.sessions.clients": "列出已配對用戶端",
   "api.sessions.clients.description": "傳回與工作階段配對的 Moonlight 用戶端。",
   "api.sessions.unpairClient": "解除用戶端配對",
-  "api.sessions.unpairAllClients": "解除所有用戶端配對"
+  "api.sessions.unpairAllClients": "解除所有用戶端配對",
+  "api.hud.status": "HUD 狀態：系統使用情況、執行中的工作階段及其裝置。",
+  "api.hud.restartSession": "重新啟動開啟 HUD 的工作階段（不包括執行中複合工作階段的鍵盤工作階段，也不包括指派給執行中工作位的工作階段）。",
+  "api.hud.keyboard": "將呼叫者複合工作階段的鍵盤與滑鼠輸入切換至另一位成員。",
+  "api.hud.power": "透過 HUD 或 Moonlight 應用程式關機、重新啟動或取消（僅限呼叫工作階段具有相應權限時）。",
+  "api.rdpwrap.status": "此電腦是否支援多個同時工作階段",
+  "api.rdpwrap.status.description": "唯讀。OpenStreamMS 不會安裝或設定多工作階段支援。在具備遠端桌面工作階段主機角色的 Windows Server、多工作階段 Windows Enterprise、遠端桌面服務使用使用者安裝的元件時，或目前有多個作用中的工作階段時，`allowed` 為 true。"
 }

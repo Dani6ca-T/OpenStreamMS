@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "Lista parkopplade klienter",
   "api.sessions.clients.description": "Returnerar Moonlight-klienter som är parkopplade med sessionen.",
   "api.sessions.unpairClient": "Ta bort parkoppling",
-  "api.sessions.unpairAllClients": "Ta bort parkopplingen för alla klienter"
+  "api.sessions.unpairAllClients": "Ta bort parkopplingen för alla klienter",
+  "api.hud.status": "HUD-status: systemanvändning, aktiva sessioner och deras enheter.",
+  "api.hud.restartSession": "Startar om sessionen som HUD öppnades från (inte tangentbordssessionen i en aktiv sammansatt session eller en session som tilldelats en aktiv plats).",
+  "api.hud.keyboard": "Flyttar tangentbords- och musindata från anroparens sammansatta session till en annan medlem.",
+  "api.hud.power": "Stäng av, starta om eller avbryt från HUD eller Moonlight-appar (endast om den anropande sessionen har behörighet).",
+  "api.rdpwrap.status": "Om den här datorn stöder flera samtidiga sessioner",
+  "api.rdpwrap.status.description": "Endast läsning. OpenStreamMS installerar eller konfigurerar inte stöd för flera sessioner. `allowed` är true i Windows Server med rollen Fjärrskrivbordssessionsvärd, i Windows Enterprise med flera sessioner, när tjänsten Fjärrskrivbord använder en komponent som installerats av användaren eller så länge flera sessioner är aktiva."
 }

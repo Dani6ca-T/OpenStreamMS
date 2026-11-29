@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "Liệt kê máy khách đã ghép nối",
   "api.sessions.clients.description": "Trả về các máy khách Moonlight đã ghép nối với phiên.",
   "api.sessions.unpairClient": "Hủy ghép nối máy khách",
-  "api.sessions.unpairAllClients": "Hủy ghép nối tất cả máy khách"
+  "api.sessions.unpairAllClients": "Hủy ghép nối tất cả máy khách",
+  "api.hud.status": "Trạng thái HUD: mức sử dụng hệ thống, các phiên đang chạy và thiết bị của chúng.",
+  "api.hud.restartSession": "Khởi động lại phiên đã mở HUD (không phải phiên bàn phím của phiên tổng hợp đang chạy hoặc phiên được gán cho một chỗ đang hoạt động).",
+  "api.hud.keyboard": "Chuyển bàn phím và chuột của phiên tổng hợp của người gọi sang một thành viên khác.",
+  "api.hud.power": "Tắt máy, khởi động lại hoặc hủy từ HUD hay ứng dụng Moonlight (chỉ khi phiên gọi có quyền).",
+  "api.rdpwrap.status": "Máy tính này có hỗ trợ nhiều phiên đồng thời hay không",
+  "api.rdpwrap.status.description": "Chỉ đọc. OpenStreamMS không cài đặt hoặc cấu hình hỗ trợ nhiều phiên. `allowed` là true trên Windows Server có vai trò Remote Desktop Session Host, Windows Enterprise nhiều phiên, khi dịch vụ Remote Desktop sử dụng thành phần do người dùng cài đặt hoặc khi hiện có nhiều phiên đang hoạt động."
 }
