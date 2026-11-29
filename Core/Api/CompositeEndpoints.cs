@@ -69,7 +69,7 @@ public static class CompositeEndpoints
     private static Results<Ok<int>, BadRequest<string>, NotFound> Steam(Guid id, string action, StreamSessionService svc)
     {
         bool? open = action.ToLowerInvariant() switch { "open" => true, "close" => false, _ => null };
-        if (open is null) return TypedResults.BadRequest("action: open | close");
+        if (open is null) return TypedResults.BadRequest(RequestCulture.T("api.composites.invalidAction"));
         try { return TypedResults.Ok(svc.CompositeSteam(id, open.Value)); }
         catch (KeyNotFoundException) { return TypedResults.NotFound(); }
         catch (InvalidOperationException ex) { return TypedResults.BadRequest(ex.Message); }

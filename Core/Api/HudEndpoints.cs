@@ -119,7 +119,7 @@ public static class HudEndpoints
                         Logger.Log(RequestCulture.T("hud.powerCancelled", who));
                         return PowerEndpoints.Cancel();
                     default:
-                        return Results.BadRequest("action: restart | shutdown | cancel");
+                        return Results.BadRequest(RequestCulture.T("api.hud.invalidPowerAction"));
                 }
             })
            .WithTags("HUD")
