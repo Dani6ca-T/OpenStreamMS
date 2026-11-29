@@ -369,5 +369,11 @@
   "api.extensions.catalogIcon": "目錄項目的圖示（從 GitHub 下載並快取一小時）",
   "api.extensions.catalogs": "目錄及其擴充功能",
   "api.extensions.addCatalog": "新增目錄（包含 osms-catalog.json 的儲存庫）",
-  "api.extensions.removeCatalog": "移除目錄"
+  "api.extensions.removeCatalog": "移除目錄",
+  "api.sessions.testCredentials": "測試 Windows 認證資料",
+  "api.sessions.testCredentials.description": "使用 LogonUser 驗證使用者名稱與密碼。不會建立工作階段或載入設定檔。建立工作階段前必須回傳 Success=true。",
+  "api.sessions.suggestPorts": "建議可用連接埠",
+  "api.sessions.suggestPorts.description": "傳回與現有工作階段不衝突的第一組可用 Moonlight 與 WebRTC 基礎連接埠。",
+  "api.sessions.isolatedUsers": "沒有工作階段的隔離使用者與設定檔",
+  "api.sessions.isolatedUsers.description": "列出未使用的 osms-* 帳戶、已刪除帳戶的設定檔及孤立資料夾。sizes=true 可計算設定檔大小。"
 }

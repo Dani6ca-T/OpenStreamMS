@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "Katalog girdisinin simgesi (GitHub'dan indirilir ve bir saat önbelleğe alınır)",
   "api.extensions.catalogs": "Kataloglar ve uzantıları",
   "api.extensions.addCatalog": "Katalog ekle (osms-catalog.json içeren depo)",
-  "api.extensions.removeCatalog": "Kataloğu kaldır"
+  "api.extensions.removeCatalog": "Kataloğu kaldır",
+  "api.sessions.testCredentials": "Windows kimlik bilgilerini test et",
+  "api.sessions.testCredentials.description": "LogonUser ile kullanıcı adını ve parolayı doğrular. Oturum oluşturmaz veya profili yüklemez. Oturum oluşturmadan önce Success=true döndürmelidir.",
+  "api.sessions.suggestPorts": "Kullanılabilir bağlantı noktalarını öner",
+  "api.sessions.suggestPorts.description": "Mevcut oturumlarla çakışmayan ilk kullanılabilir Moonlight ve WebRTC temel bağlantı noktalarını döndürür.",
+  "api.sessions.isolatedUsers": "Oturumu olmayan yalıtılmış kullanıcılar ve profiller",
+  "api.sessions.isolatedUsers.description": "Kullanılmayan osms-* hesaplarını, silinmiş hesap profillerini ve sahipsiz klasörleri listeler. sizes=true profil boyutlarını hesaplar."
 }

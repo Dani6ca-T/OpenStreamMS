@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "カタログ項目のアイコン（GitHub から取得し、1 時間キャッシュ）",
   "api.extensions.catalogs": "カタログとその拡張機能",
   "api.extensions.addCatalog": "カタログを追加（osms-catalog.json を含むリポジトリ）",
-  "api.extensions.removeCatalog": "カタログを削除"
+  "api.extensions.removeCatalog": "カタログを削除",
+  "api.sessions.testCredentials": "Windows資格情報をテスト",
+  "api.sessions.testCredentials.description": "LogonUser でユーザー名とパスワードを検証します。セッション作成やプロファイル読み込みは行いません。作成前に Success=true が必要です。",
+  "api.sessions.suggestPorts": "空きポートを提案",
+  "api.sessions.suggestPorts.description": "既存セッションと競合しない、最初に利用可能な Moonlight および WebRTC の基本ポートを返します。",
+  "api.sessions.isolatedUsers": "セッションのない分離ユーザーとプロファイル",
+  "api.sessions.isolatedUsers.description": "未使用の osms-* アカウント、削除済みアカウントのプロファイル、孤立フォルダーを一覧表示します。sizes=true でサイズを計算します。"
 }

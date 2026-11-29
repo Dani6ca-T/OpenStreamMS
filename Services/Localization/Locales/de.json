@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "Symbol eines Katalogeintrags (wird von GitHub geladen und eine Stunde gespeichert)",
   "api.extensions.catalogs": "Kataloge und ihre Erweiterungen",
   "api.extensions.addCatalog": "Katalog hinzufügen (Repository mit osms-catalog.json)",
-  "api.extensions.removeCatalog": "Katalog entfernen"
+  "api.extensions.removeCatalog": "Katalog entfernen",
+  "api.sessions.testCredentials": "Windows-Anmeldedaten überprüfen",
+  "api.sessions.testCredentials.description": "Überprüft Benutzername und Kennwort mit LogonUser. Erstellt keine Sitzung und lädt kein Profil. Vor dem Erstellen einer Sitzung muss Success=true zurückgegeben werden.",
+  "api.sessions.suggestPorts": "Freie Ports vorschlagen",
+  "api.sessions.suggestPorts.description": "Gibt die ersten freien Moonlight- und WebRTC-Basisports zurück, die nicht mit vorhandenen Sitzungen kollidieren.",
+  "api.sessions.isolatedUsers": "Isolierte Benutzer und Profile ohne Sitzung",
+  "api.sessions.isolatedUsers.description": "Listet ungenutzte osms-*-Konten, Profile gelöschter Konten und verwaiste Ordner auf. sizes=true berechnet die Profilgrößen."
 }

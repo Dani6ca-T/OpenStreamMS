@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "Katalógusbejegyzés ikonja (a GitHubról töltődik le, és egy órán át gyorsítótárban marad)",
   "api.extensions.catalogs": "Katalógusok és bővítményeik",
   "api.extensions.addCatalog": "Katalógus hozzáadása (osms-catalog.json fájlt tartalmazó tárház)",
-  "api.extensions.removeCatalog": "Katalógus eltávolítása"
+  "api.extensions.removeCatalog": "Katalógus eltávolítása",
+  "api.sessions.testCredentials": "Windows-hitelesítő adatok tesztelése",
+  "api.sessions.testCredentials.description": "A LogonUser segítségével ellenőrzi a felhasználónevet és a jelszót. Nem hoz létre munkamenetet és nem tölti be a profilt. Előtte Success=true eredményt kell adnia.",
+  "api.sessions.suggestPorts": "Szabad portok javaslata",
+  "api.sessions.suggestPorts.description": "Visszaadja az első szabad Moonlight- és WebRTC-alapportokat, amelyek nem ütköznek a meglévő munkamenetekkel.",
+  "api.sessions.isolatedUsers": "Elszigetelt felhasználók és munkamenet nélküli profilok",
+  "api.sessions.isolatedUsers.description": "Felsorolja a nem használt osms-* fiókokat, a törölt fiókok profiljait és az árva mappákat. A sizes=true kiszámítja a profilok méretét."
 }

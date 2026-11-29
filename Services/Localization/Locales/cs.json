@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "Ikona položky katalogu (stáhne se z GitHubu a uloží na jednu hodinu)",
   "api.extensions.catalogs": "Katalogy a jejich rozšíření",
   "api.extensions.addCatalog": "Přidat katalog (úložiště s osms-catalog.json)",
-  "api.extensions.removeCatalog": "Odebrat katalog"
+  "api.extensions.removeCatalog": "Odebrat katalog",
+  "api.sessions.testCredentials": "Ověřit přihlašovací údaje Windows",
+  "api.sessions.testCredentials.description": "Ověří uživatelské jméno a heslo pomocí LogonUser. Nevytvoří relaci ani nenačte profil. Před vytvořením relace musí vrátit Success=true.",
+  "api.sessions.suggestPorts": "Navrhnout volné porty",
+  "api.sessions.suggestPorts.description": "Vrátí první volné základní porty Moonlight a WebRTC, které nekolidují s existujícími relacemi.",
+  "api.sessions.isolatedUsers": "Izolovaní uživatelé a profily bez relace",
+  "api.sessions.isolatedUsers.description": "Vypíše nepoužívané účty osms-*, profily odstraněných účtů a osiřelé složky. sizes=true vypočítá velikost profilů."
 }

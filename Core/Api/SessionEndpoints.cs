@@ -396,33 +396,17 @@ public static class SessionEndpoints
         // POST /api/sessions/test-credentials  (antes que /{id:guid} para no colisionar)
         group.MapPost("/test-credentials", TestCredentials)
              .WithName("TestCredentials")
-             .WithSummary("Probar credenciales de usuario Windows")
-             .WithDescription("""
-                Verifica que el usuario y contraseña son válidos en Windows mediante LogonUser (LOGON_NETWORK).
-                No crea ninguna sesión ni carga el perfil del usuario.
-                Debe llamarse y obtener Success=true antes de crear una sesión.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.testCredentials", "api.sessions.testCredentials.description"));
 
         // GET /api/sessions/ports/suggest  (antes que /{id:guid})
         group.MapGet("/ports/suggest", SuggestPorts)
              .WithName("SuggestSessionPorts")
-             .WithSummary("Sugerir puertos libres")
-             .WithDescription("""
-                Devuelve el primer puerto base Moonlight (pasos de 100 desde 47989), puerto WebRTC
-                (desde 8000) y rango UDP de media WebRTC (bloques de 20 desde 40000) que no chocan
-                con ninguna sesión existente. La UI los usa para rellenar el formulario de nueva sesión.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.suggestPorts", "api.sessions.suggestPorts.description"));
 
         // GET /api/sessions/isolated-users  (antes que /{id:guid})
         group.MapGet("/isolated-users", ListOrphanUsers)
              .WithName("ListOrphanIsolatedUsers")
-             .WithSummary("Usuarios dedicados y perfiles sin sesión")
-             .WithDescription("""
-                Usuarios locales osms-* que no usa ninguna sesión (p. ej. conservados al borrar una
-                sesión aislada), perfiles de cuentas osms-* ya borradas y carpetas osms-* sueltas en
-                el directorio de perfiles. Los que tienen cuenta se pueden reutilizar al crear una
-                sesión aislada (ReuseIsolatedUser). ?sizes=true calcula el tamaño de cada perfil.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.isolatedUsers", "api.sessions.isolatedUsers.description"));
 
         // GET /api/sessions/local-users  (antes que /{id:guid})
         group.MapGet("/local-users", ListLocalUsers)

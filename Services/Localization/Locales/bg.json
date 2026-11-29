@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "Икона от запис в каталог (изтегля се от GitHub и се кешира за един час)",
   "api.extensions.catalogs": "Каталози и техните разширения",
   "api.extensions.addCatalog": "Добавяне на каталог (хранилище с osms-catalog.json)",
-  "api.extensions.removeCatalog": "Премахване на каталог"
+  "api.extensions.removeCatalog": "Премахване на каталог",
+  "api.sessions.testCredentials": "Проверка на идентификационните данни на Windows",
+  "api.sessions.testCredentials.description": "Проверява потребителското име и паролата чрез LogonUser. Не създава сесия и не зарежда профила. Преди създаване на сесия трябва да върне Success=true.",
+  "api.sessions.suggestPorts": "Предлагане на свободни портове",
+  "api.sessions.suggestPorts.description": "Връща първите свободни базови портове за Moonlight и WebRTC, които не се използват от съществуващите сесии.",
+  "api.sessions.isolatedUsers": "Изолирани потребители и профили без сесия",
+  "api.sessions.isolatedUsers.description": "Показва неизползвани акаунти osms-*, профили на изтрити акаунти и остатъчни папки. sizes=true изчислява размера на профилите."
 }

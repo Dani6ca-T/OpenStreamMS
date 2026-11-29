@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "Icona di una voce di catalogo (scaricata da GitHub e memorizzata per un’ora)",
   "api.extensions.catalogs": "Cataloghi e relative estensioni",
   "api.extensions.addCatalog": "Aggiungere un catalogo (repository con osms-catalog.json)",
-  "api.extensions.removeCatalog": "Rimuovere un catalogo"
+  "api.extensions.removeCatalog": "Rimuovere un catalogo",
+  "api.sessions.testCredentials": "Verifica credenziali Windows",
+  "api.sessions.testCredentials.description": "Verifica nome utente e password tramite LogonUser. Non crea una sessione né carica il profilo. Deve restituire Success=true prima di creare una sessione.",
+  "api.sessions.suggestPorts": "Suggerisci porte libere",
+  "api.sessions.suggestPorts.description": "Restituisce le prime porte base Moonlight e WebRTC disponibili che non entrano in conflitto con le sessioni esistenti.",
+  "api.sessions.isolatedUsers": "Utenti isolati e profili senza sessione",
+  "api.sessions.isolatedUsers.description": "Elenca gli account osms-* inutilizzati, i profili degli account eliminati e le cartelle orfane. sizes=true calcola le dimensioni dei profili."
 }

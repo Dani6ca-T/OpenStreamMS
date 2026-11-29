@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "目录条目的图标（从 GitHub 下载并缓存一小时）",
   "api.extensions.catalogs": "目录及其扩展",
   "api.extensions.addCatalog": "添加目录（包含 osms-catalog.json 的仓库）",
-  "api.extensions.removeCatalog": "移除目录"
+  "api.extensions.removeCatalog": "移除目录",
+  "api.sessions.testCredentials": "测试 Windows 凭据",
+  "api.sessions.testCredentials.description": "使用 LogonUser 验证用户名和密码。不会创建会话或加载配置文件。创建会话前必须返回 Success=true。",
+  "api.sessions.suggestPorts": "建议可用端口",
+  "api.sessions.suggestPorts.description": "返回与现有会话不冲突的首个可用 Moonlight 和 WebRTC 基础端口。",
+  "api.sessions.isolatedUsers": "无会话的隔离用户和配置文件",
+  "api.sessions.isolatedUsers.description": "列出未使用的 osms-* 帐户、已删除帐户的配置文件及孤立文件夹。sizes=true 可计算配置文件大小。"
 }

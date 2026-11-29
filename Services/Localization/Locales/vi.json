@@ -996,5 +996,11 @@
   "api.extensions.catalogIcon": "Biểu tượng mục danh mục (tải từ GitHub và lưu bộ nhớ đệm trong một giờ)",
   "api.extensions.catalogs": "Danh mục và các tiện ích mở rộng",
   "api.extensions.addCatalog": "Thêm danh mục (kho lưu trữ có osms-catalog.json)",
-  "api.extensions.removeCatalog": "Xóa danh mục"
+  "api.extensions.removeCatalog": "Xóa danh mục",
+  "api.sessions.testCredentials": "Kiểm tra thông tin đăng nhập Windows",
+  "api.sessions.testCredentials.description": "Xác thực tên người dùng và mật khẩu bằng LogonUser. Không tạo phiên hoặc tải hồ sơ. Phải trả về Success=true trước khi tạo phiên.",
+  "api.sessions.suggestPorts": "Đề xuất cổng khả dụng",
+  "api.sessions.suggestPorts.description": "Trả về các cổng cơ sở Moonlight và WebRTC khả dụng đầu tiên không xung đột với các phiên hiện có.",
+  "api.sessions.isolatedUsers": "Người dùng cô lập và hồ sơ không có phiên",
+  "api.sessions.isolatedUsers.description": "Liệt kê tài khoản osms-* không sử dụng, hồ sơ của tài khoản đã xóa và thư mục mồ côi. sizes=true tính kích thước hồ sơ."
 }
