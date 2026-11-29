@@ -65,7 +65,7 @@ public static class HudEndpoints
                 });
             })
            .WithTags("HUD")
-           .WithSummary("Estado para el HUD de una sesión: uso del equipo, sesiones en marcha y sus dispositivos.");
+           .WithMetadata(new LocalizedOpenApiSummary("api.hud.status"));
 
         app.MapPost("/api/hud/session/restart", (HttpContext ctx, StreamSessionService sessions, SeatManager seats) =>
             {
@@ -82,7 +82,7 @@ public static class HudEndpoints
                 return Results.Accepted();
             })
            .WithTags("HUD")
-           .WithSummary("Reinicia la sesión desde la que se abre el HUD (no la del teclado de una compuesta en marcha ni la de un puesto encendido).");
+           .WithMetadata(new LocalizedOpenApiSummary("api.hud.restartSession"));
 
         app.MapPost("/api/hud/keyboard/{id:guid}", (Guid id, HttpContext ctx, StreamSessionService sessions) =>
             {
@@ -96,7 +96,7 @@ public static class HudEndpoints
                 return Results.NoContent();
             })
            .WithTags("HUD")
-           .WithSummary("Pasa el teclado y el ratón de la sesión compuesta de quien abre el HUD a otro de sus miembros.");
+           .WithMetadata(new LocalizedOpenApiSummary("api.hud.keyboard"));
 
         app.MapPost("/api/hud/power/{action}", (string action, HttpContext ctx, StreamSessionService sessions) =>
             {
@@ -123,7 +123,7 @@ public static class HudEndpoints
                 }
             })
            .WithTags("HUD")
-           .WithSummary("Apagar, reiniciar o cancelar desde el HUD o las apps de Moonlight (solo si la sesión que llama tiene permiso).");
+           .WithMetadata(new LocalizedOpenApiSummary("api.hud.power"));
         return app;
     }
 

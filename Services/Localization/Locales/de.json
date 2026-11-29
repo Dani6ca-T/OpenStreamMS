@@ -1040,5 +1040,11 @@
   "api.sessions.clients": "Gekoppelte Clients auflisten",
   "api.sessions.clients.description": "Gibt die mit der Sitzung gekoppelten Moonlight-Clients zurück.",
   "api.sessions.unpairClient": "Client entkoppeln",
-  "api.sessions.unpairAllClients": "Alle Clients entkoppeln"
+  "api.sessions.unpairAllClients": "Alle Clients entkoppeln",
+  "api.hud.status": "HUD-Status: Systemauslastung, laufende Sitzungen und ihre Geräte.",
+  "api.hud.restartSession": "Startet die Sitzung neu, von der aus das HUD geöffnet wurde (nicht die Tastatursitzung einer laufenden zusammengesetzten Sitzung und nicht eine einem laufenden Arbeitsplatz zugewiesene Sitzung).",
+  "api.hud.keyboard": "Überträgt Tastatur und Maus der zusammengesetzten Sitzung des Aufrufers auf ein anderes Mitglied.",
+  "api.hud.power": "Herunterfahren, Neustarten oder Abbrechen über das HUD oder Moonlight-Apps (nur wenn die aufrufende Sitzung dazu berechtigt ist).",
+  "api.rdpwrap.status": "Ob dieser PC mehrere gleichzeitige Sitzungen unterstützt",
+  "api.rdpwrap.status.description": "Nur lesend. OpenStreamMS installiert oder konfiguriert keine Unterstützung für mehrere Sitzungen. `allowed` ist unter Windows Server mit der Remotedesktop-Sitzungshost-Rolle, unter Windows Enterprise mit mehreren Sitzungen, bei Verwendung einer vom Benutzer installierten Komponente durch den Remotedesktopdienst oder solange mehrere Sitzungen aktiv sind, true."
 }
