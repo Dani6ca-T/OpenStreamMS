@@ -339,5 +339,11 @@
   "ext.format.appsLimit": "{0}: no more than {1} apps are allowed",
   "ext.format.appName": "{0}: every app must have a name of no more than {1} characters",
   "ext.format.panelTitle": "{0}: panel.title is required and must be no longer than {1} characters",
-  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package"
+  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
+  "api.composites.templates": "Modelos de sessões compostas.",
+  "api.composites.create": "Cria uma sessão composta.",
+  "api.composites.create.description": "Cria uma sessão composta a partir das sessões selecionadas e do modelo.",
+  "api.composites.update": "Atualiza uma sessão composta.",
+  "api.composites.steam": "Inicia o Steam para uma sessão composta.",
+  "api.composites.steam.description": "Inicia o Steam no contexto da sessão composta."
 }

@@ -339,5 +339,11 @@
   "ext.format.appsLimit": "{0}：应用最多允许 {1} 个",
   "ext.format.appName": "{0}：每个应用都必须有名称，且不超过 {1} 个字符",
   "ext.format.panelTitle": "{0}：panel.title 为必填项，且不能超过 {1} 个字符",
-  "ext.format.scriptPath": "{0}：必须是指向包内 .ps1 文件的安全相对路径"
+  "ext.format.scriptPath": "{0}：必须是指向包内 .ps1 文件的安全相对路径",
+  "api.composites.templates": "複合工作階段範本。",
+  "api.composites.create": "建立複合工作階段。",
+  "api.composites.create.description": "根據選取的工作階段與範本建立複合工作階段。",
+  "api.composites.update": "更新複合工作階段。",
+  "api.composites.steam": "為複合工作階段啟動 Steam。",
+  "api.composites.steam.description": "在複合工作階段的內容中啟動 Steam。"
 }

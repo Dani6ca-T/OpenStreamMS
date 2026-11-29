@@ -966,5 +966,11 @@
   "api.settings.logging": "Змінює глобальний рівень журналювання (служба, трей, робочі місця та Sunshine під час наступного запуску).",
   "api.settings.windowsAppearance": "Акцентний колір і світла/темна тема Windows для користувача консолі (тема «Windows» на панелі).",
   "api.settings.network": "Ім’я та IP-адреси цього ПК у локальній мережі для підключення Moonlight або телевізора.",
-  "api.diagnostics.bundle": "Завантажує ZIP-архів із діагностикою."
+  "api.diagnostics.bundle": "Завантажує ZIP-архів із діагностикою.",
+  "api.composites.templates": "Шаблони складених сеансів.",
+  "api.composites.create": "Створює складений сеанс.",
+  "api.composites.create.description": "Створює складений сеанс із вибраних сеансів і шаблону.",
+  "api.composites.update": "Оновлює складений сеанс.",
+  "api.composites.steam": "Запускає Steam для складеного сеансу.",
+  "api.composites.steam.description": "Запускає Steam у контексті складеного сеансу."
 }

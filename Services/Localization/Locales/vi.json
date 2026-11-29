@@ -966,5 +966,11 @@
   "api.settings.logging": "Thay đổi mức ghi nhật ký toàn cục (dịch vụ, khay hệ thống, chỗ máy và Sunshine trong lần khởi chạy tiếp theo).",
   "api.settings.windowsAppearance": "Màu nhấn và chế độ sáng/tối Windows của người dùng phiên console (chủ đề 'Windows' của bảng điều khiển).",
   "api.settings.network": "Tên và địa chỉ IP mạng cục bộ của PC này để kết nối Moonlight hoặc TV.",
-  "api.diagnostics.bundle": "Tải xuống tệp ZIP chẩn đoán."
+  "api.diagnostics.bundle": "Tải xuống tệp ZIP chẩn đoán.",
+  "api.composites.templates": "Mẫu phiên kết hợp.",
+  "api.composites.create": "Tạo phiên kết hợp.",
+  "api.composites.create.description": "Tạo phiên kết hợp từ các phiên được chọn và mẫu.",
+  "api.composites.update": "Cập nhật phiên kết hợp.",
+  "api.composites.steam": "Khởi chạy Steam cho phiên kết hợp.",
+  "api.composites.steam.description": "Khởi chạy Steam trong ngữ cảnh của phiên kết hợp."
 }

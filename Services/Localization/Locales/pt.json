@@ -966,5 +966,11 @@
   "api.settings.logging": "Altera o nível de registo global (serviço, tabuleiro, postos e Sunshine no próximo arranque).",
   "api.settings.windowsAppearance": "Cor de destaque e modo claro/escuro do Windows do utilizador da consola (tema «Windows» do painel).",
   "api.settings.network": "Nome e endereços IP locais deste PC para ligar o Moonlight ou uma TV.",
-  "api.diagnostics.bundle": "Transfere um ficheiro ZIP de diagnóstico."
+  "api.diagnostics.bundle": "Transfere um ficheiro ZIP de diagnóstico.",
+  "api.composites.templates": "Modelos de sessões compostas.",
+  "api.composites.create": "Cria uma sessão composta.",
+  "api.composites.create.description": "Cria uma sessão composta a partir das sessões selecionadas e do modelo.",
+  "api.composites.update": "Atualiza uma sessão composta.",
+  "api.composites.steam": "Inicia o Steam para uma sessão composta.",
+  "api.composites.steam.description": "Inicia o Steam no contexto da sessão composta."
 }

@@ -966,5 +966,11 @@
   "api.settings.logging": "Zmienia globalny poziom rejestrowania (usługa, zasobnik, stanowiska i Sunshine przy następnym uruchomieniu).",
   "api.settings.windowsAppearance": "Kolor akcentu i jasny/ciemny tryb systemu Windows użytkownika konsoli (motyw „Windows” panelu).",
   "api.settings.network": "Nazwa i lokalne adresy IP tego komputera do połączenia z Moonlight lub telewizorem.",
-  "api.diagnostics.bundle": "Pobiera plik ZIP z diagnostyką."
+  "api.diagnostics.bundle": "Pobiera plik ZIP z diagnostyką.",
+  "api.composites.templates": "Szablony sesji złożonych.",
+  "api.composites.create": "Tworzy sesję złożoną.",
+  "api.composites.create.description": "Tworzy sesję złożoną z wybranych sesji i szablonu.",
+  "api.composites.update": "Aktualizuje sesję złożoną.",
+  "api.composites.steam": "Uruchamia Steam dla sesji złożonej.",
+  "api.composites.steam.description": "Uruchamia Steam w kontekście sesji złożonej."
 }

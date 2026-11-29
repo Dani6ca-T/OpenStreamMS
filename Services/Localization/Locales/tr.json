@@ -966,5 +966,11 @@
   "api.settings.logging": "Genel günlük düzeyini değiştirir (hizmet, sistem tepsisi, koltuklar ve sonraki başlatmada Sunshine).",
   "api.settings.windowsAppearance": "Konsol kullanıcısının Windows vurgu rengi ve açık/koyu modu (panelin 'Windows' teması).",
   "api.settings.network": "Moonlight veya TV bağlantısı için bu bilgisayarın adı ve yerel ağ IP adresleri.",
-  "api.diagnostics.bundle": "Tanılama ZIP dosyasını indirir."
+  "api.diagnostics.bundle": "Tanılama ZIP dosyasını indirir.",
+  "api.composites.templates": "Birleşik oturum şablonları.",
+  "api.composites.create": "Birleşik oturum oluşturur.",
+  "api.composites.create.description": "Seçilen oturumları ve şablonu kullanarak birleşik oturum oluşturur.",
+  "api.composites.update": "Birleşik oturumu günceller.",
+  "api.composites.steam": "Birleşik oturum için Steam'i başlatır.",
+  "api.composites.steam.description": "Steam'i birleşik oturum bağlamında başlatır."
 }

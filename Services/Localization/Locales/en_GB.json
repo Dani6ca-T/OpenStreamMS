@@ -339,5 +339,11 @@
   "ext.format.appsLimit": "{0}: no more than {1} apps are allowed",
   "ext.format.appName": "{0}: every app must have a name of no more than {1} characters",
   "ext.format.panelTitle": "{0}: panel.title is required and must be no longer than {1} characters",
-  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package"
+  "ext.format.scriptPath": "{0}: must be a safe relative path to a .ps1 file in the package",
+  "api.composites.templates": "Composite session templates.",
+  "api.composites.create": "Create a composite session.",
+  "api.composites.create.description": "Create a composite session from the selected sessions and template.",
+  "api.composites.update": "Update a composite session.",
+  "api.composites.steam": "Launch Steam for a composite session.",
+  "api.composites.steam.description": "Launch Steam in the context of the composite session."
 }

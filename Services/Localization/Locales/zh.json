@@ -966,5 +966,11 @@
   "api.settings.logging": "更改全局日志级别（服务、托盘、席位以及 Sunshine 下次启动时）。",
   "api.settings.windowsAppearance": "控制台用户的 Windows 强调色和浅色/深色模式（控制面板的“Windows”主题）。",
   "api.settings.network": "此电脑在本地网络中的名称和 IP 地址，用于连接 Moonlight 或电视。",
-  "api.diagnostics.bundle": "下载诊断 ZIP 文件。"
+  "api.diagnostics.bundle": "下载诊断 ZIP 文件。",
+  "api.composites.templates": "复合会话模板。",
+  "api.composites.create": "创建复合会话。",
+  "api.composites.create.description": "根据所选会话和模板创建复合会话。",
+  "api.composites.update": "更新复合会话。",
+  "api.composites.steam": "为复合会话启动 Steam。",
+  "api.composites.steam.description": "在复合会话上下文中启动 Steam。"
 }
