@@ -966,5 +966,11 @@
   "api.settings.logging": "グローバルログレベルを変更します（サービス、トレイ、シート、および次回起動時の Sunshine）。",
   "api.settings.windowsAppearance": "コンソールユーザーの Windows のアクセントカラーとライト/ダークモード（パネルの「Windows」テーマ）。",
   "api.settings.network": "Moonlight またはテレビを接続するための、この PC の名前とローカルネットワーク IP アドレス。",
-  "api.diagnostics.bundle": "診断 ZIP ファイルをダウンロードします。"
+  "api.diagnostics.bundle": "診断 ZIP ファイルをダウンロードします。",
+  "api.composites.templates": "複合セッションのテンプレート。",
+  "api.composites.create": "複合セッションを作成します。",
+  "api.composites.create.description": "選択したセッションとテンプレートから複合セッションを作成します。",
+  "api.composites.update": "複合セッションを更新します。",
+  "api.composites.steam": "複合セッション用に Steam を起動します。",
+  "api.composites.steam.description": "複合セッションのコンテキストで Steam を起動します。"
 }

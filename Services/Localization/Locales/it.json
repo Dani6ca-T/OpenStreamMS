@@ -966,5 +966,11 @@
   "api.settings.logging": "Modifica il livello di log globale (servizio, area di notifica, postazioni e Sunshine al prossimo avvio).",
   "api.settings.windowsAppearance": "Colore principale e modalità chiara/scura di Windows dell'utente della console (tema «Windows» del pannello).",
   "api.settings.network": "Nome e indirizzi IP locali di questo PC per connettere Moonlight o una TV.",
-  "api.diagnostics.bundle": "Scarica un file ZIP di diagnostica."
+  "api.diagnostics.bundle": "Scarica un file ZIP di diagnostica.",
+  "api.composites.templates": "Modelli di sessioni composite.",
+  "api.composites.create": "Crea una sessione composita.",
+  "api.composites.create.description": "Crea una sessione composita dalle sessioni selezionate e dal modello.",
+  "api.composites.update": "Aggiorna una sessione composita.",
+  "api.composites.steam": "Avvia Steam per una sessione composita.",
+  "api.composites.steam.description": "Avvia Steam nel contesto della sessione composita."
 }

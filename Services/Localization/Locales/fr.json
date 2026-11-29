@@ -966,5 +966,11 @@
   "api.settings.logging": "Modifie le niveau de journalisation global (service, zone de notification, postes et Sunshine lors de son prochain lancement).",
   "api.settings.windowsAppearance": "Couleur d'accentuation et mode clair/sombre de Windows pour l'utilisateur de la console (thème « Windows » du panneau).",
   "api.settings.network": "Nom et adresses IP locales de ce PC pour connecter Moonlight ou un téléviseur.",
-  "api.diagnostics.bundle": "Télécharge une archive ZIP de diagnostic."
+  "api.diagnostics.bundle": "Télécharge une archive ZIP de diagnostic.",
+  "api.composites.templates": "Modèles de sessions composites.",
+  "api.composites.create": "Crée une session composite.",
+  "api.composites.create.description": "Crée une session composite à partir des sessions sélectionnées et du modèle.",
+  "api.composites.update": "Met à jour une session composite.",
+  "api.composites.steam": "Lance Steam pour une session composite.",
+  "api.composites.steam.description": "Lance Steam dans le contexte de la session composite."
 }

@@ -966,5 +966,11 @@
   "api.settings.logging": "Módosítja a globális naplózási szintet (szolgáltatás, tálca, állomások és a következő indításkor a Sunshine).",
   "api.settings.windowsAppearance": "A konzolfelhasználó Windows kiemelőszíne és világos/sötét módja (a panel „Windows” témája).",
   "api.settings.network": "A számítógép neve és helyi hálózati IP-címei a Moonlight vagy egy TV csatlakoztatásához.",
-  "api.diagnostics.bundle": "Letölt egy diagnosztikai ZIP-fájlt."
+  "api.diagnostics.bundle": "Letölt egy diagnosztikai ZIP-fájlt.",
+  "api.composites.templates": "Összetett munkamenet-sablonok.",
+  "api.composites.create": "Összetett munkamenetet hoz létre.",
+  "api.composites.create.description": "A kiválasztott munkamenetekből és a sablonból összetett munkamenetet hoz létre.",
+  "api.composites.update": "Frissíti az összetett munkamenetet.",
+  "api.composites.steam": "Elindítja a Steamet az összetett munkamenethez.",
+  "api.composites.steam.description": "A Steamet az összetett munkamenet környezetében indítja el."
 }

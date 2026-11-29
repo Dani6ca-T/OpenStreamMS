@@ -966,5 +966,11 @@
   "api.settings.logging": "Změní globální úroveň protokolování (služba, oznamovací oblast, stanoviště a Sunshine při příštím spuštění).",
   "api.settings.windowsAppearance": "Barva zvýraznění a světlý/tmavý režim Windows uživatele konzole (téma „Windows“ v panelu).",
   "api.settings.network": "Název a IP adresy tohoto počítače v místní síti pro připojení Moonlight nebo televizoru.",
-  "api.diagnostics.bundle": "Stáhne diagnostický soubor ZIP."
+  "api.diagnostics.bundle": "Stáhne diagnostický soubor ZIP.",
+  "api.composites.templates": "Šablony složených relací.",
+  "api.composites.create": "Vytvoří složenou relaci.",
+  "api.composites.create.description": "Vytvoří složenou relaci z vybraných relací a šablony.",
+  "api.composites.update": "Aktualizuje složenou relaci.",
+  "api.composites.steam": "Spustí Steam pro složenou relaci.",
+  "api.composites.steam.description": "Spustí Steam v kontextu složené relace."
 }

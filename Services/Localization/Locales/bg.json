@@ -966,5 +966,11 @@
   "api.settings.logging": "Променя глобалното ниво на регистриране (услуга, системна област, работни места и Sunshine при следващото му стартиране).",
   "api.settings.windowsAppearance": "Акцентният цвят и светлият/тъмният режим на Windows за потребителя на конзолата (темата „Windows“ в панела).",
   "api.settings.network": "Името и IP адресите на този компютър в локалната мрежа за свързване с Moonlight или телевизор.",
-  "api.diagnostics.bundle": "Изтегля ZIP архив с диагностика."
+  "api.diagnostics.bundle": "Изтегля ZIP архив с диагностика.",
+  "api.composites.templates": "Шаблони за съставни сесии.",
+  "api.composites.create": "Създава съставна сесия.",
+  "api.composites.create.description": "Създава съставна сесия от избраните сесии и шаблон.",
+  "api.composites.update": "Актуализира съставна сесия.",
+  "api.composites.steam": "Стартира Steam за съставна сесия.",
+  "api.composites.steam.description": "Стартира Steam в контекста на съставната сесия."
 }
