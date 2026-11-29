@@ -413,5 +413,11 @@
   "api.sessions.clients": "List paired clients",
   "api.sessions.clients.description": "Returns Moonlight clients paired with the session.",
   "api.sessions.unpairClient": "Unpair a client",
-  "api.sessions.unpairAllClients": "Unpair all clients"
+  "api.sessions.unpairAllClients": "Unpair all clients",
+  "api.hud.status": "HUD status: system usage, running sessions and their devices.",
+  "api.hud.restartSession": "Restart the session that opened the HUD (not the keyboard session of a running composite or a session assigned to a running seat).",
+  "api.hud.keyboard": "Move the keyboard and mouse input of the caller's composite session to another member.",
+  "api.hud.power": "Shut down, restart or cancel from the HUD or Moonlight apps (only when the calling session is allowed).",
+  "api.rdpwrap.status": "Whether this PC supports multiple simultaneous sessions",
+  "api.rdpwrap.status.description": "Read-only. OpenStreamMS does not install or configure multi-session support. `allowed` is true on Windows Server with the Remote Desktop Session Host role, on multi-session Windows Enterprise, when the Remote Desktop service uses a component installed by the user, or while multiple sessions are currently active."
 }
