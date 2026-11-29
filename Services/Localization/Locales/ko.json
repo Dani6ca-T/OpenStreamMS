@@ -996,5 +996,11 @@
   "api.sessions.suggestPorts": "사용 가능한 포트 제안",
   "api.sessions.suggestPorts.description": "기존 세션과 충돌하지 않는 첫 번째 사용 가능 Moonlight 및 WebRTC 기본 포트를 반환합니다.",
   "api.sessions.isolatedUsers": "세션이 없는 격리 사용자 및 프로필",
-  "api.sessions.isolatedUsers.description": "사용하지 않는 osms-* 계정, 삭제된 계정의 프로필 및 고아 폴더를 나열합니다. sizes=true로 프로필 크기를 계산합니다."
+  "api.sessions.isolatedUsers.description": "사용하지 않는 osms-* 계정, 삭제된 계정의 프로필 및 고아 폴더를 나열합니다. sizes=true로 프로필 크기를 계산합니다.",
+  "api.sessions.localUsers": "RDP 세션용 로컬 Windows 사용자",
+  "api.sessions.localUsers.description": "이 PC의 일반적인 활성화 및 잠금 해제된 로컬 계정이며 전용 osms-* 사용자는 제외됩니다. 격리되지 않은 RDP 세션을 만들 때 표시됩니다. Console=true는 실제 데스크톱이 열린 사용자를 나타냅니다.",
+  "api.sessions.deleteIsolatedUser": "세션이 없는 전용 사용자 또는 프로필 삭제",
+  "api.sessions.deleteIsolatedUser.description": "Key를 사용해 GET /api/sessions/isolated-users의 항목을 삭제합니다. 키를 목록과 대조하며 열려 있는 Windows 세션이 없는 osms-* 사용자 또는 프로필만 삭제할 수 있습니다.",
+  "api.sessions.logoffIsolatedUser": "전용 사용자에게 남아 있는 Windows 세션 로그오프",
+  "api.sessions.logoffIsolatedUser.description": "GET /api/sessions/isolated-users의 osms-* 사용자에게 남아 있는 Windows 세션을 닫습니다(WTSLogoffSession). 세션이 열려 있는 동안 사용자를 재사용하거나 삭제할 수 없습니다. 열린 앱은 저장하지 않고 닫힙니다."
 }

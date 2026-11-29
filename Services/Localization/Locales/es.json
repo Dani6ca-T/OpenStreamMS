@@ -1002,5 +1002,11 @@
   "api.sessions.suggestPorts": "Sugerir puertos libres",
   "api.sessions.suggestPorts.description": "Devuelve los primeros puertos base disponibles de Moonlight y WebRTC que no entran en conflicto con las sesiones existentes.",
   "api.sessions.isolatedUsers": "Usuarios aislados y perfiles sin sesión",
-  "api.sessions.isolatedUsers.description": "Enumera cuentas osms-* sin uso, perfiles de cuentas eliminadas y carpetas huérfanas. sizes=true calcula el tamaño de los perfiles."
+  "api.sessions.isolatedUsers.description": "Enumera cuentas osms-* sin uso, perfiles de cuentas eliminadas y carpetas huérfanas. sizes=true calcula el tamaño de los perfiles.",
+  "api.sessions.localUsers": "Usuarios locales de Windows para una sesión RDP",
+  "api.sessions.localUsers.description": "Cuentas locales normales, habilitadas y desbloqueadas de este PC, excepto los usuarios dedicados osms-*. Se ofrecen al crear una sesión RDP no aislada. Console=true identifica al usuario que tiene abierto el escritorio físico.",
+  "api.sessions.deleteIsolatedUser": "Eliminar un usuario dedicado o perfil sin sesión",
+  "api.sessions.deleteIsolatedUser.description": "Elimina un elemento de GET /api/sessions/isolated-users mediante su Key. La clave se valida contra la lista; solo se eliminan usuarios o perfiles osms-* sin una sesión de Windows abierta.",
+  "api.sessions.logoffIsolatedUser": "Cerrar la sesión de Windows restante de un usuario dedicado",
+  "api.sessions.logoffIsolatedUser.description": "Cierra la sesión de Windows que quedó abierta (WTSLogoffSession) para un usuario osms-* de GET /api/sessions/isolated-users. Hasta cerrarla, no se puede reutilizar ni eliminar el usuario. Las aplicaciones abiertas se cierran sin guardar."
 }

@@ -411,32 +411,17 @@ public static class SessionEndpoints
         // GET /api/sessions/local-users  (antes que /{id:guid})
         group.MapGet("/local-users", ListLocalUsers)
              .WithName("ListLocalUsers")
-             .WithSummary("Usuarios locales de Windows para una sesión RDP")
-             .WithDescription("""
-                Cuentas locales normales, habilitadas y sin bloquear de este PC, sin los usuarios
-                dedicados osms-*. La UI las ofrece en una lista al crear una sesión RDP no aislada.
-                Console=true marca el usuario que tiene abierto el escritorio físico.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.localUsers", "api.sessions.localUsers.description"));
 
         // DELETE /api/sessions/isolated-users?key=...
         group.MapDelete("/isolated-users", DeleteOrphanUser)
              .WithName("DeleteOrphanIsolatedUser")
-             .WithSummary("Borrar un usuario dedicado o perfil sin sesión")
-             .WithDescription("""
-                Borra uno de los elementos de GET /api/sessions/isolated-users por su Key. La clave se
-                comprueba contra la lista: solo se borran usuarios o perfiles osms-* sin sesión y sin
-                una sesión de Windows abierta.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.deleteIsolatedUser", "api.sessions.deleteIsolatedUser.description"));
 
         // POST /api/sessions/isolated-users/logoff?key=...
         group.MapPost("/isolated-users/logoff", LogoffOrphanUser)
              .WithName("LogoffOrphanIsolatedUser")
-             .WithSummary("Cerrar la sesión de Windows de un usuario dedicado sin sesión")
-             .WithDescription("""
-                Cierra (WTSLogoffSession) la sesión de Windows que le quedó abierta a un usuario
-                osms-* de GET /api/sessions/isolated-users. Hasta entonces no se puede reutilizar
-                ni borrar. Lo que tenga abierto se cierra sin guardar.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.logoffIsolatedUser", "api.sessions.logoffIsolatedUser.description"));
 
         // GET /api/sessions
         group.MapGet("/", GetAll)

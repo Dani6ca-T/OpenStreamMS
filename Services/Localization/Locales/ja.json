@@ -1002,5 +1002,11 @@
   "api.sessions.suggestPorts": "空きポートを提案",
   "api.sessions.suggestPorts.description": "既存セッションと競合しない、最初に利用可能な Moonlight および WebRTC の基本ポートを返します。",
   "api.sessions.isolatedUsers": "セッションのない分離ユーザーとプロファイル",
-  "api.sessions.isolatedUsers.description": "未使用の osms-* アカウント、削除済みアカウントのプロファイル、孤立フォルダーを一覧表示します。sizes=true でサイズを計算します。"
+  "api.sessions.isolatedUsers.description": "未使用の osms-* アカウント、削除済みアカウントのプロファイル、孤立フォルダーを一覧表示します。sizes=true でサイズを計算します。",
+  "api.sessions.localUsers": "RDP セッション用のローカル Windows ユーザー",
+  "api.sessions.localUsers.description": "この PC の通常の有効かつロックされていないローカル アカウントです。専用の osms-* ユーザーは除外されます。非分離 RDP セッションの作成時に候補として表示されます。Console=true は物理デスクトップを開いているユーザーを示します。",
+  "api.sessions.deleteIsolatedUser": "セッションのない専用ユーザーまたはプロファイルを削除",
+  "api.sessions.deleteIsolatedUser.description": "GET /api/sessions/isolated-users の項目を Key で指定して削除します。キーは一覧と照合され、開いている Windows セッションがない osms-* ユーザーまたはプロファイルのみ削除できます。",
+  "api.sessions.logoffIsolatedUser": "専用ユーザーに残っている Windows セッションをログオフ",
+  "api.sessions.logoffIsolatedUser.description": "GET /api/sessions/isolated-users にある osms-* ユーザーの残存 Windows セッションを閉じます (WTSLogoffSession)。開いている間はユーザーを再利用または削除できません。開いているアプリは保存せずに終了します。"
 }

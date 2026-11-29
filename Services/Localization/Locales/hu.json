@@ -1002,5 +1002,11 @@
   "api.sessions.suggestPorts": "Szabad portok javaslata",
   "api.sessions.suggestPorts.description": "Visszaadja az első szabad Moonlight- és WebRTC-alapportokat, amelyek nem ütköznek a meglévő munkamenetekkel.",
   "api.sessions.isolatedUsers": "Elszigetelt felhasználók és munkamenet nélküli profilok",
-  "api.sessions.isolatedUsers.description": "Felsorolja a nem használt osms-* fiókokat, a törölt fiókok profiljait és az árva mappákat. A sizes=true kiszámítja a profilok méretét."
+  "api.sessions.isolatedUsers.description": "Felsorolja a nem használt osms-* fiókokat, a törölt fiókok profiljait és az árva mappákat. A sizes=true kiszámítja a profilok méretét.",
+  "api.sessions.localUsers": "Helyi Windows-felhasználók RDP-munkamenethez",
+  "api.sessions.localUsers.description": "A számítógép normál, engedélyezett és nem zárolt helyi fiókjai, a dedikált osms-* felhasználók kivételével. Nem elkülönített RDP-munkamenet létrehozásakor jelennek meg. A Console=true jelzi a fizikai asztalt használó felhasználót.",
+  "api.sessions.deleteIsolatedUser": "Munkamenet nélküli dedikált felhasználó vagy profil törlése",
+  "api.sessions.deleteIsolatedUser.description": "Törli a GET /api/sessions/isolated-users egyik elemét a Key alapján. A kulcsot ellenőrzi a listában; csak olyan osms-* felhasználó vagy profil törölhető, amelyhez nem tartozik nyitott Windows-munkamenet.",
+  "api.sessions.logoffIsolatedUser": "Dedikált felhasználó hátramaradt Windows-munkamenetének kijelentkeztetése",
+  "api.sessions.logoffIsolatedUser.description": "Lezárja a GET /api/sessions/isolated-users által felsorolt osms-* felhasználó hátramaradt Windows-munkamenetét (WTSLogoffSession). Amíg nyitva van, a felhasználó nem használható újra és nem törölhető. A megnyitott alkalmazások mentés nélkül bezáródnak."
 }
