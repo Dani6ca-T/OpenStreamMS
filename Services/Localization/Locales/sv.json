@@ -972,5 +972,14 @@
   "api.composites.create.description": "Skapar en sammansatt session utifrån de valda sessionerna och mallen.",
   "api.composites.update": "Uppdaterar en sammansatt session.",
   "api.composites.steam": "Startar Steam för en sammansatt session.",
-  "api.composites.steam.description": "Startar Steam i den sammansatta sessionens kontext."
+  "api.composites.steam.description": "Startar Steam i den sammansatta sessionens kontext.",
+  "api.drivers.status.summary": "Drivrutinsstatus",
+  "api.drivers.vigembus.status.description": "Identifierar om den virtuella handkontrollsdrivrutinen ViGEmBus är installerad samt dess version och tjänststatus.",
+  "api.drivers.hidhide.status.description": "Identifierar om HidHide-drivrutinen för sessionsbaserad isolering av handkontroller är installerad samt dess version och tjänststatus.",
+  "api.drivers.log.summary": "Logg för senaste åtgärden",
+  "api.drivers.log.description": "De senaste loggraderna som skapades under installation eller avinstallation av drivrutinen.",
+  "api.drivers.install.summary": "Installera drivrutin",
+  "api.drivers.install.description": "Kör installationsprogrammet som medföljer OpenStreamMS i tyst läge eller hämtar den senaste GitHub-versionen om det saknas. Avslutskod 3010 innebär att Windows måste startas om för att aktivera drivrutinen helt.",
+  "api.drivers.uninstall.summary": "Avinstallera drivrutin",
+  "api.drivers.uninstall.description": "Kör det registrerade avinstallationskommandot i tyst läge."
 }

@@ -972,5 +972,14 @@
   "api.composites.create.description": "根据所选会话和模板创建复合会话。",
   "api.composites.update": "更新复合会话。",
   "api.composites.steam": "为复合会话启动 Steam。",
-  "api.composites.steam.description": "在复合会话上下文中启动 Steam。"
+  "api.composites.steam.description": "在复合会话上下文中启动 Steam。",
+  "api.drivers.status.summary": "驱动程序状态",
+  "api.drivers.vigembus.status.description": "检测 ViGEmBus 虚拟手柄驱动程序是否已安装、其版本以及服务状态。",
+  "api.drivers.hidhide.status.description": "检测 HidHide 会话级手柄隔离驱动程序是否已安装、其版本以及服务状态。",
+  "api.drivers.log.summary": "最近操作日志",
+  "api.drivers.log.description": "驱动程序安装或卸载期间生成的最新日志行。",
+  "api.drivers.install.summary": "安装驱动程序",
+  "api.drivers.install.description": "以静默模式运行 OpenStreamMS 随附的安装程序；如果该安装程序不可用，则下载 GitHub 上的最新版本。退出代码 3010 表示需要重新启动 Windows 才能完全启用驱动程序。",
+  "api.drivers.uninstall.summary": "卸载驱动程序",
+  "api.drivers.uninstall.description": "以静默模式运行已注册的卸载命令。"
 }

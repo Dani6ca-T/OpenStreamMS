@@ -972,5 +972,14 @@
   "api.composites.create.description": "Створює складений сеанс із вибраних сеансів і шаблону.",
   "api.composites.update": "Оновлює складений сеанс.",
   "api.composites.steam": "Запускає Steam для складеного сеансу.",
-  "api.composites.steam.description": "Запускає Steam у контексті складеного сеансу."
+  "api.composites.steam.description": "Запускає Steam у контексті складеного сеансу.",
+  "api.drivers.status.summary": "Стан драйвера",
+  "api.drivers.vigembus.status.description": "Визначає, чи встановлено драйвер віртуального геймпада ViGEmBus, його версію та стан служби.",
+  "api.drivers.hidhide.status.description": "Визначає, чи встановлено драйвер ізоляції геймпадів HidHide для окремих сеансів, його версію та стан служби.",
+  "api.drivers.log.summary": "Журнал останньої операції",
+  "api.drivers.log.description": "Останні рядки журналу, створеного під час встановлення або видалення драйвера.",
+  "api.drivers.install.summary": "Встановити драйвер",
+  "api.drivers.install.description": "Запускає в тихому режимі інсталятор із комплекту OpenStreamMS або, якщо він недоступний, завантажує останній випуск із GitHub. Код 3010 означає, що для повної активації драйвера потрібно перезавантажити Windows.",
+  "api.drivers.uninstall.summary": "Видалити драйвер",
+  "api.drivers.uninstall.description": "Запускає зареєстровану команду видалення в тихому режимі."
 }

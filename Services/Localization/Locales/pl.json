@@ -972,5 +972,14 @@
   "api.composites.create.description": "Tworzy sesję złożoną z wybranych sesji i szablonu.",
   "api.composites.update": "Aktualizuje sesję złożoną.",
   "api.composites.steam": "Uruchamia Steam dla sesji złożonej.",
-  "api.composites.steam.description": "Uruchamia Steam w kontekście sesji złożonej."
+  "api.composites.steam.description": "Uruchamia Steam w kontekście sesji złożonej.",
+  "api.drivers.status.summary": "Stan sterownika",
+  "api.drivers.vigembus.status.description": "Wykrywa, czy sterownik wirtualnego kontrolera ViGEmBus jest zainstalowany, oraz podaje jego wersję i stan usługi.",
+  "api.drivers.hidhide.status.description": "Wykrywa, czy sterownik HidHide izolujący kontrolery dla poszczególnych sesji jest zainstalowany, oraz podaje jego wersję i stan usługi.",
+  "api.drivers.log.summary": "Dziennik ostatniej operacji",
+  "api.drivers.log.description": "Ostatnie wiersze dziennika utworzonego podczas instalacji lub odinstalowywania sterownika.",
+  "api.drivers.install.summary": "Zainstaluj sterownik",
+  "api.drivers.install.description": "Uruchamia w trybie cichym instalator dołączony do OpenStreamMS lub, jeśli jest niedostępny, pobiera najnowsze wydanie z GitHuba. Kod 3010 oznacza, że do pełnej aktywacji sterownika wymagany jest restart systemu Windows.",
+  "api.drivers.uninstall.summary": "Odinstaluj sterownik",
+  "api.drivers.uninstall.description": "Uruchamia w trybie cichym zarejestrowane polecenie odinstalowania."
 }

@@ -972,5 +972,14 @@
   "api.composites.create.description": "Tạo phiên kết hợp từ các phiên được chọn và mẫu.",
   "api.composites.update": "Cập nhật phiên kết hợp.",
   "api.composites.steam": "Khởi chạy Steam cho phiên kết hợp.",
-  "api.composites.steam.description": "Khởi chạy Steam trong ngữ cảnh của phiên kết hợp."
+  "api.composites.steam.description": "Khởi chạy Steam trong ngữ cảnh của phiên kết hợp.",
+  "api.drivers.status.summary": "Trạng thái trình điều khiển",
+  "api.drivers.vigembus.status.description": "Phát hiện trình điều khiển tay cầm ảo ViGEmBus đã được cài đặt hay chưa, phiên bản và trạng thái dịch vụ.",
+  "api.drivers.hidhide.status.description": "Phát hiện trình điều khiển HidHide dùng để cô lập tay cầm theo phiên đã được cài đặt hay chưa, phiên bản và trạng thái dịch vụ.",
+  "api.drivers.log.summary": "Nhật ký thao tác gần nhất",
+  "api.drivers.log.description": "Các dòng nhật ký mới nhất được tạo trong quá trình cài đặt hoặc gỡ cài đặt trình điều khiển.",
+  "api.drivers.install.summary": "Cài đặt trình điều khiển",
+  "api.drivers.install.description": "Chạy trình cài đặt đi kèm OpenStreamMS ở chế độ im lặng hoặc tải bản phát hành GitHub mới nhất nếu không có sẵn. Mã thoát 3010 cho biết cần khởi động lại Windows để kích hoạt hoàn toàn trình điều khiển.",
+  "api.drivers.uninstall.summary": "Gỡ cài đặt trình điều khiển",
+  "api.drivers.uninstall.description": "Chạy lệnh gỡ cài đặt đã đăng ký ở chế độ im lặng."
 }

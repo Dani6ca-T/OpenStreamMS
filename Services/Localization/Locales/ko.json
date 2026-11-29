@@ -966,5 +966,14 @@
   "api.settings.logging": "전역 로그 수준을 변경합니다(서비스, 트레이, 좌석 및 다음 실행 시 Sunshine).",
   "api.settings.windowsAppearance": "콘솔 사용자의 Windows 강조 색상 및 라이트/다크 모드(대시보드의 'Windows' 테마)입니다.",
   "api.settings.network": "Moonlight 또는 TV 연결에 사용할 이 PC의 이름과 로컬 네트워크 IP 주소입니다.",
-  "api.diagnostics.bundle": "진단 ZIP 파일을 다운로드합니다."
+  "api.diagnostics.bundle": "진단 ZIP 파일을 다운로드합니다.",
+  "api.drivers.status.summary": "드라이버 상태",
+  "api.drivers.vigembus.status.description": "ViGEmBus 가상 게임패드 드라이버의 설치 여부, 버전 및 서비스 상태를 확인합니다.",
+  "api.drivers.hidhide.status.description": "HidHide 세션별 게임패드 격리 드라이버의 설치 여부, 버전 및 서비스 상태를 확인합니다.",
+  "api.drivers.log.summary": "최근 작업 로그",
+  "api.drivers.log.description": "드라이버 설치 또는 제거 중 생성된 로그의 최근 항목입니다.",
+  "api.drivers.install.summary": "드라이버 설치",
+  "api.drivers.install.description": "OpenStreamMS에 포함된 설치 프로그램을 자동 모드로 실행하거나, 사용할 수 없는 경우 GitHub의 최신 릴리스를 다운로드합니다. 종료 코드 3010은 드라이버를 완전히 활성화하려면 Windows를 다시 시작해야 함을 의미합니다.",
+  "api.drivers.uninstall.summary": "드라이버 제거",
+  "api.drivers.uninstall.description": "등록된 제거 명령을 자동 모드로 실행합니다."
 }

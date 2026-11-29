@@ -972,5 +972,14 @@
   "api.composites.create.description": "Seçilen oturumları ve şablonu kullanarak birleşik oturum oluşturur.",
   "api.composites.update": "Birleşik oturumu günceller.",
   "api.composites.steam": "Birleşik oturum için Steam'i başlatır.",
-  "api.composites.steam.description": "Steam'i birleşik oturum bağlamında başlatır."
+  "api.composites.steam.description": "Steam'i birleşik oturum bağlamında başlatır.",
+  "api.drivers.status.summary": "Sürücü durumu",
+  "api.drivers.vigembus.status.description": "ViGEmBus sanal oyun kumandası sürücüsünün yüklü olup olmadığını, sürümünü ve hizmet durumunu algılar.",
+  "api.drivers.hidhide.status.description": "HidHide oturum başına kumanda yalıtımı sürücüsünün yüklü olup olmadığını, sürümünü ve hizmet durumunu algılar.",
+  "api.drivers.log.summary": "Son işlem günlüğü",
+  "api.drivers.log.description": "Sürücü yükleme veya kaldırma sırasında oluşturulan günlüğün son satırları.",
+  "api.drivers.install.summary": "Sürücüyü yükle",
+  "api.drivers.install.description": "OpenStreamMS ile birlikte gelen yükleyiciyi sessiz modda çalıştırır veya mevcut değilse GitHub'daki en son sürümü indirir. 3010 çıkış kodu, sürücünün tamamen etkinleşmesi için Windows'un yeniden başlatılması gerektiğini belirtir.",
+  "api.drivers.uninstall.summary": "Sürücüyü kaldır",
+  "api.drivers.uninstall.description": "Kayıtlı kaldırma komutunu sessiz modda çalıştırır."
 }
