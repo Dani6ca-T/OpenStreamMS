@@ -103,6 +103,14 @@ public sealed record CatalogEntryView(
 
 public sealed record UpdateCheck(string Id, string CurrentVersion, string? LatestVersion, bool UpToDate, ExtensionPreview? Preview);
 
+/// <summary>
+/// Si una instalada tiene versión nueva, sabido sin descargar nada. <c>UpdateAvailable</c> es
+/// null cuando no se sabe: aún sin comprobar, GitHub no respondió (<c>Error</c>) o su catálogo
+/// ya no la lista.
+/// </summary>
+public sealed record ExtensionUpdateStatus(
+    string Id, string CurrentVersion, string? LatestVersion, bool? UpdateAvailable, DateTime CheckedAt, string? Error);
+
 /// <summary>Contexto que reciben los ganchos (como variables de entorno OSMS_*).</summary>
 public sealed record HookContext(
     Guid? SessionId, string? SessionName, uint WindowsSessionId, string? WindowsUser, bool Local,
@@ -138,6 +146,11 @@ public sealed class ExtensionManager
         new(StringComparer.OrdinalIgnoreCase);
     // Iconos de catálogo descargados: clave "url del catálogo|ruta del icono". Null = no existe o no vale.
     readonly ConcurrentDictionary<string, (DateTime At, byte[]? Bytes)> _catalogIcons = new(StringComparer.OrdinalIgnoreCase);
+    // Si hay versión nueva, por extensión, con el SHA-256 instalado cuando se miró: al actualizar
+    // cambia, y lo guardado deja de valer solo.
+    readonly ConcurrentDictionary<string, (string Sha256, ExtensionUpdateStatus Status)> _updateStatus =
+        new(StringComparer.OrdinalIgnoreCase);
+    readonly SemaphoreSlim _updateStatusGate = new(1, 1);
     readonly List<string> _opLog = [];
     ExtensionState _state;
     ExtensionOperation? _op;
@@ -657,6 +670,82 @@ public sealed class ExtensionManager
             return new UpdateCheck(e.Id, s.VersionLabel, preview.Version, true, null);
         }
         return new UpdateCheck(e.Id, s.VersionLabel, preview.Version, false, preview);
+    }
+
+    /// <summary>Cuánto vale lo comprobado: GitHub sin cuenta deja 60 consultas por hora.</summary>
+    public static readonly TimeSpan UpdateStatusTtl = TimeSpan.FromHours(6);
+    /// <summary>Tras un fallo (sin red, límite de GitHub) se vuelve a probar antes.</summary>
+    public static readonly TimeSpan UpdateStatusErrorTtl = TimeSpan.FromMinutes(15);
+
+    /// <summary>
+    /// Si cada instalada tiene versión nueva, para enseñarlo en el panel sin que haya que
+    /// pedirlo. No descarga paquetes: una instalada desde un catálogo que fija el SHA-256 se
+    /// compara con él; las demás comparan el commit instalado con el que GitHub da ahora para lo
+    /// mismo que se pidió al instalar (última release, rama o la ref fijada). Lo comprobado se
+    /// guarda <see cref="UpdateStatusTtl"/>; <paramref name="refresh"/> vuelve a mirar ya.
+    /// </summary>
+    public async Task<IReadOnlyList<ExtensionUpdateStatus>> GetUpdateStatusAsync(bool refresh = false, CancellationToken ct = default)
+    {
+        await _updateStatusGate.WaitAsync(ct);
+        try
+        {
+            var installed = Snapshot();
+            foreach (var id in _updateStatus.Keys)
+                if (!installed.Any(x => x.Id.Equals(id, StringComparison.OrdinalIgnoreCase)))
+                    _updateStatus.TryRemove(id, out _);
+
+            var now = DateTime.UtcNow;
+            var stale = installed.Where(e => refresh || !_updateStatus.TryGetValue(e.Id, out var c) ||
+                                             c.Sha256 != e.Source.Sha256 ||
+                                             now - c.Status.CheckedAt >= (c.Status.Error is null ? UpdateStatusTtl : UpdateStatusErrorTtl))
+                                 .ToList();
+            if (refresh)
+                foreach (var url in stale.Select(e => e.CatalogUrl).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase))
+                    await LoadCatalogAsync(url, refresh: true, ct);
+
+            var checks = await Task.WhenAll(stale.Select(async e =>
+            {
+                ExtensionUpdateStatus status;
+                try { status = await CheckForUpdateQuietlyAsync(e, ct); }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (Exception ex) { status = new(e.Id, e.Source.VersionLabel, null, null, DateTime.UtcNow, ex.Message); }
+                return (e.Source.Sha256, status);
+            }));
+            foreach (var c in checks) _updateStatus[c.status.Id] = c;
+
+            return installed.Select(e => _updateStatus.TryGetValue(e.Id, out var c) ? c.Status
+                                         : new ExtensionUpdateStatus(e.Id, e.Source.VersionLabel, null, null, now, null))
+                            .ToList();
+        }
+        finally { _updateStatusGate.Release(); }
+    }
+
+    async Task<ExtensionUpdateStatus> CheckForUpdateQuietlyAsync(InstalledExtension e, CancellationToken ct)
+    {
+        var s = e.Source;
+        var repo = s.Repository;
+        if (e.CatalogUrl is not null)
+        {
+            var (view, catalog) = await LoadCatalogAsync(e.CatalogUrl, refresh: false, ct);
+            if (catalog is null) throw new ExtensionException(view.Error ?? e.CatalogUrl);
+            var entry = catalog.Extensions.FirstOrDefault(x =>
+                GitHubRef.TryParse(x.Repo, out var r) &&
+                r.Slug.Equals(s.Slug, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(x.Path?.Trim('/'), s.Path, StringComparison.OrdinalIgnoreCase));
+            // Fuera del catálogo ya no hay con qué compararla.
+            if (entry is null) return new(e.Id, s.VersionLabel, null, null, DateTime.UtcNow, null);
+            // El catálogo manda la versión: la que fija, o la última si no fija ninguna.
+            repo = repo with { Ref = entry.Ref };
+            if (!string.IsNullOrEmpty(entry.Sha256) && entry.Sha256.Equals(s.Sha256, StringComparison.OrdinalIgnoreCase))
+                return new(e.Id, s.VersionLabel, s.VersionLabel, false, DateTime.UtcNow, null);
+            if (!string.IsNullOrEmpty(entry.Sha256))
+            {
+                var pinned = await _github.ResolveAsync(repo, ct);
+                return new(e.Id, s.VersionLabel, pinned.VersionLabel, true, DateTime.UtcNow, null);
+            }
+        }
+        var resolved = await _github.ResolveAsync(repo, ct);
+        return new(e.Id, s.VersionLabel, resolved.VersionLabel, resolved.Commit != s.Commit, DateTime.UtcNow, null);
     }
 
     // ── Catálogos ───────────────────────────────────────────────────────
