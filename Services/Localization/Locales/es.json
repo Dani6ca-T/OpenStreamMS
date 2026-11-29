@@ -972,5 +972,14 @@
   "api.composites.create.description": "Crea una sesión compuesta a partir de las sesiones seleccionadas y la plantilla.",
   "api.composites.update": "Actualiza una sesión compuesta.",
   "api.composites.steam": "Inicia Steam para una sesión compuesta.",
-  "api.composites.steam.description": "Inicia Steam en el contexto de la sesión compuesta."
+  "api.composites.steam.description": "Inicia Steam en el contexto de la sesión compuesta.",
+  "api.drivers.status.summary": "Estado del controlador",
+  "api.drivers.vigembus.status.description": "Detecta si el controlador de mando virtual ViGEmBus está instalado, su versión y el estado del servicio.",
+  "api.drivers.hidhide.status.description": "Detecta si el controlador HidHide de aislamiento de mandos por sesión está instalado, su versión y el estado del servicio.",
+  "api.drivers.log.summary": "Registro de la última operación",
+  "api.drivers.log.description": "Las últimas líneas del registro generado durante la instalación o desinstalación del controlador.",
+  "api.drivers.install.summary": "Instalar controlador",
+  "api.drivers.install.description": "Ejecuta en modo silencioso el instalador incluido con OpenStreamMS o, si no está disponible, descarga la última versión de GitHub. El código 3010 indica que es necesario reiniciar Windows para activar completamente el controlador.",
+  "api.drivers.uninstall.summary": "Desinstalar controlador",
+  "api.drivers.uninstall.description": "Ejecuta en modo silencioso el comando de desinstalación registrado."
 }

@@ -972,5 +972,14 @@
   "api.composites.create.description": "Crée une session composite à partir des sessions sélectionnées et du modèle.",
   "api.composites.update": "Met à jour une session composite.",
   "api.composites.steam": "Lance Steam pour une session composite.",
-  "api.composites.steam.description": "Lance Steam dans le contexte de la session composite."
+  "api.composites.steam.description": "Lance Steam dans le contexte de la session composite.",
+  "api.drivers.status.summary": "État du pilote",
+  "api.drivers.vigembus.status.description": "Détecte si le pilote de manette virtuelle ViGEmBus est installé, ainsi que sa version et l’état de son service.",
+  "api.drivers.hidhide.status.description": "Détecte si le pilote HidHide d’isolation des manettes par session est installé, ainsi que sa version et l’état de son service.",
+  "api.drivers.log.summary": "Journal de la dernière opération",
+  "api.drivers.log.description": "Les dernières lignes du journal généré pendant l’installation ou la désinstallation du pilote.",
+  "api.drivers.install.summary": "Installer le pilote",
+  "api.drivers.install.description": "Exécute en mode silencieux le programme d’installation fourni avec OpenStreamMS ou, s’il est absent, télécharge la dernière version depuis GitHub. Le code 3010 indique qu’un redémarrage de Windows est nécessaire pour activer complètement le pilote.",
+  "api.drivers.uninstall.summary": "Désinstaller le pilote",
+  "api.drivers.uninstall.description": "Exécute en mode silencieux la commande de désinstallation enregistrée."
 }

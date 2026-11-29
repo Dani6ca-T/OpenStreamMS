@@ -972,5 +972,14 @@
   "api.composites.create.description": "Erstellt eine zusammengesetzte Sitzung aus den ausgewählten Sitzungen und der Vorlage.",
   "api.composites.update": "Aktualisiert eine zusammengesetzte Sitzung.",
   "api.composites.steam": "Startet Steam für eine zusammengesetzte Sitzung.",
-  "api.composites.steam.description": "Startet Steam im Kontext der zusammengesetzten Sitzung."
+  "api.composites.steam.description": "Startet Steam im Kontext der zusammengesetzten Sitzung.",
+  "api.drivers.status.summary": "Treiberstatus",
+  "api.drivers.vigembus.status.description": "Ermittelt, ob der virtuelle Gamepad-Treiber ViGEmBus installiert ist, sowie dessen Version und Dienststatus.",
+  "api.drivers.hidhide.status.description": "Ermittelt, ob der HidHide-Treiber zur sitzungsbezogenen Gamepad-Isolierung installiert ist, sowie dessen Version und Dienststatus.",
+  "api.drivers.log.summary": "Protokoll des letzten Vorgangs",
+  "api.drivers.log.description": "Die letzten Protokollzeilen, die während der Treiberinstallation oder -deinstallation erstellt wurden.",
+  "api.drivers.install.summary": "Treiber installieren",
+  "api.drivers.install.description": "Führt den mit OpenStreamMS gelieferten Installer im Hintergrund aus oder lädt, falls dieser fehlt, die neueste GitHub-Version herunter. Der Exitcode 3010 bedeutet, dass Windows neu gestartet werden muss, um den Treiber vollständig zu aktivieren.",
+  "api.drivers.uninstall.summary": "Treiber deinstallieren",
+  "api.drivers.uninstall.description": "Führt den registrierten Deinstallationsbefehl im Hintergrund aus."
 }

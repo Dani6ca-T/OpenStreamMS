@@ -10,14 +10,12 @@ public static class DriverEndpoints
 {
     public static IEndpointRouteBuilder MapDriverApis(this IEndpointRouteBuilder app)
     {
-        app.MapDriverApi<ViGEmBusManager>("vigembus",
-            "Detecta si el driver ViGEmBus (mando virtual) está instalado, su versión y estado del servicio.");
-        app.MapDriverApi<HidHideManager>("hidhide",
-            "Detecta si el driver HidHide (aislamiento de mandos por sesión) está instalado, su versión y estado del servicio.");
+        app.MapDriverApi<ViGEmBusManager>("vigembus");
+        app.MapDriverApi<HidHideManager>("hidhide");
         return app;
     }
 
-    private static void MapDriverApi<TManager>(this IEndpointRouteBuilder app, string route, string statusDescription)
+    private static void MapDriverApi<TManager>(this IEndpointRouteBuilder app, string route)
         where TManager : NefariusDriverManager
     {
         string name = typeof(TManager).Name.Replace("Manager", "");

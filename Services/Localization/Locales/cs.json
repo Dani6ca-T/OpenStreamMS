@@ -972,5 +972,14 @@
   "api.composites.create.description": "Vytvoří složenou relaci z vybraných relací a šablony.",
   "api.composites.update": "Aktualizuje složenou relaci.",
   "api.composites.steam": "Spustí Steam pro složenou relaci.",
-  "api.composites.steam.description": "Spustí Steam v kontextu složené relace."
+  "api.composites.steam.description": "Spustí Steam v kontextu složené relace.",
+  "api.drivers.status.summary": "Stav ovladače",
+  "api.drivers.vigembus.status.description": "Zjišťuje, zda je nainstalován ovladač virtuálního gamepadu ViGEmBus, jeho verzi a stav služby.",
+  "api.drivers.hidhide.status.description": "Zjišťuje, zda je nainstalován ovladač izolace gamepadů HidHide, jeho verzi a stav služby.",
+  "api.drivers.log.summary": "Protokol poslední operace",
+  "api.drivers.log.description": "Poslední řádky protokolu vytvořeného během instalace nebo odinstalace ovladače.",
+  "api.drivers.install.summary": "Instalovat ovladač",
+  "api.drivers.install.description": "Spustí v tichém režimu instalátor dodávaný s OpenStreamMS, nebo pokud není k dispozici, stáhne nejnovější vydání z GitHubu. Kód 3010 znamená, že k úplné aktivaci ovladače je nutné restartovat Windows.",
+  "api.drivers.uninstall.summary": "Odinstalovat ovladač",
+  "api.drivers.uninstall.description": "Spustí registrovaný příkaz pro odinstalaci v tichém režimu."
 }

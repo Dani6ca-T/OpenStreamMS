@@ -972,5 +972,14 @@
   "api.composites.create.description": "選択したセッションとテンプレートから複合セッションを作成します。",
   "api.composites.update": "複合セッションを更新します。",
   "api.composites.steam": "複合セッション用に Steam を起動します。",
-  "api.composites.steam.description": "複合セッションのコンテキストで Steam を起動します。"
+  "api.composites.steam.description": "複合セッションのコンテキストで Steam を起動します。",
+  "api.drivers.status.summary": "ドライバーの状態",
+  "api.drivers.vigembus.status.description": "仮想ゲームパッドドライバー ViGEmBus のインストール状況、バージョン、サービスの状態を確認します。",
+  "api.drivers.hidhide.status.description": "セッションごとのゲームパッド分離ドライバー HidHide のインストール状況、バージョン、サービスの状態を確認します。",
+  "api.drivers.log.summary": "最新の操作ログ",
+  "api.drivers.log.description": "ドライバーのインストールまたはアンインストール中に生成されたログの最新行です。",
+  "api.drivers.install.summary": "ドライバーをインストール",
+  "api.drivers.install.description": "OpenStreamMS に同梱されたインストーラーをサイレントモードで実行します。利用できない場合は GitHub の最新リリースをダウンロードします。終了コード 3010 は、ドライバーを完全に有効化するために Windows の再起動が必要であることを示します。",
+  "api.drivers.uninstall.summary": "ドライバーをアンインストール",
+  "api.drivers.uninstall.description": "登録済みのアンインストールコマンドをサイレントモードで実行します。"
 }

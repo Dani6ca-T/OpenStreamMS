@@ -972,5 +972,14 @@
   "api.composites.create.description": "A kiválasztott munkamenetekből és a sablonból összetett munkamenetet hoz létre.",
   "api.composites.update": "Frissíti az összetett munkamenetet.",
   "api.composites.steam": "Elindítja a Steamet az összetett munkamenethez.",
-  "api.composites.steam.description": "A Steamet az összetett munkamenet környezetében indítja el."
+  "api.composites.steam.description": "A Steamet az összetett munkamenet környezetében indítja el.",
+  "api.drivers.status.summary": "Illesztőprogram állapota",
+  "api.drivers.vigembus.status.description": "Érzékeli, hogy a ViGEmBus virtuális vezérlőillesztő telepítve van-e, valamint megadja a verzióját és a szolgáltatás állapotát.",
+  "api.drivers.hidhide.status.description": "Érzékeli, hogy a HidHide munkamenetenkénti vezérlőelkülönítő illesztőprogram telepítve van-e, valamint megadja a verzióját és a szolgáltatás állapotát.",
+  "api.drivers.log.summary": "Legutóbbi művelet naplója",
+  "api.drivers.log.description": "Az illesztőprogram telepítése vagy eltávolítása során létrehozott napló legutóbbi sorai.",
+  "api.drivers.install.summary": "Illesztőprogram telepítése",
+  "api.drivers.install.description": "Csendes módban futtatja az OpenStreamMS csomagban található telepítőt, vagy ha az nem érhető el, letölti a legújabb GitHub-kiadást. A 3010-es kilépési kód azt jelzi, hogy az illesztőprogram teljes aktiválásához újra kell indítani a Windowst.",
+  "api.drivers.uninstall.summary": "Illesztőprogram eltávolítása",
+  "api.drivers.uninstall.description": "Csendes módban futtatja a regisztrált eltávolítási parancsot."
 }

@@ -972,5 +972,14 @@
   "api.composites.create.description": "Crea una sessione composita dalle sessioni selezionate e dal modello.",
   "api.composites.update": "Aggiorna una sessione composita.",
   "api.composites.steam": "Avvia Steam per una sessione composita.",
-  "api.composites.steam.description": "Avvia Steam nel contesto della sessione composita."
+  "api.composites.steam.description": "Avvia Steam nel contesto della sessione composita.",
+  "api.drivers.status.summary": "Stato del driver",
+  "api.drivers.vigembus.status.description": "Rileva se il driver per gamepad virtuale ViGEmBus è installato, la sua versione e lo stato del servizio.",
+  "api.drivers.hidhide.status.description": "Rileva se il driver HidHide per l’isolamento dei gamepad per sessione è installato, la sua versione e lo stato del servizio.",
+  "api.drivers.log.summary": "Registro dell’ultima operazione",
+  "api.drivers.log.description": "Le ultime righe del registro generate durante l’installazione o la disinstallazione del driver.",
+  "api.drivers.install.summary": "Installa driver",
+  "api.drivers.install.description": "Esegue in modalità silenziosa il programma di installazione incluso in OpenStreamMS oppure, se non disponibile, scarica l’ultima versione da GitHub. Il codice 3010 indica che è necessario riavviare Windows per attivare completamente il driver.",
+  "api.drivers.uninstall.summary": "Disinstalla driver",
+  "api.drivers.uninstall.description": "Esegue in modalità silenziosa il comando di disinstallazione registrato."
 }

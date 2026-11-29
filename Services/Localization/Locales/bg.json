@@ -972,5 +972,14 @@
   "api.composites.create.description": "Създава съставна сесия от избраните сесии и шаблон.",
   "api.composites.update": "Актуализира съставна сесия.",
   "api.composites.steam": "Стартира Steam за съставна сесия.",
-  "api.composites.steam.description": "Стартира Steam в контекста на съставната сесия."
+  "api.composites.steam.description": "Стартира Steam в контекста на съставната сесия.",
+  "api.drivers.status.summary": "Състояние на драйвера",
+  "api.drivers.vigembus.status.description": "Проверява дали виртуалният контролер ViGEmBus е инсталиран, неговата версия и състоянието на услугата.",
+  "api.drivers.hidhide.status.description": "Проверява дали драйверът HidHide за изолиране на контролери по сесии е инсталиран, неговата версия и състоянието на услугата.",
+  "api.drivers.log.summary": "Журнал на последната операция",
+  "api.drivers.log.description": "Последните редове от журнала, генериран при инсталиране или деинсталиране на драйвера.",
+  "api.drivers.install.summary": "Инсталиране на драйвер",
+  "api.drivers.install.description": "Стартира включения в OpenStreamMS инсталатор в тих режим или, ако липсва, изтегля последната версия от GitHub. Код 3010 означава, че Windows трябва да се рестартира, за да се активира напълно драйверът.",
+  "api.drivers.uninstall.summary": "Деинсталиране на драйвер",
+  "api.drivers.uninstall.description": "Стартира регистрираната команда за деинсталиране в тих режим."
 }
