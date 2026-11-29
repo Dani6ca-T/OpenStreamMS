@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Odstranit vyhrazeného uživatele nebo profil bez relace",
   "api.sessions.deleteIsolatedUser.description": "Odstraní položku z GET /api/sessions/isolated-users podle jejího klíče Key. Klíč se ověří v seznamu; odstraní se pouze uživatelé nebo profily osms-* bez otevřené relace Windows.",
   "api.sessions.logoffIsolatedUser": "Odhlásit vyhrazeného uživatele z Windows bez aktivní relace",
-  "api.sessions.logoffIsolatedUser.description": "Ukončí zbývající relaci Windows (WTSLogoffSession) uživatele osms-* z GET /api/sessions/isolated-users. Dokud je otevřená, nelze uživatele znovu použít ani odstranit. Otevřené aplikace se zavřou bez uložení."
+  "api.sessions.logoffIsolatedUser.description": "Ukončí zbývající relaci Windows (WTSLogoffSession) uživatele osms-* z GET /api/sessions/isolated-users. Dokud je otevřená, nelze uživatele znovu použít ani odstranit. Otevřené aplikace se zavřou bez uložení.",
+  "api.sessions.list": "Vypsat všechny relace",
+  "api.sessions.list.description": "Vrátí úplný seznam registrovaných relací s jejich aktuálním stavem.",
+  "api.sessions.create": "Vytvořit relaci",
+  "api.sessions.create.description": "Zaregistruje novou streamovací relaci. Relace se vytvoří ve stavu 'Created' a nespustí se, dokud nebude zavoláno /start. Nastavte 'Enabled=true', aby ji služba automaticky spouštěla při každém restartu."
 }

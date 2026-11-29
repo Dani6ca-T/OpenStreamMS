@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Eliminar un usuario dedicado o perfil sin sesión",
   "api.sessions.deleteIsolatedUser.description": "Elimina un elemento de GET /api/sessions/isolated-users mediante su Key. La clave se valida contra la lista; solo se eliminan usuarios o perfiles osms-* sin una sesión de Windows abierta.",
   "api.sessions.logoffIsolatedUser": "Cerrar la sesión de Windows restante de un usuario dedicado",
-  "api.sessions.logoffIsolatedUser.description": "Cierra la sesión de Windows que quedó abierta (WTSLogoffSession) para un usuario osms-* de GET /api/sessions/isolated-users. Hasta cerrarla, no se puede reutilizar ni eliminar el usuario. Las aplicaciones abiertas se cierran sin guardar."
+  "api.sessions.logoffIsolatedUser.description": "Cierra la sesión de Windows que quedó abierta (WTSLogoffSession) para un usuario osms-* de GET /api/sessions/isolated-users. Hasta cerrarla, no se puede reutilizar ni eliminar el usuario. Las aplicaciones abiertas se cierran sin guardar.",
+  "api.sessions.list": "Listar todas las sesiones",
+  "api.sessions.list.description": "Devuelve la lista completa de sesiones registradas con su estado actual.",
+  "api.sessions.create": "Crear una sesión",
+  "api.sessions.create.description": "Registra una nueva sesión de streaming. La sesión se crea en estado 'Created' y no se inicia hasta llamar a /start. Usa 'Enabled=true' para que el servicio la inicie automáticamente en cada reinicio."
 }

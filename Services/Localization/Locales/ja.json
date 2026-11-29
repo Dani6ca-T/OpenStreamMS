@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "セッションのない専用ユーザーまたはプロファイルを削除",
   "api.sessions.deleteIsolatedUser.description": "GET /api/sessions/isolated-users の項目を Key で指定して削除します。キーは一覧と照合され、開いている Windows セッションがない osms-* ユーザーまたはプロファイルのみ削除できます。",
   "api.sessions.logoffIsolatedUser": "専用ユーザーに残っている Windows セッションをログオフ",
-  "api.sessions.logoffIsolatedUser.description": "GET /api/sessions/isolated-users にある osms-* ユーザーの残存 Windows セッションを閉じます (WTSLogoffSession)。開いている間はユーザーを再利用または削除できません。開いているアプリは保存せずに終了します。"
+  "api.sessions.logoffIsolatedUser.description": "GET /api/sessions/isolated-users にある osms-* ユーザーの残存 Windows セッションを閉じます (WTSLogoffSession)。開いている間はユーザーを再利用または削除できません。開いているアプリは保存せずに終了します。",
+  "api.sessions.list": "すべてのセッションを一覧表示",
+  "api.sessions.list.description": "登録されているすべてのセッションと現在の状態を返します。",
+  "api.sessions.create": "セッションを作成",
+  "api.sessions.create.description": "新しいストリーミング セッションを登録します。セッションは 'Created' 状態で作成され、/start が呼び出されるまで開始されません。サービスが再起動のたびに自動起動するようにするには、'Enabled=true' を設定します。"
 }

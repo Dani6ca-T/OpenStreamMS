@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Munkamenet nélküli dedikált felhasználó vagy profil törlése",
   "api.sessions.deleteIsolatedUser.description": "Törli a GET /api/sessions/isolated-users egyik elemét a Key alapján. A kulcsot ellenőrzi a listában; csak olyan osms-* felhasználó vagy profil törölhető, amelyhez nem tartozik nyitott Windows-munkamenet.",
   "api.sessions.logoffIsolatedUser": "Dedikált felhasználó hátramaradt Windows-munkamenetének kijelentkeztetése",
-  "api.sessions.logoffIsolatedUser.description": "Lezárja a GET /api/sessions/isolated-users által felsorolt osms-* felhasználó hátramaradt Windows-munkamenetét (WTSLogoffSession). Amíg nyitva van, a felhasználó nem használható újra és nem törölhető. A megnyitott alkalmazások mentés nélkül bezáródnak."
+  "api.sessions.logoffIsolatedUser.description": "Lezárja a GET /api/sessions/isolated-users által felsorolt osms-* felhasználó hátramaradt Windows-munkamenetét (WTSLogoffSession). Amíg nyitva van, a felhasználó nem használható újra és nem törölhető. A megnyitott alkalmazások mentés nélkül bezáródnak.",
+  "api.sessions.list": "Összes munkamenet listázása",
+  "api.sessions.list.description": "Visszaadja a regisztrált munkamenetek teljes listáját az aktuális állapotukkal.",
+  "api.sessions.create": "Munkamenet létrehozása",
+  "api.sessions.create.description": "Új streamelési munkamenetet regisztrál. A munkamenet 'Created' állapotban jön létre, és csak a /start hívásakor indul el. Állítsa az 'Enabled=true' értéket, hogy a szolgáltatás minden újraindításkor automatikusan elindítsa."
 }

@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Изтриване на специален потребител или профил без сесия",
   "api.sessions.deleteIsolatedUser.description": "Изтрива елемент от GET /api/sessions/isolated-users по неговия Key. Ключът се проверява спрямо списъка; изтриват се само потребители или профили osms-* без активна Windows сесия.",
   "api.sessions.logoffIsolatedUser": "Излизане от Windows сесията на специален потребител без активна сесия",
-  "api.sessions.logoffIsolatedUser.description": "Затваря останалата Windows сесия (WTSLogoffSession) на osms-* потребител от GET /api/sessions/isolated-users. Докато тя е отворена, потребителят не може да се използва повторно или изтрие. Отворените приложения се затварят без запис."
+  "api.sessions.logoffIsolatedUser.description": "Затваря останалата Windows сесия (WTSLogoffSession) на osms-* потребител от GET /api/sessions/isolated-users. Докато тя е отворена, потребителят не може да се използва повторно или изтрие. Отворените приложения се затварят без запис.",
+  "api.sessions.list": "Списък на всички сесии",
+  "api.sessions.list.description": "Връща пълния списък на регистрираните сесии с текущото им състояние.",
+  "api.sessions.create": "Създаване на сесия",
+  "api.sessions.create.description": "Регистрира нова сесия за стрийминг. Сесията се създава в състояние 'Created' и не се стартира, докато не бъде извикан /start. Задайте 'Enabled=true', за да може услугата да я стартира автоматично при всяко рестартиране."
 }

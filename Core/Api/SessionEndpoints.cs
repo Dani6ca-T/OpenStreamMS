@@ -426,18 +426,12 @@ public static class SessionEndpoints
         // GET /api/sessions
         group.MapGet("/", GetAll)
              .WithName("GetAllSessions")
-             .WithSummary("Listar todas las sesiones")
-             .WithDescription("Devuelve la lista completa de sesiones registradas con su estado actual.");
+              .WithMetadata(new LocalizedOpenApiSummary("api.sessions.list", "api.sessions.list.description"));
 
         // POST /api/sessions
         group.MapPost("/", Create)
              .WithName("CreateSession")
-             .WithSummary("Crear una sesión")
-             .WithDescription("""
-                Registra una nueva sesión de streaming.
-                La sesión se crea en estado 'Created' y no se inicia hasta llamar a /start.
-                Usa 'Enabled=true' para que el servicio la lance automáticamente en cada reinicio.
-                """);
+              .WithMetadata(new LocalizedOpenApiSummary("api.sessions.create", "api.sessions.create.description"));
 
         // GET /api/sessions/{id}
         group.MapGet("/{id:guid}", GetById)
