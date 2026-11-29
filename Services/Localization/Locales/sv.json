@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Ta bort en dedikerad användare eller profil utan session",
   "api.sessions.deleteIsolatedUser.description": "Tar bort ett objekt från GET /api/sessions/isolated-users med dess Key. Nyckeln kontrolleras mot listan; endast osms-*-användare eller profiler utan en öppen Windows-session kan tas bort.",
   "api.sessions.logoffIsolatedUser": "Logga ut en dedikerad användares kvarvarande Windows-session",
-  "api.sessions.logoffIsolatedUser.description": "Stänger den kvarvarande Windows-sessionen (WTSLogoffSession) för en osms-*-användare från GET /api/sessions/isolated-users. Så länge den är öppen kan användaren inte återanvändas eller tas bort. Öppna program stängs utan att sparas."
+  "api.sessions.logoffIsolatedUser.description": "Stänger den kvarvarande Windows-sessionen (WTSLogoffSession) för en osms-*-användare från GET /api/sessions/isolated-users. Så länge den är öppen kan användaren inte återanvändas eller tas bort. Öppna program stängs utan att sparas.",
+  "api.sessions.list": "Lista alla sessioner",
+  "api.sessions.list.description": "Returnerar hela listan över registrerade sessioner med deras aktuella status.",
+  "api.sessions.create": "Skapa en session",
+  "api.sessions.create.description": "Registrerar en ny strömningssession. Sessionen skapas i tillståndet 'Created' och startar inte förrän /start anropas. Ange 'Enabled=true' för att tjänsten ska starta den automatiskt vid varje omstart."
 }

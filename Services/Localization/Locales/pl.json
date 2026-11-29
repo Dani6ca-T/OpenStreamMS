@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Usuń dedykowanego użytkownika lub profil bez sesji",
   "api.sessions.deleteIsolatedUser.description": "Usuwa element z GET /api/sessions/isolated-users według jego klucza Key. Klucz jest sprawdzany na liście; można usunąć tylko użytkowników lub profile osms-* bez otwartej sesji Windows.",
   "api.sessions.logoffIsolatedUser": "Wyloguj pozostałą sesję Windows dedykowanego użytkownika",
-  "api.sessions.logoffIsolatedUser.description": "Zamyka pozostałą sesję Windows (WTSLogoffSession) użytkownika osms-* z GET /api/sessions/isolated-users. Dopóki jest otwarta, użytkownika nie można ponownie użyć ani usunąć. Otwarte aplikacje zostaną zamknięte bez zapisywania."
+  "api.sessions.logoffIsolatedUser.description": "Zamyka pozostałą sesję Windows (WTSLogoffSession) użytkownika osms-* z GET /api/sessions/isolated-users. Dopóki jest otwarta, użytkownika nie można ponownie użyć ani usunąć. Otwarte aplikacje zostaną zamknięte bez zapisywania.",
+  "api.sessions.list": "Wyświetl wszystkie sesje",
+  "api.sessions.list.description": "Zwraca pełną listę zarejestrowanych sesji wraz z ich bieżącym stanem.",
+  "api.sessions.create": "Utwórz sesję",
+  "api.sessions.create.description": "Rejestruje nową sesję strumieniowania. Sesja jest tworzona w stanie 'Created' i nie uruchamia się, dopóki nie zostanie wywołane /start. Ustaw 'Enabled=true', aby usługa uruchamiała ją automatycznie przy każdym ponownym uruchomieniu."
 }

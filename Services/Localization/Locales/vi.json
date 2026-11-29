@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Xóa người dùng chuyên dụng hoặc hồ sơ không có phiên",
   "api.sessions.deleteIsolatedUser.description": "Xóa mục khỏi GET /api/sessions/isolated-users theo Key của mục đó. Khóa được đối chiếu với danh sách; chỉ có thể xóa người dùng hoặc hồ sơ osms-* không có phiên Windows đang mở.",
   "api.sessions.logoffIsolatedUser": "Đăng xuất phiên Windows còn sót lại của người dùng chuyên dụng",
-  "api.sessions.logoffIsolatedUser.description": "Đóng phiên Windows còn mở (WTSLogoffSession) của người dùng osms-* trong GET /api/sessions/isolated-users. Khi phiên còn mở, không thể tái sử dụng hoặc xóa người dùng. Các ứng dụng đang mở sẽ bị đóng mà không lưu."
+  "api.sessions.logoffIsolatedUser.description": "Đóng phiên Windows còn mở (WTSLogoffSession) của người dùng osms-* trong GET /api/sessions/isolated-users. Khi phiên còn mở, không thể tái sử dụng hoặc xóa người dùng. Các ứng dụng đang mở sẽ bị đóng mà không lưu.",
+  "api.sessions.list": "Liệt kê tất cả phiên",
+  "api.sessions.list.description": "Trả về danh sách đầy đủ các phiên đã đăng ký cùng trạng thái hiện tại.",
+  "api.sessions.create": "Tạo phiên",
+  "api.sessions.create.description": "Đăng ký một phiên phát trực tuyến mới. Phiên được tạo ở trạng thái 'Created' và không bắt đầu cho đến khi gọi /start. Đặt 'Enabled=true' để dịch vụ tự động khởi chạy phiên mỗi khi khởi động lại."
 }

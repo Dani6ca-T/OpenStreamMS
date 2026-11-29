@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Oturumu olmayan özel kullanıcıyı veya profili sil",
   "api.sessions.deleteIsolatedUser.description": "Key değerine göre GET /api/sessions/isolated-users listesindeki bir öğeyi siler. Anahtar listeyle doğrulanır; yalnızca açık Windows oturumu bulunmayan osms-* kullanıcıları veya profilleri silinebilir.",
   "api.sessions.logoffIsolatedUser": "Özel kullanıcının kalan Windows oturumunu kapat",
-  "api.sessions.logoffIsolatedUser.description": "GET /api/sessions/isolated-users listesindeki osms-* kullanıcısının açık kalan Windows oturumunu kapatır (WTSLogoffSession). Oturum açıkken kullanıcı yeniden kullanılamaz veya silinemez. Açık uygulamalar kaydedilmeden kapatılır."
+  "api.sessions.logoffIsolatedUser.description": "GET /api/sessions/isolated-users listesindeki osms-* kullanıcısının açık kalan Windows oturumunu kapatır (WTSLogoffSession). Oturum açıkken kullanıcı yeniden kullanılamaz veya silinemez. Açık uygulamalar kaydedilmeden kapatılır.",
+  "api.sessions.list": "Tüm oturumları listele",
+  "api.sessions.list.description": "Kayıtlı oturumların geçerli durumlarıyla birlikte tam listesini döndürür.",
+  "api.sessions.create": "Oturum oluştur",
+  "api.sessions.create.description": "Yeni bir akış oturumu kaydeder. Oturum 'Created' durumunda oluşturulur ve /start çağrılana kadar başlatılmaz. Hizmetin her yeniden başlatmada otomatik olarak başlatması için 'Enabled=true' ayarlayın."
 }

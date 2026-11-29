@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "删除没有会话的专用用户或配置文件",
   "api.sessions.deleteIsolatedUser.description": "根据 Key 删除 GET /api/sessions/isolated-users 中的项目。系统会将键与列表核对；只有没有打开的 Windows 会话的 osms-* 用户或配置文件才能删除。",
   "api.sessions.logoffIsolatedUser": "注销专用用户遗留的 Windows 会话",
-  "api.sessions.logoffIsolatedUser.description": "关闭 GET /api/sessions/isolated-users 中 osms-* 用户遗留的 Windows 会话 (WTSLogoffSession)。会话关闭前，用户无法重复使用或删除。打开的应用程序将关闭且不会保存。"
+  "api.sessions.logoffIsolatedUser.description": "关闭 GET /api/sessions/isolated-users 中 osms-* 用户遗留的 Windows 会话 (WTSLogoffSession)。会话关闭前，用户无法重复使用或删除。打开的应用程序将关闭且不会保存。",
+  "api.sessions.list": "列出所有会话",
+  "api.sessions.list.description": "返回已注册会话的完整列表及其当前状态。",
+  "api.sessions.create": "创建会话",
+  "api.sessions.create.description": "注册新的流媒体会话。会话创建时处于 'Created' 状态，只有调用 /start 后才会启动。设置 'Enabled=true' 可让服务在每次重启时自动启动该会话。"
 }

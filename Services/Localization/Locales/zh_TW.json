@@ -381,5 +381,9 @@
   "api.sessions.deleteIsolatedUser": "刪除沒有工作階段的專用使用者或設定檔",
   "api.sessions.deleteIsolatedUser.description": "依據 Key 刪除 GET /api/sessions/isolated-users 中的項目。系統會將金鑰與清單核對；只有沒有開啟中 Windows 工作階段的 osms-* 使用者或設定檔才能刪除。",
   "api.sessions.logoffIsolatedUser": "登出專用使用者遺留的 Windows 工作階段",
-  "api.sessions.logoffIsolatedUser.description": "關閉 GET /api/sessions/isolated-users 中 osms-* 使用者遺留的 Windows 工作階段 (WTSLogoffSession)。工作階段關閉前，使用者無法重複使用或刪除。開啟的應用程式將關閉且不會儲存。"
+  "api.sessions.logoffIsolatedUser.description": "關閉 GET /api/sessions/isolated-users 中 osms-* 使用者遺留的 Windows 工作階段 (WTSLogoffSession)。工作階段關閉前，使用者無法重複使用或刪除。開啟的應用程式將關閉且不會儲存。",
+  "api.sessions.list": "列出所有工作階段",
+  "api.sessions.list.description": "傳回已註冊工作階段的完整清單及其目前狀態。",
+  "api.sessions.create": "建立工作階段",
+  "api.sessions.create.description": "註冊新的串流工作階段。工作階段建立時處於 'Created' 狀態，只有呼叫 /start 後才會啟動。設定 'Enabled=true' 可讓服務在每次重新啟動時自動啟動該工作階段。"
 }

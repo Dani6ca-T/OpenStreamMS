@@ -1008,5 +1008,9 @@
   "api.sessions.deleteIsolatedUser": "Видалити виділеного користувача або профіль без сеансу",
   "api.sessions.deleteIsolatedUser.description": "Видаляє елемент із GET /api/sessions/isolated-users за його Key. Ключ звіряється зі списком; видаляти можна лише користувачів або профілі osms-* без відкритого сеансу Windows.",
   "api.sessions.logoffIsolatedUser": "Завершити залишковий сеанс Windows виділеного користувача",
-  "api.sessions.logoffIsolatedUser.description": "Закриває залишковий сеанс Windows (WTSLogoffSession) користувача osms-* із GET /api/sessions/isolated-users. Поки він відкритий, користувача не можна повторно використати або видалити. Відкриті програми закриваються без збереження."
+  "api.sessions.logoffIsolatedUser.description": "Закриває залишковий сеанс Windows (WTSLogoffSession) користувача osms-* із GET /api/sessions/isolated-users. Поки він відкритий, користувача не можна повторно використати або видалити. Відкриті програми закриваються без збереження.",
+  "api.sessions.list": "Список усіх сеансів",
+  "api.sessions.list.description": "Повертає повний список зареєстрованих сеансів із їхнім поточним станом.",
+  "api.sessions.create": "Створити сеанс",
+  "api.sessions.create.description": "Реєструє новий сеанс потокового передавання. Сеанс створюється у стані 'Created' і не запускається, доки не буде викликано /start. Установіть 'Enabled=true', щоб служба автоматично запускала його під час кожного перезапуску."
 }
