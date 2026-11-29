@@ -419,5 +419,6 @@
   "api.hud.keyboard": "將呼叫者複合工作階段的鍵盤與滑鼠輸入切換至另一位成員。",
   "api.hud.power": "透過 HUD 或 Moonlight 應用程式關機、重新啟動或取消（僅限呼叫工作階段具有相應權限時）。",
   "api.rdpwrap.status": "此電腦是否支援多個同時工作階段",
-  "api.rdpwrap.status.description": "唯讀。OpenStreamMS 不會安裝或設定多工作階段支援。在具備遠端桌面工作階段主機角色的 Windows Server、多工作階段 Windows Enterprise、遠端桌面服務使用使用者安裝的元件時，或目前有多個作用中的工作階段時，`allowed` 為 true。"
+  "api.rdpwrap.status.description": "唯讀。OpenStreamMS 不會安裝或設定多工作階段支援。在具備遠端桌面工作階段主機角色的 Windows Server、多工作階段 Windows Enterprise、遠端桌面服務使用使用者安裝的元件時，或目前有多個作用中的工作階段時，`allowed` 為 true。",
+  "api.diagnostics.bundle.description": "下載包含系統詳細資訊（Windows 版本與組建、GPU 與驅動程式）、OpenStreamMS 狀態、OpenStreamMS 與各 Sunshine 執行個體的記錄（包含前一次執行），以及最近 `days` 天（1–30 天，預設 3 天）的 Windows 事件記錄錯誤的 ZIP 檔。電腦名稱、帳戶、電子郵件地址與 Sunshine 認證資料會予以遮蔽。"
 }

@@ -1046,5 +1046,6 @@
   "api.hud.keyboard": "将调用方复合会话的键盘和鼠标输入切换到另一位成员。",
   "api.hud.power": "通过 HUD 或 Moonlight 应用关机、重启或取消（仅当调用会话具有相应权限时）。",
   "api.rdpwrap.status": "此电脑是否支持多个并发会话",
-  "api.rdpwrap.status.description": "只读。OpenStreamMS 不会安装或配置多会话支持。在具有远程桌面会话主机角色的 Windows Server、多会话 Windows Enterprise、远程桌面服务使用用户安装的组件时，或当前有多个活动会话时，`allowed` 为 true。"
+  "api.rdpwrap.status.description": "只读。OpenStreamMS 不会安装或配置多会话支持。在具有远程桌面会话主机角色的 Windows Server、多会话 Windows Enterprise、远程桌面服务使用用户安装的组件时，或当前有多个活动会话时，`allowed` 为 true。",
+  "api.diagnostics.bundle.description": "下载包含系统详细信息（Windows 版本和内部版本、GPU 和驱动程序）、OpenStreamMS 状态、OpenStreamMS 及每个 Sunshine 实例的日志（包括上一次运行），以及最近 `days` 天（1–30 天，默认 3 天）的 Windows 事件日志错误的 ZIP 文件。计算机名称、帐户、电子邮件地址和 Sunshine 凭据会被隐藏。"
 }
