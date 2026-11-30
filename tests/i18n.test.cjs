@@ -200,15 +200,28 @@ test('missing driver log translations fall back to English with intact parameter
   assert.equal(e.I18n.driverLog('[01:02:03] Instalador salió con código 1603.'), '[01:02:03] Installer exited with code 1603.');
 });
 
-test('tray, installer and backend catalogs have matching keys, formatting and no empty translations', () => {
+test('tray, installer and backend catalogs have matching effective keys, formatting and no empty translations', () => {
   const codes=Object.keys(catalogs);
+  const localeParents=JSON.parse(fs.readFileSync(path.join(root,'Core/Localization/locales.json'),'utf8')).parents;
+  const backendText=fs.readFileSync(path.join(root,'Services/Localization/BackendText.cs'),'utf8');
+  for (const [child,parent] of Object.entries(localeParents)) {
+    assert.ok(backendText.includes('["'+child+'"] = "'+parent+'"'), 'BackendText parent fallback: '+child);
+  }
   for (const folder of ['Services/TrayApp/Locales','Core/Installer/messages','Services/Localization/Locales']) {
     const english=JSON.parse(fs.readFileSync(path.join(root,folder,'en.json'),'utf8'));
     for (const lang of codes) {
       const table=JSON.parse(fs.readFileSync(path.join(root,folder,lang+'.json'),'utf8'));
-      assert.deepEqual(Object.keys(table).sort(),Object.keys(english).sort(),folder+':'+lang);
       for (const [key,value] of Object.entries(table)) {
+        assert.ok(Object.hasOwn(english,key),folder+':'+lang+' unexpected key '+key);
+        assert.equal(typeof value,'string',folder+':'+lang+':'+key);
         assert.ok(value.trim(),lang+':'+key);
+      }
+      const parent=folder==='Services/Localization/Locales' ? localeParents[lang] : null;
+      const effective=parent
+        ? {...JSON.parse(fs.readFileSync(path.join(root,folder,parent+'.json'),'utf8')),...table}
+        : table;
+      assert.deepEqual(Object.keys(effective).sort(),Object.keys(english).sort(),folder+':'+lang);
+      for (const [key,value] of Object.entries(effective)) {
         // Mismos placeholders, cada uno una vez: una traducción puede repetir {0} o %1.
         const marks=v=>[...new Set(v.match(/\{\w+\}|%[n1-9]/g)||[])].sort();
         assert.deepEqual(marks(value),marks(english[key]),lang+':'+key);
