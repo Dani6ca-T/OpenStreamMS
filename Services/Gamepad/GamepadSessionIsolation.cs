@@ -261,6 +261,12 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     private readonly Dictionary<string, string> _knownNodes = LoadKnownNodes();
     /// <summary>Sesión con la que está puesto el jail de cada nodo conocido ausente.</summary>
     private readonly Dictionary<string, uint> _absent = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Sesión con la que este servicio puso el jail de cada nodo de mando físico. El jail se
+    /// queda cuando el nodo desaparece: si reaparece (se reenchufa, despierta o se re-enumera)
+    /// con el mismo destino, ninguna otra sesión pudo abrirlo y no hace falta reiniciarlo.
+    /// </summary>
+    private readonly Dictionary<string, uint> _jailedFor = new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly string KnownNodesPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpenStreamMS", "gamepad-nodes.json");
@@ -1037,12 +1043,17 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
         var started = nodes.Where(n => Cm.IsStarted(n.Id) && !HasAncestorIn(n.Id, changed))
                            .Select(n => n.Id)
                            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Antes de tocar el jail: los que ya lo tenían con este destino mientras no estaban.
+        var alreadyJailed = nodes.Where(n => WasJailedFor(n.Id, n.Target))
+                                 .Select(n => n.Id)
+                                 .ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (!UpdateJails(add: nodes.Select(n => HidHide.JailEntry(n.Id, n.Target)), remove: nodes.Select(n => n.Id))) return;
 
         Remember(nodes.Select(n => n.Id));
         foreach (var (node, target) in nodes)
         {
             _absent.Remove(node);
+            _jailedFor[node] = target;
             bool moved = _physical.TryGetValue(node, out var previous);
             _physical[node] = target;
             Logger.Log(target == _console
@@ -1052,6 +1063,14 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
                 Logger.Warning($"[Gamepad] {node} lleva el filtro {SteamXboxFilter.FilterName} de Steam en su pila: el Steam de las demás " +
                                "sesiones (la consola incluida) lo sigue leyendo. Desconéctalo y vuelve a conectarlo con el puesto o stream ya encendido.");
             if (!started.Contains(node) || !(moved || otherSessions)) continue;
+            if (!moved && alreadyJailed.Contains(node))
+            {
+                // Reenchufado, despierto o re-enumerado con el jail ya puesto para su sesión: las
+                // demás no pudieron abrirlo. Reiniciarlo sobraba y podía tirar mandos que tardan en
+                // arrancar, como el Elite 2 por cable (issue #11).
+                Logger.Log($"[Gamepad] {node} ya estaba oculto a las demás sesiones antes de aparecer: no se reinicia.");
+                continue;
+            }
             try
             {
                 // Al cambiar de sesión, si alguien lo tiene abierto (Steam) se recicla el puerto: el
@@ -1059,7 +1078,10 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
                 // entraría en bucle.
                 bool ok = moved ? DevSetup.RestartOrCycle(node, $"para que la sesión {previous} deje de leerlo")
                                 : DevSetup.Restart(node);
-                if (moved && ok) Logger.Log($"[Gamepad] {node} reiniciado: la sesión {previous} deja de leerlo.");
+                if (ok) Logger.Log(moved
+                    ? $"[Gamepad] {node} reiniciado: la sesión {previous} deja de leerlo."
+                    : $"[Gamepad] {node} reiniciado al aparecer: otra sesión pudo abrirlo antes de ocultarlo.");
+                else Logger.Warning($"[Gamepad] Windows aplazó el reinicio de {node} al próximo arranque: alguien lo tiene abierto y lo sigue leyendo.");
             }
             catch (Win32Exception ex)
             {
@@ -1068,6 +1090,13 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
             }
         }
     }
+
+    /// <summary>
+    /// true si este servicio ya tenía puesto el jail del nodo con <paramref name="target"/>: el
+    /// jail se mantiene mientras el nodo no está, así que nadie más pudo abrirlo al reaparecer.
+    /// </summary>
+    private bool WasJailedFor(string node, uint target) =>
+        _jailedFor.TryGetValue(node, out var jailed) && jailed == target;
 
     private static bool HasAncestorIn(string node, HashSet<string> set)
     {
@@ -1155,6 +1184,7 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
         {
             bool known = _absent.ContainsKey(id);
             _absent[id] = target;
+            _jailedFor[id] = target;
             if (known)
                 Logger.Log($"[Gamepad] Mando físico {id} (no conectado ahora) pasa a la sesión {target}: lo estará en cuanto aparezca.");
         }
