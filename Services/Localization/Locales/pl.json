@@ -113,5 +113,8 @@
   "ext.catalogNotFound": "Tego katalogu nie ma na liście.",
   "ext.catalogEntryMissing": "Katalog nie zawiera już {0}.",
   "ext.invalidPackage": "Pakiet nie jest prawidłowym rozszerzeniem: {0}",
-  "ext.noManifest": "Pakiet nie zawiera {0}."
+  "ext.noManifest": "Pakiet nie zawiera {0}.",
+  "app.webView2Unavailable": "WebView2 jest niedostępne; panel zostanie otwarty w domyślnej przeglądarce: {0}",
+  "app.externalOpenFailed": "Nie można otworzyć {0}: {1}",
+  "app.themeApplyFailed": "Nie można zastosować motywu okna: {0}"
 }

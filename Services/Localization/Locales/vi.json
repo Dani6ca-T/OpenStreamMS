@@ -113,5 +113,8 @@
   "ext.catalogNotFound": "Danh mục đó không có trong danh sách.",
   "ext.catalogEntryMissing": "Danh mục không còn liệt kê {0}.",
   "ext.invalidPackage": "Gói không phải là tiện ích mở rộng hợp lệ: {0}",
-  "ext.noManifest": "Gói không có {0}."
+  "ext.noManifest": "Gói không có {0}.",
+  "app.webView2Unavailable": "WebView2 không khả dụng; đang mở bảng điều khiển trong trình duyệt mặc định: {0}",
+  "app.externalOpenFailed": "Không thể mở {0}: {1}",
+  "app.themeApplyFailed": "Không thể áp dụng giao diện cửa sổ: {0}"
 }

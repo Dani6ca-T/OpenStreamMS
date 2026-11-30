@@ -113,5 +113,8 @@
   "ext.catalogNotFound": "Цього каталогу немає у списку.",
   "ext.catalogEntryMissing": "У каталозі більше немає {0}.",
   "ext.invalidPackage": "Пакет не є дійсним розширенням: {0}",
-  "ext.noManifest": "У пакеті немає {0}."
+  "ext.noManifest": "У пакеті немає {0}.",
+  "app.webView2Unavailable": "WebView2 недоступний; панель буде відкрито у браузері за замовчуванням: {0}",
+  "app.externalOpenFailed": "Не вдалося відкрити {0}: {1}",
+  "app.themeApplyFailed": "Не вдалося застосувати тему вікна: {0}"
 }

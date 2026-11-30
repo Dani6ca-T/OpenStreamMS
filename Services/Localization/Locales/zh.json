@@ -113,5 +113,8 @@
   "ext.catalogNotFound": "该目录不在列表中。",
   "ext.catalogEntryMissing": "目录中已不再列出 {0}。",
   "ext.invalidPackage": "软件包不是有效的扩展：{0}",
-  "ext.noManifest": "软件包中没有 {0}。"
+  "ext.noManifest": "软件包中没有 {0}。",
+  "app.webView2Unavailable": "WebView2 不可用；正在默认浏览器中打开控制面板：{0}",
+  "app.externalOpenFailed": "无法打开 {0}：{1}",
+  "app.themeApplyFailed": "无法应用窗口主题：{0}"
 }

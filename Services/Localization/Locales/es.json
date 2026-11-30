@@ -113,5 +113,8 @@
   "ext.catalogNotFound": "Ese catálogo no está en la lista.",
   "ext.catalogEntryMissing": "El catálogo ya no incluye {0}.",
   "ext.invalidPackage": "El paquete no es una extensión válida: {0}",
-  "ext.noManifest": "El paquete no tiene {0}."
+  "ext.noManifest": "El paquete no tiene {0}.",
+  "app.webView2Unavailable": "WebView2 no está disponible; se abrirá el panel en el navegador predeterminado: {0}",
+  "app.externalOpenFailed": "No se pudo abrir {0}: {1}",
+  "app.themeApplyFailed": "No se pudo aplicar el tema de la ventana: {0}"
 }

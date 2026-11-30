@@ -113,5 +113,8 @@
   "ext.catalogNotFound": "해당 카탈로그가 목록에 없습니다.",
   "ext.catalogEntryMissing": "카탈로그에 더 이상 {0}이(가) 없습니다.",
   "ext.invalidPackage": "패키지가 유효한 확장이 아닙니다: {0}",
-  "ext.noManifest": "패키지에 {0}이(가) 없습니다."
+  "ext.noManifest": "패키지에 {0}이(가) 없습니다.",
+  "app.webView2Unavailable": "WebView2를 사용할 수 없어 기본 브라우저에서 패널을 엽니다: {0}",
+  "app.externalOpenFailed": "{0}을(를) 열 수 없습니다: {1}",
+  "app.themeApplyFailed": "창 테마를 적용할 수 없습니다: {0}"
 }
