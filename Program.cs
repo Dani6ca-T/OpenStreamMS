@@ -6,6 +6,7 @@ using OpenStreamMS.Services.OpenStream;
 using OpenStreamMS.Services.Session;
 using OpenStreamMS.Services.TrayApp;
 using OpenStreamMS.Services.Drivers;
+using OpenStreamMS.Services.Localization;
 using Scalar.AspNetCore;
 using System.Diagnostics;
 using System.Net;
@@ -166,7 +167,20 @@ static async Task RunService(string[] args)
         {
             doc.Info.Title       = "OpenStreamMS API";
             doc.Info.Version     = "v1";
-            doc.Info.Description = "API REST para gestionar sesiones de streaming con Sunshine y RDP.";
+            doc.Info.Description = BackendText.GetForCulture(RequestCulture.GetCatalogCodeOrSystem(), "api.document.description");
+            return Task.CompletedTask;
+        });
+        opt.AddOperationTransformer((operation, context, cancellationToken) =>
+        {
+            var localized = context.Description.ActionDescriptor.EndpointMetadata
+                .OfType<LocalizedOpenApiSummary>().FirstOrDefault();
+            if (localized is not null)
+            {
+                var culture = RequestCulture.GetCatalogCodeOrSystem();
+                operation.Summary = BackendText.GetForCulture(culture, localized.SummaryKey);
+                if (localized.DescriptionKey is not null)
+                    operation.Description = BackendText.GetForCulture(culture, localized.DescriptionKey);
+            }
             return Task.CompletedTask;
         });
     });

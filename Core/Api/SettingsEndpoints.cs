@@ -52,10 +52,10 @@ public static class SettingsEndpoints
                  }
                  return Results.NoContent();
              })
-             .WithSummary("Tema elegido en el panel; lo usa el HUD de las sesiones.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.settings.theme"));
 
         group.MapGet("/", (ServiceConfig cfg) => TypedResults.Ok(Settings(cfg)))
-             .WithSummary("Ajustes globales.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.settings.get"));
 
         group.MapPut("/whatsnew", (DismissWhatsNewRequest req, ServiceConfig cfg) =>
              {
@@ -68,7 +68,7 @@ public static class SettingsEndpoints
                  }
                  return Results.Ok(Settings(cfg));
              })
-             .WithSummary("No volver a abrir solas las novedades de esta versión del panel, en ningún navegador.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.settings.whatsNew"));
 
         group.MapPut("/logging", (SetLogLevelRequest req, ServiceConfig cfg) =>
              {
@@ -82,18 +82,18 @@ public static class SettingsEndpoints
                  Logger.SetThreshold(level);
                  return Results.Ok(Settings(cfg));
              })
-             .WithSummary("Cambia el nivel de log global (servicio, bandeja, puestos y, al relanzarse, Sunshine).");
+             .WithMetadata(new LocalizedOpenApiSummary("api.settings.logging"));
 
         group.MapGet("/windows-appearance", () =>
              {
                  var (accent, light) = WindowsAppearance.Read();
                  return TypedResults.Ok(new WindowsAppearanceResponse(accent, light));
              })
-             .WithSummary("Color de acento y modo claro/oscuro de Windows del usuario de la consola (tema \"Windows\" del panel).");
+             .WithMetadata(new LocalizedOpenApiSummary("api.settings.windowsAppearance"));
 
         app.MapGet("/api/system/network", () => TypedResults.Ok(GetNetworkInfo()))
            .WithTags("Settings")
-           .WithSummary("Nombre e IPs de este PC en la red local, para conectar Moonlight o una TV.");
+           .WithMetadata(new LocalizedOpenApiSummary("api.settings.network"));
 
         return app;
     }

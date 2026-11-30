@@ -396,205 +396,119 @@ public static class SessionEndpoints
         // POST /api/sessions/test-credentials  (antes que /{id:guid} para no colisionar)
         group.MapPost("/test-credentials", TestCredentials)
              .WithName("TestCredentials")
-             .WithSummary("Probar credenciales de usuario Windows")
-             .WithDescription("""
-                Verifica que el usuario y contraseña son válidos en Windows mediante LogonUser (LOGON_NETWORK).
-                No crea ninguna sesión ni carga el perfil del usuario.
-                Debe llamarse y obtener Success=true antes de crear una sesión.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.testCredentials", "api.sessions.testCredentials.description"));
 
         // GET /api/sessions/ports/suggest  (antes que /{id:guid})
         group.MapGet("/ports/suggest", SuggestPorts)
              .WithName("SuggestSessionPorts")
-             .WithSummary("Sugerir puertos libres")
-             .WithDescription("""
-                Devuelve el primer puerto base Moonlight (pasos de 100 desde 47989), puerto WebRTC
-                (desde 8000) y rango UDP de media WebRTC (bloques de 20 desde 40000) que no chocan
-                con ninguna sesión existente. La UI los usa para rellenar el formulario de nueva sesión.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.suggestPorts", "api.sessions.suggestPorts.description"));
 
         // GET /api/sessions/isolated-users  (antes que /{id:guid})
         group.MapGet("/isolated-users", ListOrphanUsers)
              .WithName("ListOrphanIsolatedUsers")
-             .WithSummary("Usuarios dedicados y perfiles sin sesión")
-             .WithDescription("""
-                Usuarios locales osms-* que no usa ninguna sesión (p. ej. conservados al borrar una
-                sesión aislada), perfiles de cuentas osms-* ya borradas y carpetas osms-* sueltas en
-                el directorio de perfiles. Los que tienen cuenta se pueden reutilizar al crear una
-                sesión aislada (ReuseIsolatedUser). ?sizes=true calcula el tamaño de cada perfil.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.isolatedUsers", "api.sessions.isolatedUsers.description"));
 
         // GET /api/sessions/local-users  (antes que /{id:guid})
         group.MapGet("/local-users", ListLocalUsers)
              .WithName("ListLocalUsers")
-             .WithSummary("Usuarios locales de Windows para una sesión RDP")
-             .WithDescription("""
-                Cuentas locales normales, habilitadas y sin bloquear de este PC, sin los usuarios
-                dedicados osms-*. La UI las ofrece en una lista al crear una sesión RDP no aislada.
-                Console=true marca el usuario que tiene abierto el escritorio físico.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.localUsers", "api.sessions.localUsers.description"));
 
         // DELETE /api/sessions/isolated-users?key=...
         group.MapDelete("/isolated-users", DeleteOrphanUser)
              .WithName("DeleteOrphanIsolatedUser")
-             .WithSummary("Borrar un usuario dedicado o perfil sin sesión")
-             .WithDescription("""
-                Borra uno de los elementos de GET /api/sessions/isolated-users por su Key. La clave se
-                comprueba contra la lista: solo se borran usuarios o perfiles osms-* sin sesión y sin
-                una sesión de Windows abierta.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.deleteIsolatedUser", "api.sessions.deleteIsolatedUser.description"));
 
         // POST /api/sessions/isolated-users/logoff?key=...
         group.MapPost("/isolated-users/logoff", LogoffOrphanUser)
              .WithName("LogoffOrphanIsolatedUser")
-             .WithSummary("Cerrar la sesión de Windows de un usuario dedicado sin sesión")
-             .WithDescription("""
-                Cierra (WTSLogoffSession) la sesión de Windows que le quedó abierta a un usuario
-                osms-* de GET /api/sessions/isolated-users. Hasta entonces no se puede reutilizar
-                ni borrar. Lo que tenga abierto se cierra sin guardar.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.logoffIsolatedUser", "api.sessions.logoffIsolatedUser.description"));
 
         // GET /api/sessions
         group.MapGet("/", GetAll)
              .WithName("GetAllSessions")
-             .WithSummary("Listar todas las sesiones")
-             .WithDescription("Devuelve la lista completa de sesiones registradas con su estado actual.");
+              .WithMetadata(new LocalizedOpenApiSummary("api.sessions.list", "api.sessions.list.description"));
 
         // POST /api/sessions
         group.MapPost("/", Create)
              .WithName("CreateSession")
-             .WithSummary("Crear una sesión")
-             .WithDescription("""
-                Registra una nueva sesión de streaming.
-                La sesión se crea en estado 'Created' y no se inicia hasta llamar a /start.
-                Usa 'Enabled=true' para que el servicio la lance automáticamente en cada reinicio.
-                """);
+              .WithMetadata(new LocalizedOpenApiSummary("api.sessions.create", "api.sessions.create.description"));
 
         // GET /api/sessions/{id}
         group.MapGet("/{id:guid}", GetById)
              .WithName("GetSession")
-             .WithSummary("Obtener una sesión")
-             .WithDescription("Devuelve los detalles y el estado actual de una sesión específica.");
+              .WithMetadata(new LocalizedOpenApiSummary("api.sessions.get", "api.sessions.get.description"));
 
         // DELETE /api/sessions/{id}
         group.MapDelete("/{id:guid}", Delete)
              .WithName("DeleteSession")
-             .WithSummary("Eliminar una sesión")
-             .WithDescription("Elimina una sesión. La sesión debe estar detenida antes de poder eliminarse. Con ?keepUser=true, una sesión aislada conserva su usuario dedicado y su perfil para reutilizarlos.");
+              .WithMetadata(new LocalizedOpenApiSummary("api.sessions.delete", "api.sessions.delete.description"));
 
         // POST /api/sessions/{id}/start
         group.MapPost("/{id:guid}/start", Start)
              .WithName("StartSession")
-             .WithSummary("Iniciar una sesión")
-             .WithDescription("""
-                Inicia la sesión: crea la sesión RDP para el usuario configurado y lanza Sunshine en ella.
-                La operación es asíncrona; la sesión pasa a estado 'Starting' de inmediato.
-                Consulta el estado con GET /api/sessions/{id} y el log con GET /api/sessions/{id}/logs.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.start", "api.sessions.start.description"));
 
         // POST /api/sessions/{id}/stop
         group.MapPost("/{id:guid}/stop", Stop)
              .WithName("StopSession")
-             .WithSummary("Detener una sesión")
-             .WithDescription("Detiene Sunshine y marca la sesión como detenida. La sesión RDP se mantiene abierta.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.stop", "api.sessions.stop.description"));
 
         // POST /api/sessions/{id}/restart
         group.MapPost("/{id:guid}/restart", Restart)
              .WithName("RestartSession")
-             .WithSummary("Reiniciar una sesión")
-             .WithDescription("""
-                Cierra la sesión por completo (mata FreeRDP, Sunshine y hace logoff de la sesión Windows)
-                y la vuelve a iniciar. Funciona incluso si la sesión está colgada en Starting/Stopping/Error.
-                Operación asíncrona: responde 202 y la sesión pasa primero a 'Stopping' y luego a 'Starting'.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.restart", "api.sessions.restart.description"));
 
         // PATCH /api/sessions/{id}/enabled
         group.MapPatch("/{id:guid}/enabled", SetEnabled)
              .WithName("SetSessionEnabled")
-             .WithSummary("Activar o desactivar el auto-arranque")
-             .WithDescription("""
-                Cambia el flag 'Enabled' de la sesión sin necesidad de recrearla.
-                Cuando Enabled=true, el servicio lanzará esta sesión automáticamente
-                al arrancar o reiniciarse. El cambio se persiste en sessions.json.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.enabled", "api.sessions.enabled.description"));
 
         // PATCH /api/sessions/{id}/config
         group.MapPatch("/{id:guid}/config", UpdateConfig)
              .WithName("UpdateSessionConfig")
-             .WithSummary("Editar la configuración de una sesión")
-             .WithDescription("""
-                Actualiza la configuración de la sesión (nombre, resolución, puerto de Sunshine, etc.).
-                Con la sesión detenida, los cambios se aplican en el próximo inicio. Con la sesión
-                iniciada hace falta RestartIfActive=true: la detiene (se cierra la sesión Windows),
-                aplica los cambios y la vuelve a iniciar.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.config", "api.sessions.config.description"));
 
         // PUT /api/sessions/{id}/gamepads
         group.MapPut("/{id:guid}/gamepads", SetGamepads)
              .WithName("SetSessionGamepads")
-             .WithSummary("Asignar mandos físicos a la sesión")
-             .WithDescription("""
-                Mandos conectados a este PC (por puerto USB) que juegan en la sesión: mientras está
-                en marcha solo los ve su sesión de Windows y el juego los lee directamente, sin pasar
-                por el cliente ni la red. Funciona en caliente, sin reiniciar la sesión. Un puesto
-                encendido que tenga el mismo puerto tiene prioridad.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.gamepads", "api.sessions.gamepads.description"));
 
         // PUT /api/sessions/{id}/protocol
         group.MapPut("/{id:guid}/protocol", SetStreamProtocol)
              .WithName("SetSessionStreamProtocol")
-             .WithSummary("Elegir protocolo de streaming (Moonlight, WebRTC o ambos)")
-             .WithDescription("""
-                Cambia los protocolos que sirve el Sunshine de la sesión: Moonlight, WebRtc o Both.
-                Funciona en caliente: escribe stream_protocol en sunshine.conf, abre o cierra los
-                puertos correspondientes en el firewall y, si la sesión está activa, relanza solo
-                Sunshine (la sesión RDP se mantiene). El mismo ajuste existe como interruptor en la
-                pestaña Red del panel de Sunshine; OpenStreamMS adopta el cambio al relanzar Sunshine.
-                Requiere la build de sunshine-webrtc para WebRtc/Both.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.protocol", "api.sessions.protocol.description"));
 
         // GET /api/sessions/{id}/logs?lines=200
         group.MapGet("/{id:guid}/logs", GetLogs)
              .WithName("GetSessionLogs")
-             .WithSummary("Ver el log de una sesión")
-             .WithDescription("Devuelve las últimas N líneas del log de actividad de la sesión.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.logs", "api.sessions.logs.description"));
 
         // ── Gestión Sunshine (reverse proxy con Basic Auth interna) ──────────
 
         // GET /api/sessions/pairings
         group.MapGet("/pairings", PendingPairings)
              .WithName("PendingPairings")
-             .WithSummary("Moonlight esperando PIN")
-             .WithDescription("""
-                Solicitudes de emparejamiento pendientes en todas las sesiones activas. El icono
-                de bandeja lo consulta para avisar en la consola. Requiere Sunshine 2026.9+.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.pairings", "api.sessions.pairings.description"));
 
         // POST /api/sessions/{id}/pair
         group.MapPost("/{id:guid}/pair", PairClient)
              .WithName("PairSessionClient")
-             .WithSummary("Emparejar un cliente Moonlight")
-             .WithDescription("""
-                Envía el PIN mostrado por el cliente Moonlight al Sunshine de la sesión.
-                La sesión debe estar activa. OpenStreamMS actúa como proxy con sus
-                credenciales internas; el puerto del panel de Sunshine no se expone.
-                """);
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.pair", "api.sessions.pair.description"));
 
         // GET /api/sessions/{id}/clients
         group.MapGet("/{id:guid}/clients", ListClients)
              .WithName("ListSessionClients")
-             .WithSummary("Listar clientes pareados")
-             .WithDescription("Devuelve la lista de clientes Moonlight pareados con la sesión.");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.clients", "api.sessions.clients.description"));
 
         // DELETE /api/sessions/{id}/clients/{uuid}
         group.MapDelete("/{id:guid}/clients/{uuid}", UnpairClient)
              .WithName("UnpairSessionClient")
-             .WithSummary("Eliminar un cliente pareado");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.unpairClient"));
 
         // DELETE /api/sessions/{id}/clients
         group.MapDelete("/{id:guid}/clients", UnpairAllClients)
              .WithName("UnpairAllSessionClients")
-             .WithSummary("Eliminar todos los clientes pareados");
+             .WithMetadata(new LocalizedOpenApiSummary("api.sessions.unpairAllClients"));
 
         return app;
     }
