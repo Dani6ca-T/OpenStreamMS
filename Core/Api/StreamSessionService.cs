@@ -946,6 +946,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
     public void MonitorAll()
     {
         StartLocalsAwaitingConsoleUser();
+        ShutdownRight.EnsureConsoleUser();
         WatchComposites();
         try { EnsureHuds(); }
         catch (Exception ex) { Logger.Warning($"[HUD] {ex.Message}"); }
