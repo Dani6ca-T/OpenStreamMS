@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}'이(가) 제때 시작되지 않았습니다.",
   "error.compositeMemberDelete": "'{0}'은(는) 합성 세션 '{1}'에 있습니다. 삭제하기 전에 거기서 빼세요.",
   "error.compositeInUse": "'{0}'은(는) 실행 중인 합성 세션에 있습니다.",
+  "error.userInUse": "'{0}'이(가) 이미 이 Windows 사용자로 실행 중입니다. 같은 사용자의 두 세션은 하나의 Windows 세션을 공유하므로 하나를 중지하면 둘 다 닫힙니다. 다른 사용자나 격리된 세션을 사용하세요.",
   "ext.busy": "다른 확장 작업이 진행 중입니다. 완료될 때까지 기다리세요.",
   "ext.notFound": "확장 '{0}'이(가) 설치되어 있지 않습니다.",
   "ext.invalidSource": "'{0}'은(는) 유효한 GitHub 링크가 아닙니다.",

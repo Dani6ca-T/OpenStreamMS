@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' startade inte i tid.",
   "error.compositeMemberDelete": "'{0}' ingår i den sammansatta sessionen '{1}'. Ta bort den därifrån innan du raderar den.",
   "error.compositeInUse": "'{0}' ingår i en sammansatt session som körs.",
+  "error.userInUse": "'{0}' körs redan med den här Windows-användaren. Två sessioner med samma användare skulle dela en Windows-session, och att stoppa den ena skulle stänga båda. Använd en annan användare eller en isolerad session.",
   "ext.busy": "En annan tilläggsåtgärd pågår. Vänta tills den är klar.",
   "ext.notFound": "Tillägget '{0}' är inte installerat.",
   "ext.invalidSource": "'{0}' är inte en giltig GitHub-länk.",

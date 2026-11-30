@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' nem indult el időben.",
   "error.compositeMemberDelete": "'{0}' szerepel a(z) '{1}' összetett munkamenetben. Törlés előtt vegye ki onnan.",
   "error.compositeInUse": "'{0}' egy futó összetett munkamenetben van.",
+  "error.userInUse": "A(z) '{0}' már fut ezzel a Windows-felhasználóval. Két munkamenet ugyanazzal a felhasználóval egy Windows-munkamenetet használna, és az egyik leállítása mindkettőt bezárná. Használjon másik felhasználót vagy elkülönített munkamenetet.",
   "ext.busy": "Egy másik bővítményművelet van folyamatban. Várd meg, amíg befejeződik.",
   "ext.notFound": "A(z) '{0}' bővítmény nincs telepítve.",
   "ext.invalidSource": "'{0}' nem érvényes GitHub-hivatkozás.",

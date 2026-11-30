@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' 未能及时启动。",
   "error.compositeMemberDelete": "'{0}' 在组合会话 '{1}' 中。删除前请先将其移出。",
   "error.compositeInUse": "'{0}' 在一个正在运行的组合会话中。",
+  "error.userInUse": "'{0}' 已在使用此 Windows 用户运行。同一用户的两个会话会共用一个 Windows 会话，停止其中一个会同时关闭两个。请使用其他用户或独立会话。",
   "ext.busy": "另一个扩展操作正在进行。请等待其完成。",
   "ext.notFound": "扩展「{0}」未安装。",
   "ext.invalidSource": "「{0}」不是有效的 GitHub 链接。",
