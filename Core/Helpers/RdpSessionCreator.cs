@@ -742,15 +742,18 @@ namespace OpenStreamMS.Core.Helpers
         }
 
         /// <summary>
-        /// Espera hasta 30 s a que la sesion aparezca en WTS.
-        /// Los primeros 10 intentos exigen protocolo RDP; del 11 al 20 acepta cualquier sesion
-        /// no-consola (modo ampliado, por si termsrv reporta protocolo 0 brevemente).
+        /// Espera a que la sesion aparezca en WTS, como mucho <see cref="SessionWaitLimit"/>.
+        /// La primera mitad exige protocolo RDP; la segunda acepta cualquier sesion no-consola
+        /// (modo ampliado, por si termsrv reporta protocolo 0 brevemente).
         /// Devuelve -1 si FreeRDP murio o la sesion no aparecio (el llamador distingue
         /// ambos casos consultando proc.HasExited).
         /// </summary>
         static int WaitForSession(Process proc, string username)
         {
-            for (int i = 0; i < 20; i++)
+            var limit = SessionWaitLimit(TimeSpan.FromMilliseconds(Environment.TickCount64));
+            var waited = Stopwatch.StartNew();
+            bool relaxedListed = false;
+            for (int i = 0; waited.Elapsed < limit; i++)
             {
                 // WaitForExit con timeout: si FreeRDP muere, reaccionamos al instante
                 // en vez de esperar a que venza el Sleep.
@@ -760,26 +763,36 @@ namespace OpenStreamMS.Core.Helpers
                     return -1;
                 }
 
-                bool relaxed = i >= 10;
+                bool relaxed = waited.Elapsed >= limit / 2;
 
                 // Solo volcamos el listado completo de sesiones en el primer intento
-                // y al entrar en modo ampliado — evita 20 bloques identicos en el log.
+                // y al entrar en modo ampliado: evita bloques identicos en el log.
                 int newSession = FindSessionByUsername(username, rdpOnly: !relaxed,
-                                                       logSessions: i == 0 || i == 10,
+                                                       logSessions: i == 0 || (relaxed && !relaxedListed),
                                                        activeOnly: true);
+                relaxedListed |= relaxed;
 
                 if (newSession >= 0)
                 {
-                    Logger.Log($"[RDP] Sesion detectada en intento {i + 1} " +
+                    Logger.Log($"[RDP] Sesion detectada en intento {i + 1}, a los {waited.Elapsed.TotalSeconds:0} s " +
                                $"({(relaxed ? "modo ampliado" : "RDP")}): " +
                                $"{newSession} (FreeRDP PID={proc.Id})");
                     return newSession;
                 }
 
-                Logger.Log($"[RDP] Esperando sesion... intento {i + 1}/20");
+                Logger.Log($"[RDP] Esperando sesion... {waited.Elapsed.TotalSeconds:0} s de {limit.TotalSeconds:0}");
             }
             return -1;
         }
+
+        /// <summary>
+        /// Tiempo máximo para que aparezca la sesión: 30 s, o 2 min en los primeros 5 min tras
+        /// encender el equipo. Al arrancar Windows el inicio de sesión tarda mucho más (servicios
+        /// y perfil todavía cargando): con 30 s, las sesiones de auto-arranque fallaban tras
+        /// reiniciar cuando su sesión RDP ya estaba iniciando sesión (issue #80).
+        /// </summary>
+        internal static TimeSpan SessionWaitLimit(TimeSpan uptime) =>
+            uptime < TimeSpan.FromMinutes(5) ? TimeSpan.FromMinutes(2) : TimeSpan.FromSeconds(30);
 
         // ── Politicas de registro ─────────────────────────────────────────────────
 

@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' zamanında başlamadı.",
   "error.compositeMemberDelete": "'{0}', '{1}' birleşik oturumunda. Silmeden önce oradan çıkarın.",
   "error.compositeInUse": "'{0}' çalışan bir birleşik oturumda.",
+  "error.userInUse": "'{0}' zaten bu Windows kullanıcısıyla çalışıyor. Aynı kullanıcıya sahip iki oturum tek bir Windows oturumunu paylaşır ve birini durdurmak ikisini de kapatır. Başka bir kullanıcı veya yalıtılmış oturum kullanın.",
   "ext.busy": "Başka bir uzantı işlemi sürüyor. Bitmesini bekleyin.",
   "ext.notFound": "'{0}' uzantısı yüklü değil.",
   "ext.invalidSource": "'{0}' geçerli bir GitHub bağlantısı değil.",

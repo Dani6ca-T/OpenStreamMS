@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' không khởi động kịp.",
   "error.compositeMemberDelete": "'{0}' nằm trong phiên ghép '{1}'. Hãy gỡ nó ra trước khi xóa.",
   "error.compositeInUse": "'{0}' nằm trong một phiên ghép đang chạy.",
+  "error.userInUse": "'{0}' đang chạy với người dùng Windows này. Hai phiên dùng cùng người dùng sẽ chia sẻ một phiên Windows và dừng một phiên sẽ đóng cả hai. Hãy dùng người dùng khác hoặc phiên cách ly.",
   "ext.busy": "Một thao tác tiện ích mở rộng khác đang diễn ra. Hãy đợi nó hoàn tất.",
   "ext.notFound": "Tiện ích mở rộng '{0}' chưa được cài đặt.",
   "ext.invalidSource": "'{0}' không phải là liên kết GitHub hợp lệ.",

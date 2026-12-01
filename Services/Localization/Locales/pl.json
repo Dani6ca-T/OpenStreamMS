@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' nie uruchomiła się na czas.",
   "error.compositeMemberDelete": "'{0}' jest w sesji złożonej '{1}'. Usuń ją stamtąd przed usunięciem.",
   "error.compositeInUse": "'{0}' jest w uruchomionej sesji złożonej.",
+  "error.userInUse": "'{0}' działa już z tym użytkownikiem Windows. Dwie sesje z tym samym użytkownikiem współdzieliłyby jedną sesję Windows, a zatrzymanie jednej zamknęłoby obie. Użyj innego użytkownika lub sesji izolowanej.",
   "ext.busy": "Trwa inna operacja na rozszerzeniach. Poczekaj, aż się zakończy.",
   "ext.notFound": "Rozszerzenie '{0}' nie jest zainstalowane.",
   "ext.invalidSource": "'{0}' nie jest prawidłowym linkiem do GitHub.",
