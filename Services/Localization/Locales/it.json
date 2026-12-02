@@ -303,6 +303,7 @@
   "error.compositeMemberStart": "'{0}' non si è avviata in tempo.",
   "error.compositeMemberDelete": "'{0}' è nella sessione composta '{1}'. Rimuovila da lì prima di eliminarla.",
   "error.compositeInUse": "'{0}' è in una sessione composta in esecuzione.",
+  "error.userInUse": "'{0}' è già in esecuzione con questo utente di Windows. Due sessioni con lo stesso utente condividerebbero la stessa sessione di Windows e fermarne una chiuderebbe entrambe. Usa un altro utente o una sessione isolata.",
   "ext.busy": "È in corso un'altra operazione sulle estensioni. Attendi che finisca.",
   "ext.notFound": "L'estensione '{0}' non è installata.",
   "ext.invalidSource": "'{0}' non è un link GitHub valido.",

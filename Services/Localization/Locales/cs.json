@@ -303,6 +303,7 @@
   "error.compositeMemberStart": "'{0}' se nespustila včas.",
   "error.compositeMemberDelete": "'{0}' je ve složené relaci '{1}'. Před smazáním ji odtud odeberte.",
   "error.compositeInUse": "'{0}' je ve spuštěné složené relaci.",
+  "error.userInUse": "'{0}' už běží s tímto uživatelem Windows. Dvě relace se stejným uživatelem by sdílely jednu relaci Windows a zastavení jedné by ukončilo obě. Použijte jiného uživatele nebo izolovanou relaci.",
   "ext.busy": "Probíhá jiná operace s rozšířeními. Počkejte, až skončí.",
   "ext.notFound": "Rozšíření '{0}' není nainstalováno.",
   "ext.invalidSource": "'{0}' není platný odkaz na GitHub.",

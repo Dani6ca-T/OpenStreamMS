@@ -303,6 +303,7 @@
   "error.compositeMemberStart": "'{0}' ist nicht rechtzeitig gestartet.",
   "error.compositeMemberDelete": "'{0}' ist in der kombinierten Sitzung '{1}'. Entferne sie dort, bevor du sie löschst.",
   "error.compositeInUse": "'{0}' ist in einer laufenden kombinierten Sitzung.",
+  "error.userInUse": "'{0}' läuft bereits mit diesem Windows-Benutzer. Zwei Sitzungen mit demselben Benutzer würden sich eine Windows-Sitzung teilen, und das Beenden einer Sitzung würde beide schließen. Verwenden Sie einen anderen Benutzer oder eine isolierte Sitzung.",
   "ext.busy": "Ein anderer Erweiterungsvorgang läuft gerade. Warte, bis er abgeschlossen ist.",
   "ext.notFound": "Die Erweiterung '{0}' ist nicht installiert.",
   "ext.invalidSource": "'{0}' ist kein gültiger GitHub-Link.",

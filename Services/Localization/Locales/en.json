@@ -303,6 +303,7 @@
   "error.compositeMemberStart": "'{0}' didn't start in time.",
   "error.compositeMemberDelete": "'{0}' is in the composite session '{1}'. Remove it from there before deleting it.",
   "error.compositeInUse": "'{0}' is in a running composite session.",
+  "error.userInUse": "'{0}' is already running with this Windows user. Two sessions with the same user would share one Windows session, and stopping either would close both. Use another user or an isolated session.",
   "ext.busy": "Another extension operation is in progress. Wait for it to finish.",
   "ext.notFound": "Extension '{0}' isn't installed.",
   "ext.invalidSource": "'{0}' isn't a valid GitHub link.",
