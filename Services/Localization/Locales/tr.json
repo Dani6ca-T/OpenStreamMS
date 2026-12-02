@@ -159,7 +159,7 @@
   "driver.missingPeSignature": "PE imzası eksik.",
   "driver.invalidPeSectionTable": "PE bölüm tablosu dosyanın sonunu aşıyor.",
   "ext.missingPackageFile": "Gerekli bir paket dosyası eksik: {0}",
-  "ext.iconTooLarge": "Simge, {0} KB olan en büyük boyutu aşıyor: {1}",
+  "ext.iconTooLarge": "Simge izin verilen en büyük boyutu ({0} KB) aşıyor: {1}",
   "ext.invalidIconImage": "Simge geçerli bir {0} görüntüsü değil: {1}",
   "ext.hookSkippedNoSession": "{0}: Windows oturumu olmadığı için atlandı.",
   "ext.hookFailed": "'{0}' uzantısının {1} kancası başarısız oldu: {2}",
