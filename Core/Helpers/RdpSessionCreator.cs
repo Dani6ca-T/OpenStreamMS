@@ -266,8 +266,12 @@ namespace OpenStreamMS.Core.Helpers
                     Thread.Sleep(50);
 
                 // Con otra sesión del mismo usuario abierta (la de consola), "una sesión por
-                // usuario" podría devolverle esa en vez de la desconectada.
-                using var secondSession = AllowSecondSessionIfNeeded(user, sessionId);
+                // usuario" podría devolverle esa en vez de la desconectada. Si no la hay, hace
+                // falta lo contrario: con "una sesión por usuario" a 0 (lo dejan así algunos
+                // parches de multi-RDP), Windows abría otra sesión vacía y la buena se quedaba
+                // desconectada con sus programas.
+                using var sessionRule = AllowSecondSessionIfNeeded(user, sessionId)
+                                        ?? SingleSessionPerUser.ReturnToOwnSession();
 
                 uint id;
                 if (preferMstsc)
@@ -307,6 +311,16 @@ namespace OpenStreamMS.Core.Helpers
         }
 
         const int WtsDisconnected = 4;
+
+        /// <summary>
+        /// Sesiones de Windows sin cliente conectado (WTSDisconnected): la sesión y sus procesos
+        /// siguen vivos, pero no tiene pantalla que capturar.
+        /// </summary>
+        public static HashSet<uint> DisconnectedSessions() =>
+            EnumerateSessions(logSessions: false)
+                .Where(s => s.State == WtsDisconnected && s.SessionId > 0)
+                .Select(s => (uint)s.SessionId)
+                .ToHashSet();
 
         // Códigos de salida de wfreerdp: (clase << 16) | código, de include/freerdp/error.h
         // (clase 1 = ERRINFO del servidor, clase 2 = ERRCONNECT del cliente).
