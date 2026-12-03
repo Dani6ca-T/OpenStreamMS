@@ -120,7 +120,7 @@
   "processInSession.setTokenInformationFailed": "SetTokenInformation(TokenSessionId) không thành công: lỗi {0}",
   "security.restrictPermissionsFailed": "Không thể giới hạn quyền của '{0}': {1}",
   "isolatedPolicy.userHiveNotLoaded": "Registry hive của người dùng chưa được tải.",
-  "isolatedPolicy.shutdownAvailability": "'{0}': tắt máy và khởi động lại đang {1}.",
+  "isolatedPolicy.shutdownAvailability": "'{0}': tắt máy và khởi động lại: {1}.",
   "isolatedPolicy.removedFromMenu": "đã xóa khỏi menu (máy trạm dành riêng)",
   "isolatedPolicy.restrictShutdownFailed": "Không thể vô hiệu hóa tắt máy/khởi động lại cho '{0}': {1}",
   "common.available": "khả dụng",

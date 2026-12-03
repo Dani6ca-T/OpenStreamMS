@@ -121,7 +121,7 @@
   "security.restrictPermissionsFailed": "Oprávnění pro '{0}' nelze omezit: {1}",
   "isolatedPolicy.userHiveNotLoaded": "Uživatelský registr není načten.",
   "isolatedPolicy.shutdownAvailability": "'{0}': vypnutí a restart jsou {1}.",
-  "isolatedPolicy.removedFromMenu": "odebráno z nabídky (výhradní pracovní místo)",
+  "isolatedPolicy.removedFromMenu": "odebrány z nabídky (výhradní pracovní místo)",
   "isolatedPolicy.restrictShutdownFailed": "Vypnutí/restart pro '{0}' nelze zakázat: {1}",
   "common.available": "k dispozici",
   "shutdownRight.userAllowed": "'{0}' může vypnout a restartovat počítač.",

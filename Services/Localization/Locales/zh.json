@@ -120,7 +120,7 @@
   "processInSession.setTokenInformationFailed": "SetTokenInformation(TokenSessionId) 失败：错误 {0}",
   "security.restrictPermissionsFailed": "无法限制“{0}”的权限：{1}",
   "isolatedPolicy.userHiveNotLoaded": "用户的注册表配置单元尚未加载。",
-  "isolatedPolicy.shutdownAvailability": "“{0}”：关闭和重启当前为{1}。",
+  "isolatedPolicy.shutdownAvailability": "“{0}”：关闭和重启功能当前{1}。",
   "isolatedPolicy.removedFromMenu": "已从菜单中移除（独占工作站）",
   "isolatedPolicy.restrictShutdownFailed": "无法禁用“{0}”的关闭/重启：{1}",
   "common.available": "可用",

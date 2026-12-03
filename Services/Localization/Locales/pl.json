@@ -121,7 +121,7 @@
   "security.restrictPermissionsFailed": "Nie można ograniczyć uprawnień dla '{0}': {1}",
   "isolatedPolicy.userHiveNotLoaded": "Gałąź rejestru użytkownika nie jest załadowana.",
   "isolatedPolicy.shutdownAvailability": "'{0}': wyłączanie i ponowne uruchamianie są {1}.",
-  "isolatedPolicy.removedFromMenu": "usunięto z menu (stanowisko wyłączne)",
+  "isolatedPolicy.removedFromMenu": "usunięte z menu (stanowisko wyłączne)",
   "isolatedPolicy.restrictShutdownFailed": "Nie można wyłączyć opcji zamykania/ponownego uruchamiania dla '{0}': {1}",
   "common.available": "dostępne",
   "shutdownRight.userAllowed": "'{0}' może wyłączyć i ponownie uruchomić komputer.",

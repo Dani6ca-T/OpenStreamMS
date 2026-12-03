@@ -120,7 +120,7 @@
   "processInSession.setTokenInformationFailed": "SetTokenInformation(TokenSessionId)이 실패했습니다: 오류 {0}",
   "security.restrictPermissionsFailed": "'{0}'의 권한을 제한하지 못했습니다: {1}",
   "isolatedPolicy.userHiveNotLoaded": "사용자의 레지스트리 하이브가 로드되지 않았습니다.",
-  "isolatedPolicy.shutdownAvailability": "'{0}': 종료 및 다시 시작 권한이 {1}.",
+  "isolatedPolicy.shutdownAvailability": "'{0}': 종료 및 다시 시작: {1}.",
   "isolatedPolicy.removedFromMenu": "메뉴에서 제거됨(전용 워크스테이션)",
   "isolatedPolicy.restrictShutdownFailed": "'{0}'의 종료/다시 시작을 사용하지 않도록 설정하지 못했습니다: {1}",
   "common.available": "사용 가능",
