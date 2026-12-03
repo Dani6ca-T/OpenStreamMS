@@ -85,7 +85,7 @@
   "api.sessions.delete": "Удалить сеанс",
   "api.sessions.delete.description": "Удаляет сеанс. Перед удалением сеанс должен быть остановлен. При ?keepUser=true изолированный сеанс сохраняет выделенного пользователя и его профиль для повторного использования.",
   "api.sessions.start": "Запустить сеанс",
-  "api.sessions.start.description": "Создаёт RDP-сеанс для указанного пользователя и запускает в нём Sunshine. Операция асинхронная: состояние сразу меняется на Starting. Проверить состояние можно через GET /api/sessions/:id, журнал — через GET /api/sessions/:id/logs.",
+  "api.sessions.start.description": "Создаёт RDP-сеанс для указанного пользователя и запускает в нём Sunshine. Операция асинхронная: состояние сразу меняется на Starting. Проверить состояние можно через GET /api/sessions/{id}, журнал — через GET /api/sessions/{id}/logs.",
   "api.sessions.stop": "Остановить сеанс",
   "api.sessions.stop.description": "Останавливает Sunshine и помечает сеанс как остановленный. RDP-сеанс остаётся открытым.",
   "api.sessions.restart": "Перезапустить сеанс",

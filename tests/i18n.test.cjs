@@ -203,6 +203,8 @@ test('missing driver log translations fall back to English with intact parameter
 test('tray, installer and backend catalogs have matching keys, formatting and no empty translations', () => {
   const codes=Object.keys(catalogs);
   for (const folder of ['Services/TrayApp/Locales','Core/Installer/messages','Services/Localization/Locales']) {
+  // Plantillas de ruta como /{id}: segmentos de URL citados en prosa, no placeholders de formato.
+  const noRouteTemplates = value => value.replace(/\/\{[A-Za-z_][A-Za-z0-9_]*\}/g, '');
     const english=JSON.parse(fs.readFileSync(path.join(root,folder,'en.json'),'utf8'));
     for (const lang of codes) {
       const table=JSON.parse(fs.readFileSync(path.join(root,folder,lang+'.json'),'utf8'));
@@ -210,7 +212,7 @@ test('tray, installer and backend catalogs have matching keys, formatting and no
       for (const [key,value] of Object.entries(table)) {
         assert.ok(value.trim(),lang+':'+key);
         // Mismos placeholders, cada uno una vez: una traducción puede repetir {0} o %1.
-        const marks=v=>[...new Set(v.match(/\{\w+\}|%[n1-9]/g)||[])].sort();
+        const marks=v=>[...new Set(noRouteTemplates(v).match(/\{\w+\}|%[n1-9]/g)||[])].sort();
         assert.deepEqual(marks(value),marks(english[key]),lang+':'+key);
       }
     }

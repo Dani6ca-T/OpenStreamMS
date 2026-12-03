@@ -211,10 +211,12 @@ test('All 22 backend catalogs have exactly the English keys', () => {
 test('Backend catalogs have matching placeholders', () => {
     // Cada placeholder una vez: una traducción puede repetir {0} (string.Format lo admite).
     const placeholders = value => [...new Set([...value.matchAll(/\{(\w+)\}/g)].map(m => m[1]))].sort();
+    // Plantillas de ruta como /{id}: segmentos de URL citados en prosa, no placeholders de formato.
+    const noRouteTemplates = value => value.replace(/\/\{[A-Za-z_][A-Za-z0-9_]*\}/g, '');
     for (const [lang, table] of Object.entries(backendCatalogs)) {
         for (const [key, value] of Object.entries(table)) {
-            const ph = placeholders(value);
-            const enPh = placeholders(backendCatalogs.en[key]);
+            const ph = placeholders(noRouteTemplates(value));
+            const enPh = placeholders(noRouteTemplates(backendCatalogs.en[key]));
             assert.deepEqual(ph, enPh, lang + ':' + key + ' placeholder mismatch');
         }
     }
