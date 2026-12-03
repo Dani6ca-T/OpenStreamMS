@@ -622,14 +622,35 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
             throw new InvalidOperationException(RequestCulture.T("error.request"));
 
         var user = ResolveUser(session);
-        var rdpId = RdpSessionCreator.Reconnect(user, session.RdpSessionId, width, height,
-                                                frameRate, session.RdpColorDepth, out int clientPid,
+        uint rdpId;
+        int clientPid;
+        BeginRdpReconnect(id);   // desconectada a propósito: la vigilancia de RDP no la toca
+        try
+        {
+            rdpId = RdpSessionCreator.Reconnect(user, session.RdpSessionId, width, height,
+                                                frameRate, session.RdpColorDepth, out clientPid,
                                                 preferMstsc: !string.Equals(_defaultConfig.RdpClient, "freerdp", StringComparison.OrdinalIgnoreCase),
                                                 remoteIdd: UsesRemoteIdd(session),
                                                 microphone: microphone,
                                                 display: DisplayOptions(session));
-        session.RdpSessionId = rdpId;
-        session.FreeRdpPid   = clientPid;
+        }
+        finally
+        {
+            EndRdpReconnect(id);
+        }
+        lock (session.LifecycleLock)
+        {
+            // Si llegó una parada mientras tanto, ella cierra la sesión de Windows: no se apunta
+            // la conexión nueva en una sesión que ya no está en marcha.
+            if (session.State != SessionState.Running)
+            {
+                Logger.Log($"[{session.Name}] Reconexión RDP terminada con la sesión ya en {session.State}; no se apunta.", id);
+                return;
+            }
+            session.RdpSessionId   = rdpId;
+            session.FreeRdpPid     = clientPid;
+            session.CurrentRdpLink = new RdpLink(width, height, frameRate, microphone);
+        }
         if (clientPid > 0) MuteRdpClientOnHost(session, clientPid);
         RdpSessionCreator.ApplyDisplayFrequency(rdpId, frameRate);
         Logger.Log($"[{session.Name}] Pantalla RDP: {width}x{height} @ {frameRate} fps" +
@@ -952,6 +973,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         StartLocalsAwaitingConsoleUser();
         ShutdownRight.EnsureConsoleUser();
         WatchComposites();
+        WatchDroppedRdp();
         try { EnsureHuds(); }
         catch (Exception ex) { Logger.Warning($"[HUD] {ex.Message}"); }
         foreach (var session in _sessions.Values.Where(s => s.State == SessionState.Running &&
@@ -1308,8 +1330,9 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 return;
             }
 
-            session.RdpSessionId = rdpId;
-            session.FreeRdpPid   = freeRdpPid;
+            session.RdpSessionId   = rdpId;
+            session.FreeRdpPid     = freeRdpPid;
+            session.CurrentRdpLink = new RdpLink(session.RdpWidth, session.RdpHeight, session.RdpFrameRate, null);
 
             // ── Audio: que el host no oiga la sesión ──────────────────────────
             // Con audio redirigido, el servidor RDP saca el audio de la sesión por

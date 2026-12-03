@@ -308,6 +308,16 @@ namespace OpenStreamMS.Core.Helpers
 
         const int WtsDisconnected = 4;
 
+        /// <summary>
+        /// Sesiones de Windows sin cliente conectado (WTSDisconnected): la sesión y sus procesos
+        /// siguen vivos, pero no tiene pantalla que capturar.
+        /// </summary>
+        public static HashSet<uint> DisconnectedSessions() =>
+            EnumerateSessions(logSessions: false)
+                .Where(s => s.State == WtsDisconnected && s.SessionId > 0)
+                .Select(s => (uint)s.SessionId)
+                .ToHashSet();
+
         // Códigos de salida de wfreerdp: (clase << 16) | código, de include/freerdp/error.h
         // (clase 1 = ERRINFO del servidor, clase 2 = ERRCONNECT del cliente).
         /// <summary>ERRINFO_RPC_INITIATED_DISCONNECT (0x10001): el servidor cortó la conexión.</summary>

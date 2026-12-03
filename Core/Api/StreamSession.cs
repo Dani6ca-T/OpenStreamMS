@@ -234,6 +234,11 @@ public class StreamSession
     public int          SunshinePid     { get; set; }
     internal int        FreeRdpPid      { get; set; }   // no expuesto en la API ni persistido
     /// <summary>
+    /// Con qué se conectó la sesión RDP la última vez (la propia, la de un puesto o la del hueco
+    /// de una compuesta): si la conexión se cae, se vuelve a conectar igual. No persistido.
+    /// </summary>
+    internal RdpLink?   CurrentRdpLink  { get; set; }
+    /// <summary>
     /// Número de la última orden de ciclo de vida (iniciar, detener, reiniciar). Un arranque en
     /// curso que ya no lleva el número vigente se abandona: otra orden lo ha sustituido.
     /// </summary>
