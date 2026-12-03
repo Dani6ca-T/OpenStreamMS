@@ -113,8 +113,5 @@
   "ext.catalogNotFound": "該目錄不在清單中。",
   "ext.catalogEntryMissing": "目錄中已不再列出 {0}。",
   "ext.invalidPackage": "套件不是有效的擴充功能：{0}",
-  "ext.noManifest": "套件中沒有 {0}。",
- "app.webView2Unavailable": "WebView2 無法使用；正在預設瀏覽器中開啟控制面板：{0}",
- "app.externalOpenFailed": "無法開啟 {0}：{1}",
- "app.themeApplyFailed": "無法套用視窗主題：{0}"
+  "ext.noManifest": "套件中沒有 {0}。"
 }

@@ -113,8 +113,5 @@
   "ext.catalogNotFound": "Този каталог не е в списъка.",
   "ext.catalogEntryMissing": "Каталогът вече не съдържа {0}.",
   "ext.invalidPackage": "Пакетът не е валидно разширение: {0}",
-  "ext.noManifest": "Пакетът няма {0}.",
-  "app.webView2Unavailable": "WebView2 не е наличен; панелът ще се отвори в браузъра по подразбиране: {0}",
-  "app.externalOpenFailed": "Неуспешно отваряне на {0}: {1}",
-  "app.themeApplyFailed": "Неуспешно прилагане на темата на прозореца: {0}"
+  "ext.noManifest": "Пакетът няма {0}."
 }

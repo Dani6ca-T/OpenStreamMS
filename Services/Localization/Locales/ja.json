@@ -113,8 +113,5 @@
   "ext.catalogNotFound": "そのカタログは一覧にありません。",
   "ext.catalogEntryMissing": "カタログに {0} が含まれなくなりました。",
   "ext.invalidPackage": "パッケージは有効な拡張機能ではありません: {0}",
-  "ext.noManifest": "パッケージに {0} がありません。",
-  "app.webView2Unavailable": "WebView2 を利用できません。既定のブラウザーでパネルを開きます: {0}",
-  "app.externalOpenFailed": "{0} を開けませんでした: {1}",
-  "app.themeApplyFailed": "ウィンドウのテーマを適用できませんでした: {0}"
+  "ext.noManifest": "パッケージに {0} がありません。"
 }

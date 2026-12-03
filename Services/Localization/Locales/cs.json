@@ -113,8 +113,5 @@
   "ext.catalogNotFound": "Tento katalog v seznamu není.",
   "ext.catalogEntryMissing": "Katalog už neuvádí {0}.",
   "ext.invalidPackage": "Balíček není platné rozšíření: {0}",
-  "ext.noManifest": "Balíček neobsahuje {0}.",
-  "app.webView2Unavailable": "WebView2 není k dispozici; panel se otevře ve výchozím prohlížeči: {0}",
-  "app.externalOpenFailed": "Nepodařilo se otevřít {0}: {1}",
-  "app.themeApplyFailed": "Nepodařilo se použít motiv okna: {0}"
+  "ext.noManifest": "Balíček neobsahuje {0}."
 }

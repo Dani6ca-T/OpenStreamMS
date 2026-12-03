@@ -113,8 +113,5 @@
   "ext.catalogNotFound": "Ez a katalógus nem szerepel a listában.",
   "ext.catalogEntryMissing": "A katalógus már nem tartalmazza ezt: {0}.",
   "ext.invalidPackage": "A csomag nem érvényes bővítmény: {0}",
-  "ext.noManifest": "A csomagban nincs {0}.",
-  "app.webView2Unavailable": "A WebView2 nem érhető el; a panel megnyitása az alapértelmezett böngészőben: {0}",
-  "app.externalOpenFailed": "Nem sikerült megnyitni: {0}. Hiba: {1}",
-  "app.themeApplyFailed": "Nem sikerült alkalmazni az ablak témáját: {0}"
+  "ext.noManifest": "A csomagban nincs {0}."
 }

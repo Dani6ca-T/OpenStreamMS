@@ -113,8 +113,5 @@
   "ext.catalogNotFound": "Dieser Katalog ist nicht in der Liste.",
   "ext.catalogEntryMissing": "Der Katalog führt {0} nicht mehr.",
   "ext.invalidPackage": "Das Paket ist keine gültige Erweiterung: {0}",
-  "ext.noManifest": "Das Paket enthält kein {0}.",
-  "app.webView2Unavailable": "WebView2 ist nicht verfügbar; das Bedienfeld wird im Standardbrowser geöffnet: {0}",
-  "app.externalOpenFailed": "{0} konnte nicht geöffnet werden: {1}",
-  "app.themeApplyFailed": "Das Fensterthema konnte nicht angewendet werden: {0}"
+  "ext.noManifest": "Das Paket enthält kein {0}."
 }

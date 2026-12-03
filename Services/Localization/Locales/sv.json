@@ -113,8 +113,5 @@
   "ext.catalogNotFound": "Den katalogen finns inte i listan.",
   "ext.catalogEntryMissing": "Katalogen listar inte längre {0}.",
   "ext.invalidPackage": "Paketet är inte ett giltigt tillägg: {0}",
-  "ext.noManifest": "Paketet saknar {0}.",
-  "app.webView2Unavailable": "WebView2 är inte tillgängligt; panelen öppnas i standardwebbläsaren: {0}",
-  "app.externalOpenFailed": "Det gick inte att öppna {0}: {1}",
-  "app.themeApplyFailed": "Det gick inte att använda fönstrets tema: {0}"
+  "ext.noManifest": "Paketet saknar {0}."
 }
