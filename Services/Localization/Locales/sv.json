@@ -93,7 +93,7 @@
   "error.compositeMember": "'{0}' kan inte ingå i en sammansatt session: den måste vara en RDP-session med RemoteIdd-fångst.",
   "error.compositeMissing": "En av den sammansatta sessionens sessioner finns inte längre. Redigera den.",
   "error.compositeBusy": "'{0}' ingår redan i den sammansatta sessionen '{1}'.",
-  "error.compositeSeat": "'{0}' används av en lokal plats.",
+  "error.compositeSeat": "'{0}' används av en lokal arbetsstation.",
   "error.compositeStreaming": "'{0}' har en ansluten klient. Koppla från den först.",
   "error.compositeMemberStart": "'{0}' startade inte i tid.",
   "error.compositeMemberDelete": "'{0}' ingår i den sammansatta sessionen '{1}'. Ta bort den därifrån innan du raderar den.",

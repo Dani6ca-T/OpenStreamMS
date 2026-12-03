@@ -93,7 +93,7 @@
   "error.compositeMember": "'{0}' kann nicht in eine kombinierte Sitzung: es muss eine RDP-Sitzung mit RemoteIdd-Erfassung sein.",
   "error.compositeMissing": "Eine der Sitzungen der Kombination existiert nicht mehr. Bearbeite sie.",
   "error.compositeBusy": "'{0}' ist bereits in der kombinierten Sitzung '{1}'.",
-  "error.compositeSeat": "'{0}' wird von einem lokalen Platz verwendet.",
+  "error.compositeSeat": "'{0}' wird von einem lokalen Arbeitsplatz verwendet.",
   "error.compositeStreaming": "Mit '{0}' ist ein Client verbunden. Trenne ihn zuerst.",
   "error.compositeMemberStart": "'{0}' ist nicht rechtzeitig gestartet.",
   "error.compositeMemberDelete": "'{0}' ist in der kombinierten Sitzung '{1}'. Entferne sie dort, bevor du sie löschst.",

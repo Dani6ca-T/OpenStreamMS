@@ -93,7 +93,7 @@
   "error.compositeMember": "'{0}' nemůže být ve složené relaci: musí to být relace RDP se snímáním RemoteIdd.",
   "error.compositeMissing": "Jedna z relací složené relace už neexistuje. Upravte ji.",
   "error.compositeBusy": "'{0}' už je ve složené relaci '{1}'.",
-  "error.compositeSeat": "'{0}' používá místní pracoviště.",
+  "error.compositeSeat": "Místní pracovní místo používá '{0}'.",
   "error.compositeStreaming": "'{0}' má připojeného klienta. Nejprve ho odpojte.",
   "error.compositeMemberStart": "'{0}' se nespustila včas.",
   "error.compositeMemberDelete": "'{0}' je ve složené relaci '{1}'. Před smazáním ji odtud odeberte.",

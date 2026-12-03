@@ -93,7 +93,7 @@
   "error.compositeMember": "'{0}' không thể nằm trong phiên ghép: phải là phiên RDP dùng chụp RemoteIdd.",
   "error.compositeMissing": "Một trong các phiên của phiên ghép không còn tồn tại. Hãy chỉnh sửa nó.",
   "error.compositeBusy": "'{0}' đã nằm trong phiên ghép '{1}'.",
-  "error.compositeSeat": "'{0}' đang được một chỗ ngồi cục bộ sử dụng.",
+  "error.compositeSeat": "'{0}' đang được một máy trạm cục bộ sử dụng.",
   "error.compositeStreaming": "'{0}' có một máy khách đang kết nối. Hãy ngắt kết nối trước.",
   "error.compositeMemberStart": "'{0}' không khởi động kịp.",
   "error.compositeMemberDelete": "'{0}' nằm trong phiên ghép '{1}'. Hãy gỡ nó ra trước khi xóa.",
