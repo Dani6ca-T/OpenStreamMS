@@ -1810,6 +1810,9 @@ async function loadNetworkInfo() {
   return networkInfo;
 }
 
+const WEBRTC_TV_CLIENT_URL = 'https://github.com/OpenstreamCo/Monlight-Tizen-WebRtc-Client/releases/latest';
+const WEBRTC_WEB_CLIENT_URL = 'https://openstreamco.github.io/moonlight-webrtc-web/';
+
 async function renderConnectInfo(s) {
   const box = byId('connect-info');
   box.innerHTML = '';
@@ -1817,10 +1820,10 @@ async function renderConnectInfo(s) {
   if (sunmgrSessionId !== s.id) return;   // se cerró o se abrió otra mientras tanto
   const addresses = info && info.addresses && info.addresses.length ? info.addresses : [location.hostname];
   const ip = addresses[0];
-  const row = (icon, title, how, addr) => `
+  const row = (icon, title, how, addr, extra = '') => `
     <div class="connect-row">
       <span class="connect-icon">${uiIcon(icon)}</span>
-      <div class="connect-text"><strong>${esc(title)}</strong><div class="hint">${esc(how)}</div></div>
+      <div class="connect-text"><strong>${esc(title)}</strong><div class="hint">${esc(how)}</div>${extra}</div>
       <button type="button" class="connect-addr" onclick="copyText(this.dataset.addr)" data-addr="${esc(addr)}"
               title="${esc(t('ux.copy'))}">${esc(addr)}</button>
     </div>`;
@@ -1828,9 +1831,16 @@ async function renderConnectInfo(s) {
   if (s.streamProtocol !== 'WebRtc')
     rows.push(row('moon', t('ux.connect.moonlight'), t('ux.connect.moonlightHow'),
                   s.sunshineStreamPort === 47989 ? ip : `${ip}:${s.sunshineStreamPort}`));
-  if (s.streamProtocol !== 'Moonlight')
+  if (s.streamProtocol !== 'Moonlight') {
+    // Los clientes WebRTC: la app de la TV (wgt de la última release) y el cliente web publicado.
+    const apps = `
+      <div class="hint connect-apps">${esc(t('ux.connect.webrtcGet'))}
+        <a href="${WEBRTC_TV_CLIENT_URL}" target="_blank" rel="noopener">${esc(t('ux.connect.webrtcTv'))}</a> ·
+        <a href="${WEBRTC_WEB_CLIENT_URL}" target="_blank" rel="noopener">${esc(t('ux.connect.webrtcWeb'))}</a>
+      </div>`;
     rows.push(row('web', t('ux.connect.webrtc'), t('ux.connect.webrtcHow'),
-                  s.webRtcPort === 8000 ? ip : `${ip}:${s.webRtcPort}`));
+                  s.webRtcPort === 8000 ? ip : `${ip}:${s.webRtcPort}`, apps));
+  }
   const others = addresses.slice(1);
   box.innerHTML = `
     <h4 class="dep-log-label">${esc(t('ux.connect.addTitle'))}</h4>

@@ -73,6 +73,8 @@ Each session serves Moonlight apps, Samsung TVs running Moonlight WebRTC, or bot
 
 Then add the PC in Moonlight (or on your TV) — **Connect** in the dashboard shows the name, addresses and ports to use.
 
+No client yet? Samsung TVs use [Moonlight WebRTC for Tizen](https://github.com/OpenstreamCo/Monlight-Tizen-WebRtc-Client/releases/latest), and any PC with Chrome or Edge can play in the browser with [Moonlight WebRTC Web](https://openstreamco.github.io/moonlight-webrtc-web/). Both need the session's protocol set to WebRTC or both, the default for new sessions.
+
 > [!IMPORTANT]
 > **Several sessions at once.** Officially, several Windows sessions at the same time are only supported on **Windows Server with the Remote Desktop Session Host role and RDS user CALs**.
 > OpenStreamMS does **not** install or configure anything to allow several sessions on Windows Home or Pro (it used to install TermWrap; it no longer does). If you use a third-party tool for that, it is **your decision and your responsibility**: it may not be permitted by the Windows license terms.
@@ -239,7 +241,7 @@ Sessions run the Sunshine in `Sunshine\` (or the one set in `SunshineExePath`). 
 | Protocol | Clients | Ports opened in the firewall |
 |---|---|---|
 | **Moonlight** | Moonlight apps | TCP+UDP `port-5 .. port+21` (HTTPS, HTTP, video/control/audio, RTSP) |
-| **WebRTC** | Samsung TVs with Moonlight WebRTC | TCP `WebRtcPort`, UDP 8000 (TV discovery) and UDP `WebRtcMediaPortMin..Max` |
+| **WebRTC** | Samsung TVs with [Moonlight WebRTC](https://github.com/OpenstreamCo/Monlight-Tizen-WebRtc-Client) and browsers with [Moonlight WebRTC Web](https://github.com/OpenstreamCo/moonlight-webrtc-web) | TCP `WebRtcPort`, UDP 8000 (TV discovery) and UDP `WebRtcMediaPortMin..Max` |
 | **Both** (default for new sessions) | Both | All of the above |
 
 `PUT /api/sessions/{id}/protocol` changes it live: OpenStreamMS

@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' n’a pas démarré à temps.",
   "error.compositeMemberDelete": "'{0}' fait partie de la session composée '{1}'. Retirez-la avant de la supprimer.",
   "error.compositeInUse": "'{0}' fait partie d’une session composée en cours.",
+  "error.userInUse": "'{0}' est déjà en cours avec cet utilisateur Windows. Deux sessions avec le même utilisateur partageraient la même session Windows, et arrêter l'une fermerait les deux. Utilisez un autre utilisateur ou une session isolée.",
   "ext.busy": "Une autre opération sur les extensions est en cours. Attendez qu'elle se termine.",
   "ext.notFound": "L'extension '{0}' n'est pas installée.",
   "ext.invalidSource": "'{0}' n'est pas un lien GitHub valide.",

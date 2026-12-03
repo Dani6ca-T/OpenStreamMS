@@ -26,6 +26,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test installer locale generator
+        shell: pwsh
+        run: node tests/installer-generator.test.cjs
+
+      - name: Verify generated installer catalogs
+        shell: pwsh
+        run: |
+          python tools/generate-installer-locales.py
+          if ($LASTEXITCODE -ne 0) { throw 'Installer locale generator failed' }
+          git diff --exit-code -- Core/Installer
+          if ($LASTEXITCODE -ne 0) { throw 'Generated installer files are stale; run python tools/generate-installer-locales.py' }
+          $unexpected = git status --porcelain --untracked-files=all -- Core/Installer
+          if ($LASTEXITCODE -ne 0) { throw 'git status failed' }
+          if ($unexpected) { Write-Host $unexpected; throw 'Unexpected untracked or modified installer files' }
+
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'

@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' não arrancou a tempo.",
   "error.compositeMemberDelete": "'{0}' está na sessão composta '{1}'. Retire-a de lá antes de a eliminar.",
   "error.compositeInUse": "'{0}' está numa sessão composta em execução.",
+  "error.userInUse": "'{0}' já está em execução com este utilizador do Windows. Duas sessões com o mesmo utilizador partilhariam a mesma sessão do Windows e parar uma fecharia as duas. Use outro utilizador ou uma sessão isolada.",
   "ext.busy": "Está em curso outra operação de extensões. Aguarde que termine.",
   "ext.notFound": "A extensão '{0}' não está instalada.",
   "ext.invalidSource": "'{0}' não é uma ligação do GitHub válida.",

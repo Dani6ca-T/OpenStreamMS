@@ -493,6 +493,10 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
             // Dos Sunshine activos no pueden compartir puertos: el segundo no arrancaría bien.
             EnsurePortsAvailable(session, ActiveSessions());
 
+            // Ni el mismo usuario de Windows: compartirían su sesión de Windows.
+            if (FindSameWindowsUser(session, ActiveSessions(), Environment.MachineName) is { } same)
+                throw new InvalidOperationException(RequestCulture.T("error.userInUse", same.Name));
+
             session.State        = SessionState.Starting;
             session.ErrorMessage = null;
             generation = Interlocked.Increment(ref session.LifecycleGeneration);
@@ -946,6 +950,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
     public void MonitorAll()
     {
         StartLocalsAwaitingConsoleUser();
+        ShutdownRight.EnsureConsoleUser();
         WatchComposites();
         try { EnsureHuds(); }
         catch (Exception ex) { Logger.Warning($"[HUD] {ex.Message}"); }
@@ -1622,6 +1627,31 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         var problem = SunshinePorts.Validate(session) ?? SunshinePorts.FindConflict(session, others);
         if (problem is not null)
             throw new InvalidOperationException(problem);
+    }
+
+    /// <summary>
+    /// Usuario de Windows con el que se inicia la sesión, normalizado (<c>.\USUARIO</c> para las
+    /// cuentas locales); null en la sesión local, que usa el de la consola, y sin usuario.
+    /// </summary>
+    internal static string? WindowsUserKey(StreamSession s, string machineName)
+    {
+        if (s.Local) return null;
+        if (s.Isolated) return $".\\{s.GetIsolatedUser()}".ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(s.Username)) return null;
+        var domain = (s.Domain ?? "").Trim();
+        if (domain is "" or "." || domain.Equals(machineName, StringComparison.OrdinalIgnoreCase)) domain = ".";
+        return $"{domain}\\{s.Username.Trim()}".ToUpperInvariant();
+    }
+
+    /// <summary>
+    /// Otra sesión de <paramref name="others"/> con el mismo usuario de Windows. Al arrancar, la
+    /// sesión RDP que ya tiene ese usuario se reutiliza: las dos acabarían en la misma sesión de
+    /// Windows y parar cualquiera de ellas cerraría las dos (issue #80).
+    /// </summary>
+    internal static StreamSession? FindSameWindowsUser(StreamSession session, IEnumerable<StreamSession> others, string machineName)
+    {
+        var key = WindowsUserKey(session, machineName);
+        return key is null ? null : others.FirstOrDefault(o => o.Id != session.Id && WindowsUserKey(o, machineName) == key);
     }
 
     private static string PortSignature(StreamSession s) =>

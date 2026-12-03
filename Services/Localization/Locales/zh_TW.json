@@ -98,6 +98,7 @@
   "error.compositeMemberStart": "'{0}' 未能及時啟動。",
   "error.compositeMemberDelete": "'{0}' 在組合工作階段 '{1}' 中。刪除前請先將其移出。",
   "error.compositeInUse": "'{0}' 在一個執行中的組合工作階段中。",
+  "error.userInUse": "'{0}' 已使用此 Windows 使用者執行中。同一使用者的兩個工作階段會共用一個 Windows 工作階段，停止其中一個會同時關閉兩個。請使用其他使用者或獨立工作階段。",
   "ext.busy": "另一項擴充功能作業正在進行中。請等待其完成。",
   "ext.notFound": "擴充功能「{0}」未安裝。",
   "ext.invalidSource": "「{0}」不是有效的 GitHub 連結。",
