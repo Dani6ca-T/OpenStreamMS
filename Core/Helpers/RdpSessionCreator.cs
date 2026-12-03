@@ -266,8 +266,12 @@ namespace OpenStreamMS.Core.Helpers
                     Thread.Sleep(50);
 
                 // Con otra sesión del mismo usuario abierta (la de consola), "una sesión por
-                // usuario" podría devolverle esa en vez de la desconectada.
-                using var secondSession = AllowSecondSessionIfNeeded(user, sessionId);
+                // usuario" podría devolverle esa en vez de la desconectada. Si no la hay, hace
+                // falta lo contrario: con "una sesión por usuario" a 0 (lo dejan así algunos
+                // parches de multi-RDP), Windows abría otra sesión vacía y la buena se quedaba
+                // desconectada con sus programas.
+                using var sessionRule = AllowSecondSessionIfNeeded(user, sessionId)
+                                        ?? SingleSessionPerUser.ReturnToOwnSession();
 
                 uint id;
                 if (preferMstsc)

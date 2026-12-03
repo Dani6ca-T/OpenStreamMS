@@ -35,6 +35,28 @@ internal static class SingleSessionPerUser
 
     private static readonly object _lock = new();
     private static int _holders;
+    /// <summary>Valor puesto mientras hay <see cref="_holders"/>: 0 (<see cref="Suspend"/>) o 1 (<see cref="ReturnToOwnSession"/>).</summary>
+    private static int _heldValue;
+
+    /// <summary>
+    /// Al volver a conectar una sesión desconectada: con el valor a 0, Windows no la devuelve y
+    /// abre otra sesión vacía para el mismo usuario (la buena se queda desconectada, con sus
+    /// programas). Se pone a 1 solo mientras se conecta y vuelve al valor que había al liberar el
+    /// resultado. No hace nada si ya está a 1 (o sin valor, que Windows trata como 1).
+    /// </summary>
+    public static IDisposable ReturnToOwnSession()
+    {
+        lock (_lock)
+        {
+            if (ForcedByPolicy() is 0)
+            {
+                Logger.Warning($"[RDP] Una directiva fuerza {Name}=0 (HKLM\\{PolicyKey}): al reconectar, Windows " +
+                               "puede abrir otra sesión para el usuario en vez de devolverle la suya.");
+                return Released.Instance;
+            }
+            return Hold(1, "mientras se reconecta la sesión del usuario");
+        }
+    }
 
     /// <summary>
     /// Permite una segunda sesión del mismo usuario hasta que se libere el resultado. No hace
@@ -54,17 +76,28 @@ internal static class SingleSessionPerUser
                 return Released.Instance;
             }
 
-            if (_holders == 0)
-            {
-                int current = ReadCurrent();
-                if (current == 0) return Released.Instance;
-                if (!Save(current)) return Released.Instance;   // sin anotarlo no se toca
-                if (!Write(0)) { DeleteSaved(); return Released.Instance; }
-                Logger.Log($"[RDP] {Name}: {Describe(current)} → 0 mientras se conecta la segunda sesión del usuario.");
-            }
-            _holders++;
-            return new Holder();
+            return Hold(0, "mientras se conecta la segunda sesión del usuario");
         }
+    }
+
+    /// <summary>Pone <paramref name="value"/> hasta que se libere el resultado (con <see cref="_lock"/> tomado).</summary>
+    private static IDisposable Hold(int value, string why)
+    {
+        if (_holders > 0)
+        {
+            if (_heldValue == value) { _holders++; return new Holder(); }
+            // Las conexiones van de una en una (RdpSessionCreator.ConnectLock): no debería pasar.
+            Logger.Warning($"[RDP] {Name} ya está a {_heldValue} para otra conexión; no se cambia a {value}.");
+            return Released.Instance;
+        }
+        int current = ReadCurrent();
+        if (current == value || (value == 1 && current == Missing)) return Released.Instance;
+        if (!Save(current)) return Released.Instance;   // sin anotarlo no se toca
+        if (!Write(value)) { DeleteSaved(); return Released.Instance; }
+        Logger.Log($"[RDP] {Name}: {Describe(current)} → {value} {why}.");
+        _heldValue = value;
+        _holders = 1;
+        return new Holder();
     }
 
     /// <summary>
