@@ -100,6 +100,8 @@ public record CreateSessionRequest(
     int RdpDisplayScale = 100,
     /// <summary>Ritmo de composición de la sesión RDP: Smooth (más fluido) o Efficient (menos CPU/GPU).</summary>
     RdpCompositionMode RdpComposition = RdpCompositionMode.Smooth,
+    /// <summary>Hz de la pantalla RemoteIdd: 1, 2 o 4 veces los fps de la sesión. Por defecto 1.</summary>
+    int RdpRefreshMultiplier = 1,
     /// <summary>Mando que emula Sunshine: "auto" (según el mando del cliente), "x360" o "ds4". Null = ds4.</summary>
     string? GamepadType = null,
     /// <summary>Permitir apagar y reiniciar el PC desde la sesión (HUD y apps Reboot / Power Off de Moonlight).</summary>
@@ -163,6 +165,8 @@ public record UpdateSessionConfigRequest(
     int RdpDisplayScale = 100,
     /// <summary>Ritmo de composición de la sesión RDP: Smooth o Efficient.</summary>
     RdpCompositionMode RdpComposition = RdpCompositionMode.Smooth,
+    /// <summary>Hz de la pantalla RemoteIdd: 1, 2 o 4 veces los fps de la sesión.</summary>
+    int RdpRefreshMultiplier = 1,
     /// <summary>
     /// Con la sesión iniciada: true = detenerla, aplicar los cambios y volver a iniciarla (el panel
     /// lo pide antes de confirmarlo el usuario). false = error si la sesión está iniciada.
@@ -276,6 +280,8 @@ public record SessionResponse(
     int          RdpDisplayScale = 100,
     /// <summary>Ritmo de composición de la sesión RDP.</summary>
     RdpCompositionMode RdpComposition = RdpCompositionMode.Smooth,
+    /// <summary>Hz de la pantalla RemoteIdd respecto a los fps de la sesión (1, 2 o 4).</summary>
+    int          RdpRefreshMultiplier = 1,
     /// <summary>Paso del arranque en el que falló (user, rdp, profile, unlock, sunshine); null si no hay error.</summary>
     string?      FailedPhase = null,
     /// <summary>Mandos físicos asignados a la sesión.</summary>
@@ -668,6 +674,7 @@ public static class SessionEndpoints
                                  reuseIsolatedUser: req.ReuseIsolatedUser,
                                  rdpDisplayScale: req.RdpDisplayScale,
                                  rdpComposition: req.RdpComposition,
+                                 rdpRefreshMultiplier: req.RdpRefreshMultiplier,
                                  gamepadType: req.GamepadType,
                                  allowPower: req.AllowPower);
         }
@@ -834,6 +841,7 @@ public static class SessionEndpoints
                                            webRtcMediaPortMax: req.WebRtcMediaPortMax,
                                            rdpDisplayScale: req.RdpDisplayScale,
                                            rdpComposition: req.RdpComposition,
+                                           rdpRefreshMultiplier: req.RdpRefreshMultiplier,
                                            restartIfActive: req.RestartIfActive,
                                            reuseIsolatedUser: req.ReuseIsolatedUser,
                                            gamepadType: req.GamepadType,
@@ -1098,7 +1106,7 @@ public static class SessionEndpoints
         s.ClientsMoonlight, s.ClientsWebRtc,
         s.Isolated ? s.GetIsolatedUser() : null,
         StreamSessionService.SteamLoginState(s),
-        s.RdpDisplayScale, s.RdpComposition,
+        s.RdpDisplayScale, s.RdpComposition, s.RdpRefreshMultiplier,
         s.ErrorMessage is null ? null : s.FailedPhase,
         s.Gamepads.Select(g => new SessionGamepadDto(g.UsbPort, g.Label,
             OpenStreamMS.Core.Helpers.DeviceTopology.IsAssignedDevicePresent(g.UsbPort))).ToList(),

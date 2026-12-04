@@ -171,7 +171,8 @@ namespace OpenStreamMS.Core.Helpers
                     return (uint)existing;
                 }
 
-                if (remoteIdd) ApplyRemoteIddMode(rdpWidth, rdpHeight, rdpFrameRate, display.Scale);
+                if (remoteIdd)
+                    display = display with { RemoteIddHz = ApplyRemoteIddMode(rdpWidth, rdpHeight, rdpFrameRate, display) };
 
                 // Si el usuario ya tiene otra sesión (la de consola), con "una sesión por usuario"
                 // termsrv le devolvería esa: se permite la segunda solo mientras se conecta.
@@ -255,7 +256,8 @@ namespace OpenStreamMS.Core.Helpers
 
             lock (ConnectLock)
             {
-                if (remoteIdd) ApplyRemoteIddMode(rdpWidth, rdpHeight, rdpFrameRate, display.Scale);
+                if (remoteIdd)
+                    display = display with { RemoteIddHz = ApplyRemoteIddMode(rdpWidth, rdpHeight, rdpFrameRate, display) };
 
                 if (!WTSDisconnectSession(IntPtr.Zero, (int)sessionId, true))
                     Logger.Warning($"[RDP] WTSDisconnectSession({sessionId}) falló: {Marshal.GetLastWin32Error()}");
@@ -496,7 +498,7 @@ namespace OpenStreamMS.Core.Helpers
             rdpColorDepth = NormalizeColorDepth(rdpColorDepth);
 
             // Aplicar politicas ANTES de lanzar FreeRDP — termsrv las lee al aceptar la conexion.
-            ApplyFrameRatePolicy(rdpFrameRate, display.Composition);
+            ApplyFrameRatePolicy(rdpFrameRate, display.Composition, display.RemoteIddHz);
             ApplyGpuCapturePolicy();
             ApplyBetterRdpPolicy();
             ApplyDisplayRefreshRateRegistry(rdpFrameRate);
@@ -641,7 +643,7 @@ namespace OpenStreamMS.Core.Helpers
             rdpColorDepth = NormalizeColorDepth(rdpColorDepth);
 
             // Politicas ANTES de conectar — termsrv las lee al aceptar la conexion.
-            ApplyFrameRatePolicy(rdpFrameRate, display.Composition);
+            ApplyFrameRatePolicy(rdpFrameRate, display.Composition, display.RemoteIddHz);
             ApplyGpuCapturePolicy();
             ApplyBetterRdpPolicy();
             ApplyAvcPolicy();
@@ -821,9 +823,9 @@ namespace OpenStreamMS.Core.Helpers
         /// ~1 de cada 10 frames y los tirones eran peores. Ver CompositionIntervalMs.
         /// </para>
         /// </summary>
-        static void ApplyFrameRatePolicy(int frameRate, RdpCompositionMode mode)
+        static void ApplyFrameRatePolicy(int frameRate, RdpCompositionMode mode, int remoteIddHz = 0)
         {
-            var frameIntervalMs = CompositionIntervalMs(frameRate, mode);
+            var frameIntervalMs = CompositionIntervalMs(frameRate, mode, remoteIddHz);
             var compositionHz   = 1000 / frameIntervalMs;
 
             var entries = new (string Path, string Name, int Value, RegistryValueKind Kind)[]
@@ -849,7 +851,8 @@ namespace OpenStreamMS.Core.Helpers
             foreach (var (path, name, value, kind) in entries)
                 WriteRegistry(path, name, value, kind);
 
-            Logger.Log($"[RDP] FrameRate={frameRate} fps | interval={frameIntervalMs} ms (composicion {compositionHz} Hz, {mode})");
+            Logger.Log($"[RDP] FrameRate={frameRate} fps | interval={frameIntervalMs} ms (composicion {compositionHz} Hz, {mode}" +
+                       (remoteIddHz > frameRate ? $", pantalla RemoteIdd a {remoteIddHz} Hz)" : ")"));
         }
 
         /// <summary>
@@ -885,6 +888,20 @@ namespace OpenStreamMS.Core.Helpers
             return Math.Max(4, 1000 / (4 * frameRate));
         }
 
+        /// <summary>
+        /// Como <see cref="CompositionIntervalMs(int, RdpCompositionMode)"/>, pero sin quedarse por
+        /// debajo de la pantalla RemoteIdd cuando va más rápida que los fps (multiplicador 2 o 4): si
+        /// la composición fuera más lenta que la pantalla, los refrescos de más no traerían nada
+        /// nuevo. Con la pantalla a los fps (multiplicador 1) no cambia nada.
+        /// </summary>
+        internal static int CompositionIntervalMs(int frameRate, RdpCompositionMode mode, int remoteIddHz)
+        {
+            int interval = CompositionIntervalMs(frameRate, mode);
+            if (remoteIddHz <= NormalizeFrameRate(frameRate))
+                return interval;
+            return Math.Max(2, Math.Min(interval, 1000 / remoteIddHz));
+        }
+
         const string RdpTcpKey = @"SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp";
 
         /// <summary>
@@ -892,17 +909,49 @@ namespace OpenStreamMS.Core.Helpers
         /// los lee al crear el dispositivo de la sesion, antes de anunciar el monitor, y los mete en
         /// su lista de modos: asi admite cualquier resolucion, no solo las de su lista fija (un modo
         /// que el monitor no anuncia hace que Windows corte la conexion, motivo 17). RDP no
-        /// transmite los Hz del cliente: los Hz de la pantalla son los fps de la sesion.
+        /// transmite los Hz del cliente: los Hz de la pantalla son los fps de la sesion por el
+        /// multiplicador de la sesion (<see cref="RemoteIddRefreshHz"/>). Devuelve esos Hz.
         /// </summary>
-        static void ApplyRemoteIddMode(int width, int height, int frameRate, int scale)
+        static int ApplyRemoteIddMode(int width, int height, int frameRate, RdpDisplayOptions display)
         {
-            int hz = NormalizeFrameRate(frameRate);
-            scale = RdpDisplayScales.Normalize(scale);
+            int fps = NormalizeFrameRate(frameRate);
+            int multiplier = RdpRefreshMultipliers.Normalize(display.RefreshMultiplier);
+            int hz = RemoteIddRefreshHz(fps, multiplier, height, Environment.OSVersion.Version.Build);
+            int scale = RdpDisplayScales.Normalize(display.Scale);
             WriteRegistry(RdpTcpKey, "OsmsSeatWidth",    width,  RegistryValueKind.DWord);
             WriteRegistry(RdpTcpKey, "OsmsSeatHeight",   height, RegistryValueKind.DWord);
             WriteRegistry(RdpTcpKey, "OsmsRefreshHz",    hz,     RegistryValueKind.DWord);
             WriteRegistry(RdpTcpKey, "OsmsScalePercent", scale,  RegistryValueKind.DWord);
-            Logger.Log($"[RDP] RemoteIdd: {width}x{height} @ {hz} Hz, escala {scale} %.");
+            Logger.Log($"[RDP] RemoteIdd: {width}x{height} @ {hz} Hz" +
+                       (multiplier > 1 ? $" ({fps} fps x{multiplier}{(hz < fps * multiplier ? ", rebajado por el límite de Windows" : "")})" : "") +
+                       $", escala {scale} %.");
+            return hz;
+        }
+
+        /// <summary>
+        /// Build de Windows 11 24H2. Antes, IddCx rechaza los modos con más de 1 MHz de frecuencia
+        /// horizontal (Hz por líneas; RemoteIdd no tiene borrado, así que las líneas son el alto).
+        /// Dato de Vibepollo (virtual_display_refresh_policy.h); no lo hemos medido nosotros.
+        /// </summary>
+        const int IddCxNoHSyncLimitBuild = 26100;
+
+        /// <summary>
+        /// Hz de la pantalla RemoteIdd: los fps de la sesión por el multiplicador, sin pasar de lo
+        /// que Windows compone en una sesión RDP (<see cref="MaxFrameRate"/>) ni, antes de 24H2, del
+        /// límite de 1 MHz de IddCx. Si el múltiplo no cabe, se baja al siguiente (4 → 2 → 1): un
+        /// múltiplo exacto de los fps da a cada fotograma el mismo número de refrescos, y una
+        /// frecuencia cualquiera por debajo del tope los alternaría. Con multiplicador 1, los fps.
+        /// </summary>
+        internal static int RemoteIddRefreshHz(int frameRate, int multiplier, int height, int windowsBuild)
+        {
+            int fps = NormalizeFrameRate(frameRate);
+            int max = MaxFrameRate;
+            if (windowsBuild < IddCxNoHSyncLimitBuild && height > 0)
+                max = Math.Min(max, 1_000_000 / height);
+            for (int m = RdpRefreshMultipliers.Normalize(multiplier); m > 1; m /= 2)
+                if (fps * m <= max)
+                    return fps * m;
+            return fps;
         }
 
         /// <summary>
@@ -1594,8 +1643,8 @@ $dmVerify.dmSize = [System.Runtime.InteropServices.Marshal]::SizeOf($dmVerify)
                 : domain.Trim();
 
         /// <summary>
-        /// Tope de fps de la sesión (y de Hz de RemoteIdd, que son los mismos). Windows no compone
-        /// una sesión RDP por debajo de 2 ms (<see cref="CompositionIntervalMs"/>): 500 es lo más
+        /// Tope de fps de la sesión y de Hz de RemoteIdd. Windows no compone una sesión RDP por
+        /// debajo de 2 ms (<see cref="CompositionIntervalMs(int, RdpCompositionMode)"/>): 500 es lo más
         /// que puede llegar a salir.
         /// </summary>
         internal const int MaxFrameRate = 500;

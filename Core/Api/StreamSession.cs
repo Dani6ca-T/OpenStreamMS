@@ -40,9 +40,33 @@ public enum RdpCompositionMode
 
 /// <summary>Ajustes de la pantalla de una sesión RDP que se aplican al conectar.</summary>
 /// <param name="Scale">Escala en % (ver <see cref="RdpDisplayScales"/>).</param>
-public sealed record RdpDisplayOptions(int Scale = 100, RdpCompositionMode Composition = RdpCompositionMode.Smooth)
+/// <param name="RefreshMultiplier">
+/// Hz de la pantalla RemoteIdd respecto a los fps de la sesión (ver <see cref="RdpRefreshMultipliers"/>).
+/// </param>
+public sealed record RdpDisplayOptions(int Scale = 100, RdpCompositionMode Composition = RdpCompositionMode.Smooth,
+                                       int RefreshMultiplier = 1)
 {
     public static readonly RdpDisplayOptions Default = new();
+
+    /// <summary>
+    /// Hz con los que se acaba de preparar la pantalla RemoteIdd de esta conexión; 0 sin RemoteIdd.
+    /// Lo pone RdpSessionCreator al conectar para que la composición no se quede por debajo.
+    /// </summary>
+    public int RemoteIddHz { get; init; }
+}
+
+/// <summary>
+/// Hz de la pantalla RemoteIdd respecto a los fps de la sesión. Con la pantalla más rápida que el
+/// stream, cada fotograma del juego (también los de la generación de fotogramas) sale en el
+/// siguiente refresco, que llega antes, y Sunshine sigue enviando los fps del cliente.
+/// </summary>
+public static class RdpRefreshMultipliers
+{
+    public static readonly int[] Values = [1, 2, 4];
+
+    /// <summary>El multiplicador admitido más cercano por abajo; 0 o negativo = 1.</summary>
+    public static int Normalize(int multiplier) =>
+        Values.Where(v => v <= multiplier).DefaultIfEmpty(1).Max();
 }
 
 /// <summary>Escalas de pantalla que ofrece Windows (las de Configuración → Pantalla).</summary>
@@ -116,6 +140,8 @@ public class StreamSession
     public int          RdpDisplayScale { get; set; } = 100;
     /// <summary>Ritmo de composición de la sesión RDP.</summary>
     public RdpCompositionMode RdpComposition { get; set; } = RdpCompositionMode.Smooth;
+    /// <summary>Hz de la pantalla RemoteIdd: 1, 2 o 4 veces los fps. Ver RdpRefreshMultipliers.</summary>
+    public int          RdpRefreshMultiplier { get; set; } = 1;
     /// <summary>
     /// Si true, la sesión se lanza automáticamente cuando el servicio arranca o reinicia.
     /// </summary>

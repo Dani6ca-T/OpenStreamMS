@@ -566,6 +566,7 @@ function openNewModal(reuseUser) {
   byId('sess-bpp').value        = '32';
   byId('sess-scale').value      = '100';
   byId('sess-composition').value = 'Smooth';
+  byId('sess-refresh-mult').value = '1';
   byId('sess-port').value       = 47989;
   byId('sess-advanced').open    = false;
   setResPreset(1920, 1080);
@@ -618,6 +619,7 @@ function openEditModal(id) {
   byId('sess-bpp').value          = String(s.rdpColorDepth || 32);
   byId('sess-scale').value        = String(s.rdpDisplayScale || 100);
   byId('sess-composition').value  = s.rdpComposition || 'Smooth';
+  byId('sess-refresh-mult').value = String(s.rdpRefreshMultiplier || 1);
   byId('sess-port').value         = s.sunshineStreamPort;
   byId('sess-exe').value          = s.sunshineExePath || '';
   byId('sess-sunshine-name').value = s.sunshineName || '';
@@ -717,6 +719,7 @@ async function submitSession(e) {
       rdpColorDepth:      parseInt(byId('sess-bpp').value, 10) || 32,
       rdpDisplayScale:    parseInt(byId('sess-scale').value, 10) || 100,
       rdpComposition:     byId('sess-composition').value || 'Smooth',
+      rdpRefreshMultiplier: parseInt(byId('sess-refresh-mult').value, 10) || 1,
       sunshineStreamPort: port,
       useStreamProfile:   !local && byId('sess-profile').checked,
       sunshineName:       byId('sess-sunshine-name').value.trim() || null,

@@ -65,6 +65,7 @@ public partial class StreamSessionService
                                 bool local = false, string? reuseIsolatedUser = null,
                                 int rdpDisplayScale = 100,
                                 RdpCompositionMode rdpComposition = RdpCompositionMode.Smooth,
+                                int rdpRefreshMultiplier = 1,
                                 string? gamepadType = null,
                                 bool allowPower = false)
     {
@@ -106,6 +107,7 @@ public partial class StreamSessionService
             RdpColorDepth      = NormalizeRdpColorDepth(rdpColorDepth),
             RdpDisplayScale    = RdpDisplayScales.Normalize(rdpDisplayScale),
             RdpComposition     = rdpComposition,
+            RdpRefreshMultiplier = RdpRefreshMultipliers.Normalize(rdpRefreshMultiplier),
             Enabled            = enabled,
             UseStreamProfile   = useStreamProfile && !local,
             SunshineStreamPort = sunshineStreamPort > 0 ? sunshineStreamPort : 47989,
@@ -309,6 +311,7 @@ public partial class StreamSessionService
                                       int webRtcPort = 0, int webRtcMediaPortMin = 0, int webRtcMediaPortMax = 0,
                                       int rdpDisplayScale = 100,
                                       RdpCompositionMode rdpComposition = RdpCompositionMode.Smooth,
+                                      int rdpRefreshMultiplier = 1,
                                       bool restartIfActive = false,
                                       string? reuseIsolatedUser = null,
                                       string? gamepadType = null,
@@ -389,6 +392,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         session.RdpColorDepth      = NormalizeRdpColorDepth(rdpColorDepth);
         session.RdpDisplayScale    = RdpDisplayScales.Normalize(rdpDisplayScale);
         session.RdpComposition     = rdpComposition;
+        session.RdpRefreshMultiplier = RdpRefreshMultipliers.Normalize(rdpRefreshMultiplier);
         session.SunshineStreamPort = sunshineStreamPort > 0 ? sunshineStreamPort : 47989;
         session.UseStreamProfile   = useStreamProfile;
         session.SunshineName       = NullIfBlank(sunshineName);
@@ -1062,6 +1066,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 IsolatedUsername: s.IsolatedUsername,
                 RdpDisplayScale: s.RdpDisplayScale,
                 RdpComposition: s.RdpComposition,
+                RdpRefreshMultiplier: s.RdpRefreshMultiplier,
                 Composite: s.Composite,
                 CompositeInput: s.CompositeInput,
                 GamepadType: s.GamepadType,
@@ -1139,6 +1144,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                     RdpColorDepth      = NormalizeRdpColorDepth(d.RdpColorDepth),
                     RdpDisplayScale    = RdpDisplayScales.Normalize(d.RdpDisplayScale),
                     RdpComposition     = d.RdpComposition ?? RdpCompositionMode.Smooth,
+                    RdpRefreshMultiplier = RdpRefreshMultipliers.Normalize(d.RdpRefreshMultiplier),
                     Enabled            = d.Enabled,
                     CreatedAt          = d.CreatedAt,
                     UseStreamProfile   = d.UseStreamProfile,
@@ -1835,7 +1841,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
     }
 
     private static RdpDisplayOptions DisplayOptions(StreamSession session) =>
-        new(session.RdpDisplayScale, session.RdpComposition);
+        new(session.RdpDisplayScale, session.RdpComposition, session.RdpRefreshMultiplier);
 
     private static int NormalizeRdpFrameRate(int frameRate) =>
         Math.Clamp(frameRate > 0 ? frameRate : 60, 1, RdpSessionCreator.MaxFrameRate);
@@ -2231,6 +2237,8 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         int      RdpDisplayScale = 100,
         /// <summary>Ritmo de composición. Null en sesiones anteriores = Smooth.</summary>
         RdpCompositionMode? RdpComposition = null,
+        /// <summary>Hz de RemoteIdd respecto a los fps. Las sesiones anteriores no lo traen: 1.</summary>
+        int      RdpRefreshMultiplier = 1,
         /// <summary>Huecos de una sesión compuesta. Null en las sesiones normales.</summary>
         List<CompositeSlot>? Composite = null,
         /// <summary>Sesión del teclado, el ratón y el audio de una compuesta.</summary>
