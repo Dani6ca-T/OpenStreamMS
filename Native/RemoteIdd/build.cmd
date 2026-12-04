@@ -6,7 +6,7 @@
 ::   2) compila y ejecuta RemoteIddPerf.exe: rendimiento entre procesos en la GPU real
 ::      (se salta con la variable RIDD_NOPERF=1, p. ej. en una máquina sin GPU)
 ::   2b) compila y prueba el proveedor de protocolo (OsmsRdsProvider.dll)
-::   3) compila RemoteIdd.dll (IddCx 1.4, UMDF 2.31) y sella + valida RemoteIdd.inf
+::   3) compila RemoteIdd.dll (cabeceras IddCx 1.10, carga desde 1.4; UMDF 2.31) y sella + valida RemoteIdd.inf
 :: No firma ni instala nada.
 setlocal
 set OUT=%~1
@@ -52,32 +52,34 @@ cl /nologo /utf-8 /O2 /W4 /WX /EHsc /std:c++17 /MT /GS /guard:cf /DUNICODE /D_UN
 del /q "%OUT%\OsmsRdsProvider.lib" "%OUT%\OsmsRdsProvider.exp" 2>nul
 
 :: ---- 2) WDK NuGet (una sola vez, ~110 MB) ----
-if not exist "%WINC%\um\iddcx\1.4\IddCx.h" (
+if not exist "%WINC%\um\iddcx\1.10\IddCx.h" (
     echo Descargando Microsoft.Windows.WDK.x64 %WDKVER%...
     if not exist "%WDKCACHE%" mkdir "%WDKCACHE%"
     curl.exe -fsSL -o "%WDKCACHE%\wdk.nupkg" "https://api.nuget.org/v3-flatcontainer/microsoft.windows.wdk.x64/%WDKVER%/microsoft.windows.wdk.x64.%WDKVER%.nupkg" || exit /b 1
     tar.exe -xf "%WDKCACHE%\wdk.nupkg" -C "%WDKCACHE%" c || exit /b 1
     del /q "%WDKCACHE%\wdk.nupkg"
 )
-if not exist "%WINC%\um\iddcx\1.4\IddCx.h" (
-    echo ERROR: el paquete del WDK no trae IddCx 1.4.
+if not exist "%WINC%\um\iddcx\1.10\IddCx.h" (
+    echo ERROR: el paquete del WDK no trae IddCx 1.10.
     exit /b 1
 )
 
 :: ---- 3) driver ----
 :: C4324 sale de las cabeceras de WDF (wdfrequest.h), no del código del driver.
+:: Cabeceras de IddCx 1.10 (HDR) con mínimo 1.4: carga igual en Windows 10, y las funciones
+:: nuevas solo se usan si IDD_IS_FUNCTION_AVAILABLE dice que existen.
 cl /nologo /utf-8 /c /O2 /W4 /WX /wd4324 /EHsc /std:c++17 /MT /GS /guard:cf /Zi /Fo"%OBJ%\\" /Fd"%OBJ%\\" ^
   /DUNICODE /D_UNICODE /D_WINDLL /DWIN32_LEAN_AND_MEAN ^
   /DUMDF_VERSION_MAJOR=2 /DUMDF_VERSION_MINOR=31 /DUMDF_USING_NTSTATUS ^
-  /DIDDCX_VERSION_MAJOR=1 /DIDDCX_VERSION_MINOR=4 /DIDDCX_MINIMUM_VERSION_REQUIRED=4 ^
-  /I"%WINC%\um\iddcx\1.4" /I"%W%\Include\wdf\umdf\2.31" /I"%WINC%\um" /I"%WINC%\shared" ^
+  /DIDDCX_VERSION_MAJOR=1 /DIDDCX_VERSION_MINOR=10 /DIDDCX_MINIMUM_VERSION_REQUIRED=4 ^
+  /I"%WINC%\um\iddcx\1.10" /I"%W%\Include\wdf\umdf\2.31" /I"%WINC%\um" /I"%WINC%\shared" ^
   "%~dp0Driver.cpp" || exit /b 1
 :: FramePublisher no es código UMDF: sin UMDF_USING_NTSTATUS (ocultaría los STATUS_* de winnt.h).
 cl /nologo /utf-8 /c /O2 /W4 /WX /EHsc /std:c++17 /MT /GS /guard:cf /Zi /Fo"%OBJ%\\" /Fd"%OBJ%\\" ^
   /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN "%~dp0FramePublisher.cpp" || exit /b 1
 link /nologo /DLL /OUT:"%OUT%\RemoteIdd.dll" /PDB:"%OUT%\RemoteIdd.pdb" /DEBUG /INCREMENTAL:NO /GUARD:CF ^
   /NODEFAULTLIB:kernel32.lib "%OBJ%\Driver.obj" "%OBJ%\FramePublisher.obj" ^
-  "%W%\Lib\wdf\umdf\x64\2.31\WdfDriverStubUm.lib" "%WLIB%\iddcx\1.4\iddcxstub.lib" ^
+  "%W%\Lib\wdf\umdf\x64\2.31\WdfDriverStubUm.lib" "%WLIB%\iddcx\1.10\iddcxstub.lib" ^
   OneCoreUAP.lib d3d11.lib dxgi.lib avrt.lib ntdll.lib || exit /b 1
 del /q "%OUT%\RemoteIdd.lib" "%OUT%\RemoteIdd.exp" 2>nul
 
