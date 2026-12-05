@@ -723,6 +723,8 @@ public sealed class ExtensionManager
     async Task<ExtensionUpdateStatus> CheckForUpdateQuietlyAsync(InstalledExtension e, CancellationToken ct)
     {
         var s = e.Source;
+        // Subida como .zip: no hay de dónde sacar otra versión (ni se pregunta a GitHub).
+        if (s.IsLocal) return new(e.Id, s.VersionLabel, null, null, DateTime.UtcNow, null);
         var repo = s.Repository;
         if (e.CatalogUrl is not null)
         {

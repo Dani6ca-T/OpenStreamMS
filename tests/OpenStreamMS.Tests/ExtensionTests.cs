@@ -574,6 +574,8 @@ public class ExtensionManagerTests : IDisposable
         var again = await PreviewZip(m, LocalZip(top), "demo-2.zip");
         Assert.False(again.ReplacesOtherSource);
         Assert.Equal(sha[..7], again.InstalledVersion);
+        var status = Assert.Single(await m.GetUpdateStatusAsync(refresh: true));
+        Assert.Equal(((bool?)null, (string?)null), (status.UpdateAvailable, status.Error));
 
         Assert.Empty(gh.Requests);   // nada sale a GitHub
     }
