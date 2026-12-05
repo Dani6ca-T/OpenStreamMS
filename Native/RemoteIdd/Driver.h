@@ -76,15 +76,21 @@ namespace osms::ridd
         bool m_reportFailed = false;
         UINT m_framePixels = 0;
         UINT m_frameBytes = 0;
+        void LogStatsIfDue();
 
         IDDCX_SWAPCHAIN m_swapChain;
         Microsoft::WRL::ComPtr<ID3D11Device> m_device;
         HANDLE m_newFrameEvent = nullptr;   // lo señala IddCx cuando hay buffer nuevo
         HANDLE m_thread = nullptr;
         HANDLE m_terminate = nullptr;       // manual-reset, para parar el hilo
+        HANDLE m_graceTimer = nullptr;      // espera mínima de un frame guardado (RunCore)
 
         // Copia cada frame a la textura compartida y lo publica (SharedFrame.h).
         FramePublisher m_publisher;
+
+        // Ventana de 5 s de los contadores del publicador (ver LogStatsIfDue).
+        ULONGLONG m_statsStart = 0;
+        UINT m_statsWindows = 0;
     };
 
     // === Callbacks del framework / IddCx (implementados en Driver.cpp) ===
