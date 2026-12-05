@@ -71,6 +71,11 @@ namespace osms::ridd
         void NoteSurface(IDXGIResource* surface, UINT colorSpace, UINT sdrWhiteLevel);
         UINT m_lastFormat = 0;
         UINT m_lastColorSpace = ~0u;
+        // HDR (IddCx 1.10): estadísticas de cada frame, obligatorias para el swapchain.
+        void ReportFrame(UINT frameNumber, UINT64 acquireQpc, UINT64 sendStart, UINT64 sendStop);
+        bool m_reportFailed = false;
+        UINT m_framePixels = 0;
+        UINT m_frameBytes = 0;
 
         IDDCX_SWAPCHAIN m_swapChain;
         Microsoft::WRL::ComPtr<ID3D11Device> m_device;
