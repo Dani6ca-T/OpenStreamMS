@@ -102,12 +102,32 @@ public static partial class DeviceTopology
     /// asignado antes de que tuvieran puerto propio (heredaban el de la radio): reservarlo para un
     /// puesto se llevaría todo lo que cuelga de ahí, con la radio todos los aparatos Bluetooth.
     /// </summary>
-    public static bool IsHubOrRadioPort(string usbPort) =>
-        !IsBluetoothPort(usbPort) &&
-        GamepadSessionIsolation.Cm.DeviceIds("USB")
-            .FirstOrDefault(id => !id.Contains("&MI_", StringComparison.OrdinalIgnoreCase) &&
-                                  string.Equals(LocationPath(id) ?? id, usbPort, StringComparison.OrdinalIgnoreCase)) is { } usb &&
-        IsHubOrRadio(usb);
+    public static bool IsHubOrRadioPort(string usbPort)
+    {
+        if (IsBluetoothPort(usbPort)) return false;
+        lock (_portsLock)
+        {
+            // Caché de 2 s, como IsPortPresent: el panel lo pregunta por cada dispositivo asignado.
+            if (_hubPortsAt < 0 || Environment.TickCount64 - _hubPortsAt > 2000)
+            {
+                _hubPorts = GamepadSessionIsolation.Cm.DeviceIds("USB")
+                    .Where(id => !id.Contains("&MI_", StringComparison.OrdinalIgnoreCase) && IsHubOrRadio(id))
+                    .Select(id => LocationPath(id) ?? id)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                _hubPortsAt = Environment.TickCount64;
+            }
+            return _hubPorts.Contains(usbPort);
+        }
+    }
+
+    private static HashSet<string> _hubPorts = new(StringComparer.OrdinalIgnoreCase);
+    private static long _hubPortsAt = -1;
+
+    /// <summary>
+    /// Para el panel: hay un dispositivo asignable en ese puerto. El de la radio Bluetooth o el de
+    /// un hub, asignados por una versión anterior, salen como desconectados: ya no les llega nada.
+    /// </summary>
+    public static bool IsAssignedDevicePresent(string usbPort) => IsPortPresent(usbPort) && !IsHubOrRadioPort(usbPort);
 
     /// <summary>Va dentro del equipo (DEVPKEY_Device_InLocalMachineContainer).</summary>
     private static bool IsInternal(string usb)

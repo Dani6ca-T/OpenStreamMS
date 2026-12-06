@@ -1101,7 +1101,7 @@ public static class SessionEndpoints
         s.RdpDisplayScale, s.RdpComposition,
         s.ErrorMessage is null ? null : s.FailedPhase,
         s.Gamepads.Select(g => new SessionGamepadDto(g.UsbPort, g.Label,
-            OpenStreamMS.Core.Helpers.DeviceTopology.IsPortPresent(g.UsbPort))).ToList(),
+            OpenStreamMS.Core.Helpers.DeviceTopology.IsAssignedDevicePresent(g.UsbPort))).ToList(),
         OpenStreamMS.Services.Gamepad.GamepadSessionIsolation.SessionJailSupported,
         s.Composite, s.CompositeInput, s.CompositeOf,
         StreamSession.NormalizeGamepadType(s.GamepadType) ?? "auto",

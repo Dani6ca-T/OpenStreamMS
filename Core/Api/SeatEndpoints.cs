@@ -142,7 +142,7 @@ public static class SeatEndpoints
         s.Monitor is { } m ? new SeatMonitorDto(m.DevicePath, m.FriendlyName, m.Width, m.Height, m.RefreshHz, m.Area) : null,
         s.AudioOutId, s.AudioOutName,
         s.Devices.Select(d => new SeatDeviceDto(d.Kind, d.UsbPort, d.Label,
-            OpenStreamMS.Core.Helpers.DeviceTopology.IsPortPresent(d.UsbPort),
+            OpenStreamMS.Core.Helpers.DeviceTopology.IsAssignedDevicePresent(d.UsbPort),
             d.Kind == SeatDeviceKind.Other ? SeatDeviceAccess.SystemOpenedKind(d.UsbPort) : null)).ToList(),
         s.SessionId, s.AutoStart, s.ExclusiveSession,
         s.State.ToString(), s.StatusDetail, s.ErrorMessage,
