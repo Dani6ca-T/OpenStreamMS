@@ -1026,9 +1026,21 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     /// </summary>
     private static List<string> WithHidHideChildren(IEnumerable<string> controllers) =>
         controllers
-            .SelectMany(id => SameUsbDevice(id).Where(n => Cm.IsHidHideClass(n) && !HasKeyboardOrMouse(n)).Prepend(id))
+            .SelectMany(id => SameUsbDevice(id).Where(n => Cm.IsHidHideClass(n) && !HasKeyboardOrMouse(n)).Prepend(id)
+                                               .Concat(XInputNodeAbove(id)))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
+
+    /// <summary>
+    /// El servicio Bluetooth de un mando Xbox, que es el que lleva xinputhid: XInput lo abre a él y
+    /// no a la colección (ver <see cref="XboxBluetooth.XInputHidNode"/>). Sin su jail, la consola
+    /// seguiría leyendo por XInput un mando dado a otra sesión. Ocultarlo no toca sus colecciones.
+    /// </summary>
+    private static IEnumerable<string> XInputNodeAbove(string controller) =>
+        DeviceTopology.IsBluetooth(controller) &&
+        XboxBluetooth.XInputHidNode(controller, Cm.Parent, Cm.UpperFilters) is { } node &&
+        !node.Equals(controller, StringComparison.OrdinalIgnoreCase) && Cm.IsHidHideClass(node)
+            ? [node] : [];
 
     /// <summary>
     /// Nodos del mismo aparato que el mando: los de su USB físico o, si es Bluetooth, los de su
@@ -1187,7 +1199,7 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
         {
             if (!_xboxBluetoothChecked.Add(id)) continue;
             if (!id.StartsWith(@"HID\", StringComparison.OrdinalIgnoreCase) || !DeviceTopology.IsBluetooth(id)) continue;
-            if (!Cm.IsGameController(id) || !XboxBluetooth.HasXInputHid(Cm.UpperFilters(id))) continue;
+            if (!Cm.IsGameController(id) || XboxBluetooth.XInputHidNode(id, Cm.Parent, Cm.UpperFilters) is null) continue;
             if (DeviceTopology.UsbPortOf(id) is not { } port || _xboxBluetooth.ContainsKey(port)) continue;
             if (XboxBluetooth.VendorProduct(id) is not (XboxBluetooth.MicrosoftVendor, _))
             {

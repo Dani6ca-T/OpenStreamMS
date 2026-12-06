@@ -21,9 +21,33 @@ internal static partial class XboxBluetooth
     /// <summary>Xbox Series X|S por Bluetooth LE: trae el botón Compartir, aparte del Back.</summary>
     public const ushort SeriesBle = 0x0B13;
 
-    /// <summary>xinputhid está en la pila de la colección: XInput solo lo ve en la consola.</summary>
+    /// <summary>xinputhid está entre los filtros del nodo: XInput solo lo ve en la consola.</summary>
     public static bool HasXInputHid(IEnumerable<string> upperFilters) =>
         upperFilters.Any(f => f.Equals("xinputhid", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// Nodo que lleva xinputhid de una colección HID de mando, o null. Con Bluetooth, xinputhid.inf
+    /// lo pone en el servicio HID del aparato (<c>BTHENUM\{00001124…}</c> o
+    /// <c>BTHLEDevice\{00001812…}</c>), no en la colección; por cable (GIP), en la propia colección.
+    /// XInput abre ese nodo: es el que hay que ocultar para que la consola deje de leer el mando.
+    /// Sube desde la colección solo por los nodos Bluetooth del aparato, nunca hasta la radio.
+    /// </summary>
+    internal static string? XInputHidNode(string collection, Func<string, string?> parentOf,
+                                          Func<string, IEnumerable<string>> upperFilters)
+    {
+        bool first = true;
+        for (string? id = collection; id is not null; id = parentOf(id), first = false)
+        {
+            if (!first && !IsBluetoothDeviceNode(id)) return null;
+            if (HasXInputHid(upperFilters(id))) return id;
+        }
+        return null;
+    }
+
+    private static bool IsBluetoothDeviceNode(string id) =>
+        id.StartsWith(@"BTHENUM\", StringComparison.OrdinalIgnoreCase) ||
+        id.StartsWith(@"BTHLE\", StringComparison.OrdinalIgnoreCase) ||
+        id.StartsWith(@"BTHLEDEVICE\", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Fabricante y producto del id de una colección HID Bluetooth: <c>…_VID&amp;0002045E_PID&amp;0B13…</c>

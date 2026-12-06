@@ -146,7 +146,9 @@ Ahora cada aparato Bluetooth tiene su dirección como puerto: `BLUETOOTH(E4:17:D
 ### Mandos Xbox por Bluetooth
 
 XInput lee los Xbox por Bluetooth (One S, Elite 2, Series) a través de `xinputhid`, el filtro
-que Windows pone sobre su colección HID, y `xinputhid` solo atiende a la sesión de consola: desde
+que Windows pone sobre el servicio HID del aparato (`BTHENUM\{00001124…}` en Bluetooth clásico,
+`BTHLEDevice\{00001812…}` en LE; por cable, sobre la colección `HID\VID_045E&PID_02FF&IG_00`;
+ver `C:\Windows\INF\xinputhid.inf`), y `xinputhid` solo atiende a la sesión de consola: desde
 un puesto o una sesión de stream contesta ERROR_DEVICE_NOT_CONNECTED aunque el dispositivo se abra
 (lo mismo que se vio con el perfil Xbox de OsmsPad). DirectInput, SDL y Steam Input sí lo leen.
 
@@ -155,6 +157,10 @@ un puesto o una sesión de stream contesta ERROR_DEVICE_NOT_CONNECTED aunque el 
   `instancia!4294967295`) y `XboxBluetoothBridge` lee su colección HID y lo entrega a la sesión
   destino como un X360 de ViGEmBus, como `PadCapture` con los mandos USB. La vibración vuelve al
   mando (informe 0x03). Si también se viera en la sesión, Steam y SDL contarían dos mandos.
+- El servicio HID que lleva `xinputhid` se oculta junto con las colecciones del mando y con el
+  mismo destino: XInput lo abre a él, y sin su jail la consola seguiría leyendo por XInput un
+  mando dado a otra sesión. Al cambiar de destino se reinicia ese servicio (no la radio) para
+  cerrar lo que la consola tuviera abierto.
 - Formatos de los informes (0x01 de 16 bytes en el firmware 3.x, de más de 16 después; Guide en
   un 0x02 aparte en algunos firmwares; Compartir en el Series) sacados del driver HIDAPI de SDL.
   Los primeros informes se escriben en crudo en el log para poder revisar firmwares nuevos.
@@ -165,4 +171,5 @@ un puesto o una sesión de stream contesta ERROR_DEVICE_NOT_CONNECTED aunque el 
   puestos, aunque ninguno abre mandos. Si no se puede poner, los mandos vuelven al jail de su
   sesión, sin mando virtual.
 - Hace falta ViGEmBus; sin él se quedan con el jail normal y XInput no los ve fuera de la consola.
-- Pruebas: `tests/OpenStreamMS.Tests/XboxBluetoothReportTests.cs`. Sin probar con un mando real.
+- Pruebas: `tests/OpenStreamMS.Tests/XboxBluetoothReportTests.cs`. Sin probar con un mando real
+  (tampoco el reinicio del servicio Bluetooth del mando).

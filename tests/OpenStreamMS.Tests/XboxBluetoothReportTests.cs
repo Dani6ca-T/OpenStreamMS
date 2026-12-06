@@ -160,4 +160,53 @@ public class XboxBluetoothReportTests
         Assert.False(XboxBluetooth.HasXInputHid(["HidHide"]));
         Assert.False(XboxBluetooth.HasXInputHid([]));
     }
+
+    // Árboles como los que deja Windows (xinputhid.inf: Bth_Bus, Btle_Bus y GIP_Hid).
+    private const string ClassicCollection = @"HID\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002045E_PID&0B05\B&1&0&0000";
+    private const string ClassicService    = @"BTHENUM\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002045E_PID&0B05\A&1&0&E417D89795FA_C00000000";
+    private const string LeCollection      = @"HID\{00001812-0000-1000-8000-00805F9B34FB}_DEV_VID&02045E_PID&0B13_REV&0509_D4F575B39EFB&COL01\9&2&0&0000";
+    private const string LeService         = @"BTHLEDEVICE\{00001812-0000-1000-8000-00805F9B34FB}_DEV_VID&02045E_PID&0B13_REV&0509_D4F575B39EFB\8&3&0&001A";
+    private const string LeDevice          = @"BTHLE\DEV_D4F575B39EFB\7&4&0&D4F575B39EFB";
+    private const string GipCollection     = @"HID\VID_045E&PID_02FF&IG_00\9&5&0&0000";
+    private const string GipComposite      = @"USB\VID_045E&PID_0B12\3039363431313739383236353531";
+    private const string Radio             = @"USB\VID_8087&PID_0029\5&6&0&10";
+
+    private static readonly Dictionary<string, string> Parents = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [ClassicCollection] = ClassicService,
+        [ClassicService]    = @"BTH\MS_BTHBRB\9&7&0&1",
+        [@"BTH\MS_BTHBRB\9&7&0&1"] = Radio,
+        [LeCollection]      = LeService,
+        [LeService]         = LeDevice,
+        [LeDevice]          = @"BTH\MS_BTHLE\9&8&0&1",
+        [@"BTH\MS_BTHLE\9&8&0&1"] = Radio,
+        [GipCollection]     = GipComposite,
+    };
+
+    private static string? XInputHidNode(string collection, params string[] withXInputHid) =>
+        XboxBluetooth.XInputHidNode(collection, id => Parents.GetValueOrDefault(id),
+            id => withXInputHid.Contains(id, StringComparer.OrdinalIgnoreCase) ? ["xinputhid"] : []);
+
+    [Fact]
+    public void OverClassicBluetoothXInputHidIsOnTheHidService() =>
+        Assert.Equal(ClassicService, XInputHidNode(ClassicCollection, ClassicService));
+
+    [Fact]
+    public void OverBluetoothLeXInputHidIsOnTheHidService() =>
+        Assert.Equal(LeService, XInputHidNode(LeCollection, LeService));
+
+    [Fact]
+    public void ByCableXInputHidIsOnTheCollection() =>
+        Assert.Equal(GipCollection, XInputHidNode(GipCollection, GipCollection));
+
+    [Fact]
+    public void OtherBluetoothPadsHaveNoXInputHid() =>
+        Assert.Null(XInputHidNode(ClassicCollection));
+
+    [Fact]
+    public void TheSearchStopsBeforeTheRadio()
+    {
+        Assert.Null(XInputHidNode(ClassicCollection, Radio, @"BTH\MS_BTHBRB\9&7&0&1"));
+        Assert.Null(XInputHidNode(GipCollection, GipComposite));
+    }
 }
