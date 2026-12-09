@@ -44,16 +44,25 @@ public static class SunshinePorts
     public static PortRange MoonlightFirewallRange(int basePort) => new(basePort - 5, basePort + 21);
 
     /// <summary>Puertos que la sesión ocupa con sus protocolos activos.</summary>
-    public static IReadOnlyList<PortClaim> Claims(StreamSession s)
+    public static IReadOnlyList<PortClaim> Claims(StreamSession s) =>
+        Claims(s.SunshineStreamPort, s.MoonlightEnabled, s.WebRtcEnabled,
+               s.WebRtcPort, s.WebRtcMediaPortMin, s.WebRtcMediaPortMax);
+
+    /// <summary>
+    /// Lo mismo, pero con puertos sueltos: es lo que usa un proveedor de host para responder
+    /// "qué ocuparía una instancia con este puerto base" sin ver la <see cref="StreamSession"/>.
+    /// </summary>
+    public static IReadOnlyList<PortClaim> Claims(int basePort, bool moonlight, bool webrtc,
+                                                  int webrtcPort, int webrtcMediaPortMin, int webrtcMediaPortMax)
     {
-        var b = s.SunshineStreamPort;
+        var b = basePort;
         var claims = new List<PortClaim>
         {
             // El panel web escucha siempre, sea cual sea el protocolo.
             new("TCP", new(b + 1, b + 1), "panel web de Sunshine"),
         };
 
-        if (s.MoonlightEnabled)
+        if (moonlight)
         {
             claims.Add(new("TCP", new(b - 5, b - 5), "Moonlight HTTPS"));
             claims.Add(new("TCP", new(b, b),         "Moonlight HTTP"));
@@ -61,10 +70,10 @@ public static class SunshinePorts
             claims.Add(new("UDP", new(b + 9, b + 13),  "Moonlight vídeo/audio/control"));
         }
 
-        if (s.WebRtcEnabled)
+        if (webrtc)
         {
-            claims.Add(new("TCP", new(s.WebRtcPort, s.WebRtcPort), "señalización WebRTC"));
-            claims.Add(new("UDP", new(s.WebRtcMediaPortMin, s.WebRtcMediaPortMax), "media WebRTC"));
+            claims.Add(new("TCP", new(webrtcPort, webrtcPort), "señalización WebRTC"));
+            claims.Add(new("UDP", new(webrtcMediaPortMin, webrtcMediaPortMax), "media WebRTC"));
         }
 
         return claims;
