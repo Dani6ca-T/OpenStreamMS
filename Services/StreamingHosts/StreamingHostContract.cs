@@ -156,7 +156,12 @@ public sealed record StreamingHostProviderInfo
 /// </summary>
 public sealed record StreamingHostCapabilities
 {
-    /// <summary>Instancias simultáneas que soporta. 1 = host de un solo servidor.</summary>
+    /// <summary>
+    /// Instancias simultáneas que el proveedor mantiene por cada sesión de OpenStreamMS
+    /// (<see cref="StreamingHostInstanceContext.SessionId"/>, que el Core asocia a una sesión de
+    /// Windows). 1 = un host por sesión (Sunshine: un proceso por sesión); cuántas sesiones
+    /// simultáneas hay no lo limita este campo, lo decide el Core.
+    /// </summary>
     public int MaxInstances { get; init; } = 1;
 
     public StreamingHostProtocols Protocols { get; init; } = StreamingHostProtocols.Moonlight;
@@ -380,7 +385,17 @@ public sealed record StreamingHostInstanceContext
 
 public sealed record StreamingHostStopOptions
 {
+    /// <summary>Pide al host un cierre ordenado (volcado de estado) antes de matarlo.</summary>
     public bool Graceful { get; init; } = true;
+
+    /// <summary>
+    /// Presupuesto TOTAL de espera de la parada, incluido el tiempo que se espera el turno de la
+    /// sesión (otro Start o Stop en curso). Al agotarse, si el turno ya está tomado se pasa a kill
+    /// directo sin esperar más; si ni siquiera se obtuvo el turno, se devuelve
+    /// <see cref="StreamingHostErrorCode.Timeout"/> y el host se deja como estaba. El volcado de
+    /// estado y el kill posteriores son inmediatos y no esperan. Cero significa "no esperes": kill
+    /// inmediato si el turno está libre. Se recorta a 30 s; un valor negativo cuenta como cero.
+    /// </summary>
     public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(10);
 }
 

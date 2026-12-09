@@ -34,11 +34,11 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     public const string OptionAuthUser = "authUser";
     public const string OptionAuthPass = "authPass";
 
-    private sealed class Instance
+    internal sealed class Instance
     {
         public required StreamingHostInstanceContext Context { get; init; }
         public required SunshineManager Manager { get; init; }
-        public required StreamingHostCredentials Credentials { get; init; }
+        public required StreamingHostCredentials Credentials { get; set; }
         public ProcessIdentity? Process { get; set; }
         public DateTimeOffset? StartedAt { get; set; }
         public StreamingHostExitKind ExitKind { get; set; }
@@ -54,8 +54,13 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     private static readonly TimeSpan ReadinessFreshness = TimeSpan.FromSeconds(30);
 
     private readonly ConcurrentDictionary<Guid, Instance> _instances = new();
+    /// <summary>Un turno por sesión: dos StartAsync a la vez no pueden crear dos managers.</summary>
+    private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _startGates = new();
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(3) };
     private volatile bool _initialized;
+    private volatile bool _disposed;
+    /// <summary>Solo pruebas: managers construidos (debe ser 1 por sesión, también con carreras).</summary>
+    private int _createdInstances;
 
     public StreamingHostProviderInfo Info { get; } = new()
     {
@@ -71,6 +76,10 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
 
     public Task<StreamingHostResult> InitializeAsync(StreamingHostInitializeContext context, CancellationToken cancellationToken = default)
     {
+        if (_disposed)
+            return Task.FromResult(StreamingHostResult.Fail(
+                StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado."));
+
         _initialized = true;
         return Task.FromResult(StreamingHostResult.Ok());
     }
@@ -79,6 +88,8 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
         Task.FromResult(StreamingHostResult<StreamingHostCapabilities>.Ok(new StreamingHostCapabilities
         {
             // Una instancia de Sunshine por sesión de Windows: es el host, no el orquestador.
+            // MaxInstances cuenta instancias POR SESIÓN; el proveedor puede llevar tantas sesiones
+            // como abra el Core (su registro está indexado por SessionId, ver _instances).
             MaxInstances = 1,
             Protocols = StreamingHostProtocols.Both,
             PerInstanceConfiguration = true,
@@ -123,8 +134,38 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
         return Task.FromResult(StreamingHostResult<IReadOnlyList<StreamingHostPortClaim>>.Ok(claims));
     }
 
-    public Task<StreamingHostResult> StartAsync(StreamingHostInstanceContext instance, CancellationToken cancellationToken = default) =>
-        StartCoreAsync(instance, allowRestartRetry: true);
+    public async Task<StreamingHostResult> StartAsync(StreamingHostInstanceContext instance, CancellationToken cancellationToken = default)
+    {
+        if (_disposed)
+            return StreamingHostResult.Fail(StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado.");
+
+        // Dos StartAsync para la misma sesión (monitor + UI) no pueden crear dos managers ni lanzar
+        // dos sunshine.exe sobre los mismos puertos. El turno es por sesión, no global.
+        var gate = _startGates.GetOrAdd(instance.SessionId, _ => new SemaphoreSlim(1, 1));
+        try
+        {
+            await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            // El contrato no lanza por lo esperable: cancelar un arranque es un resultado, no un fallo.
+            return StreamingHostResult.Fail(StreamingHostErrorCode.Cancelled, "Arranque cancelado.");
+        }
+
+        try
+        {
+            // Revalidar dentro del turno: un DisposeAsync concurrente pudo entrar entre el filtro
+            // de arriba y la espera, y no queremos registrar un manager después de vaciar el mapa.
+            if (_disposed)
+                return StreamingHostResult.Fail(StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado.");
+
+            return await StartCoreAsync(instance, allowRestartRetry: true).ConfigureAwait(false);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
 
     private Task<StreamingHostResult> StartCoreAsync(StreamingHostInstanceContext instance, bool allowRestartRetry)
     {
@@ -142,10 +183,10 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
 
         var existing = _instances.TryGetValue(instance.SessionId, out var tracked) ? tracked : null;
 
-        // sunshine.conf solo se lee al arrancar: si cambió algo de lo que va en el fichero, el
-        // proceso vivo ya no representa esta configuración y hay que relanzarlo.
-        if (existing is not null &&
-            ConfigurationSignature(existing.Context.Configuration) != ConfigurationSignature(instance.Configuration))
+        // sunshine.conf solo se lee al arrancar, y la forma de lanzar (exe, sesión de Windows,
+        // SYSTEM, carpetas) tampoco se puede cambiar en caliente: si cambia cualquiera de las dos
+        // cosas, el proceso vivo ya no representa esta instancia y hay que relanzarlo.
+        if (existing is not null && IsStaleContext(existing.Context, instance))
         {
             try { existing.Manager.Stop(); } catch { }
             _instances.TryRemove(instance.SessionId, out _);
@@ -159,9 +200,27 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
         {
             var host = existing ?? CreateInstance(instance);
 
+            if (_disposed)
+            {
+                // El apagado entró mientras esperábamos el turno: no se lanza nada nuevo y se
+                // deshace el registro para no dejar un manager que DisposeAsync ya no verá.
+                _instances.TryRemove(instance.SessionId, out _);
+                return Task.FromResult(StreamingHostResult.Fail(
+                    StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado."));
+            }
+
             // EnsureRunning es idempotente y barato cuando el host vive: el monitor del Core lo
             // llama cada pocos segundos (ver SunshineManager.EnsureRunning).
             var result = host.Manager.EnsureRunning(instance.WindowsSessionId);
+
+            if (_disposed)
+            {
+                // Se lanzó justo cuando el proveedor se liberaba: el proceso es nuestro, se para.
+                try { host.Manager.Stop(graceful: false, timeout: TimeSpan.Zero); } catch { }
+                _instances.TryRemove(instance.SessionId, out _);
+                return Task.FromResult(StreamingHostResult.Fail(
+                    StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado."));
+            }
 
             switch (result.Status)
             {
@@ -220,6 +279,10 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     public Task<StreamingHostResult<StreamingHostInstanceStatus>> GetStatusAsync(
         Guid sessionId, CancellationToken cancellationToken = default)
     {
+        if (_disposed)
+            return Task.FromResult(StreamingHostResult<StreamingHostInstanceStatus>.Fail(
+                StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado."));
+
         if (!_instances.TryGetValue(sessionId, out var host))
             return Task.FromResult(StreamingHostResult<StreamingHostInstanceStatus>.Ok(
                 new StreamingHostInstanceStatus { SessionId = sessionId, State = StreamingHostRuntimeState.Stopped }));
@@ -245,17 +308,30 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
                 }));
             }
 
-            // El proceso ya no existe: o lo paramos nosotros o salió por su cuenta.
+            // El proceso ya no existe: o lo paramos nosotros o salió por su cuenta. Clasificar con
+            // el código de salida real evita marcar como caída un cierre pedido desde el panel
+            // (1115) o un reinicio (0), que es justo lo que StartAsync ya distingue.
+            // Si mientras tanto StartAsync ya lanzó OTRO proceso, este estado ya no es el actual:
+            // limpiarlo aquí borraría el proceso vivo del registro. Se reevalúa con el nuevo.
+            if (host.Process != identity)
+                return GetStatusAsync(sessionId, cancellationToken);
+
             host.Process = null;
             host.Reachable = false;
             if (host.ExitKind == StreamingHostExitKind.None)
             {
-                var fault = SunshineCrashDetector.TryFindRecentFault(
-                    host.Context.HostExecutablePath,
-                    identity.ProcessId,
-                    identity.StartedAt.ToLocalTime().DateTime);
-                host.LastFault = fault;
-                host.ExitKind = StreamingHostExitKind.Crash;
+                host.ExitKind = ClassifyExitKind(
+                    host.Manager.LastExitCode ?? host.Manager.TryReadExitCode(),
+                    DateTimeOffset.UtcNow - identity.StartedAt);
+                host.LastFault = host.ExitKind switch
+                {
+                    StreamingHostExitKind.UserQuit => "Sunshine se cerro desde su panel (exit 1115); no se relanza.",
+                    StreamingHostExitKind.UserRestart => "Sunshine pidio reiniciarse desde su panel (exit 0).",
+                    _ => SunshineCrashDetector.TryFindRecentFault(
+                        host.Context.HostExecutablePath,
+                        identity.ProcessId,
+                        identity.StartedAt.ToLocalTime().DateTime),
+                };
             }
         }
 
@@ -274,6 +350,10 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     public async Task<StreamingHostResult<StreamingHostReachability>> ProbeReadinessAsync(
         Guid sessionId, CancellationToken cancellationToken = default)
     {
+        if (_disposed)
+            return StreamingHostResult<StreamingHostReachability>.Fail(
+                StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado.");
+
         if (!_instances.TryGetValue(sessionId, out var host) ||
             host.Process is not { } identity || !IsSameProcessAlive(identity))
         {
@@ -288,7 +368,7 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
         var cfg = host.Context.Configuration;
         var result = cfg.Protocols.HasFlag(StreamingHostProtocols.Moonlight)
             ? await ProbeGameStreamAsync(host, cancellationToken).ConfigureAwait(false)
-            : ProbePanelTcp(host);
+            : ProbePanelUnverified(host);
 
         host.ProbedAt = DateTimeOffset.UtcNow;
         host.Reachable = result.Reachable;
@@ -311,7 +391,20 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     {
         var basePort = host.Context.Configuration.BasePort;
         var ownId = ReadOwnUniqueId(host);
-        var url = $"http://127.0.0.1:{basePort}/serverinfo?uniqueid={Uri.EscapeDataString(ownId ?? "osms-probe")}";
+        if (string.IsNullOrEmpty(ownId))
+        {
+            // Fail-closed: sin el uniqueid de ESTA instancia no se puede afirmar que el puerto sea
+            // suyo, y un puerto que contesta no es prueba de nada (otra instancia, otro proceso).
+            return new StreamingHostReachability
+            {
+                SessionId = host.Context.SessionId,
+                Reachable = false,
+                Detail = $"No se puede confirmar que el puerto {basePort} sea de esta instancia: " +
+                         "falta su uniqueid en sunshine_state.json.",
+            };
+        }
+
+        var url = $"http://127.0.0.1:{basePort}/serverinfo?uniqueid={Uri.EscapeDataString(ownId)}";
 
         try
         {
@@ -322,14 +415,14 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
             var state = Tag(xml, "state");
             var currentGame = Tag(xml, "currentgame");
 
-            if (!string.IsNullOrEmpty(ownId) && !string.IsNullOrEmpty(reportedId) &&
-                !string.Equals(ownId, reportedId, StringComparison.OrdinalIgnoreCase))
+            var identityProblem = ProbeIdentityProblem(ownId, reportedId);
+            if (identityProblem is not null)
             {
                 return new StreamingHostReachability
                 {
                     SessionId = host.Context.SessionId,
                     Reachable = false,
-                    Detail = $"El puerto {basePort} responde, pero con otro uniqueid ({reportedId}).",
+                    Detail = $"El puerto {basePort} responde, pero {identityProblem}",
                 };
             }
 
@@ -359,9 +452,27 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     }
 
     /// <summary>
-    /// Sin protocolo Moonlight no hay <c>serverinfo</c> que preguntar: lo único honesto que se puede
-    /// afirmar es que el panel escucha. <see cref="StreamingHostReachability.Streaming"/> queda en
-    /// false porque este modo no lo informa.
+    /// Sin protocolo Moonlight no hay <c>serverinfo</c> que preguntar y, por tanto, ningún id con el
+    /// que probar que el panel es de ESTA instancia. Se declara NO verificable (fail-closed) aunque
+    /// el puerto acepte TCP: el contrato reserva "reachable" para una comprobación concluyente.
+    /// </summary>
+    private static StreamingHostReachability ProbePanelUnverified(Instance host)
+    {
+        var tcp = ProbePanelTcp(host);
+        var panelPort = host.Context.Configuration.BasePort + 1;
+        return new StreamingHostReachability
+        {
+            SessionId = host.Context.SessionId,
+            Reachable = false,
+            Detail = tcp.Reachable
+                ? $"El puerto {panelPort} acepta conexiones, pero solo hay WebRTC: no hay uniqueid con el que verificar que sea esta instancia."
+                : tcp.Detail,
+        };
+    }
+
+    /// <summary>
+    /// Solo comprueba que el panel acepte TCP. No prueba identidad: no usar su resultado como
+    /// "reachable" del contrato.
     /// </summary>
     private static StreamingHostReachability ProbePanelTcp(Instance host)
     {
@@ -385,6 +496,21 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
         }
     }
 
+    /// <summary>
+    /// Decide si la respuesta del puerto es de ESTA instancia. Sin los dos identificadores no se
+    /// puede afirmar nada: se devuelve el motivo, nunca "vale".
+    /// </summary>
+    internal static string? ProbeIdentityProblem(string? ownId, string? reportedId)
+    {
+        if (string.IsNullOrEmpty(ownId))
+            return "no se pudo leer el uniqueid de esta instancia.";
+        if (string.IsNullOrEmpty(reportedId))
+            return "su respuesta no trae uniqueid, asi que no se puede confirmar que sea esta instancia.";
+        if (!string.Equals(ownId, reportedId, StringComparison.OrdinalIgnoreCase))
+            return $"con otro uniqueid ({reportedId}).";
+        return null;
+    }
+
     private static StreamingHostReachability Unreachable(Instance host, int port, string why) =>
         new()
         {
@@ -393,57 +519,147 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
             Detail = $"El panel del puerto {port} no responde: {why}.",
         };
 
-    public Task<StreamingHostResult> StopAsync(
+    public async Task<StreamingHostResult> StopAsync(
         Guid sessionId, StreamingHostStopOptions? options = null, CancellationToken cancellationToken = default)
     {
-        if (!_instances.TryGetValue(sessionId, out var host))
-            return Task.FromResult(StreamingHostResult.Ok());   // parar algo que no corre no es un error
+        if (_disposed)
+            return StreamingHostResult.Fail(
+                StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado.");
+
+        if (cancellationToken.IsCancellationRequested)
+            return StreamingHostResult.Fail(StreamingHostErrorCode.Cancelled, "Parada cancelada.");
+
+        var (graceful, timeout) = NormalizeStopOptions(options);
+        var gate = _startGates.GetOrAdd(sessionId, _ => new SemaphoreSlim(1, 1));
+        var budget = Stopwatch.StartNew();
+
+        // El stop comparte turno con StartAsync: si no, un lanzamiento en vuelo puede dejar el host
+        // vivo con el PID borrado (huérfano) o devolver "parado" un proceso que acaba de nacer.
+        // El Timeout del contrato es el presupuesto TOTAL, así que también acota esta espera:
+        // un StartAsync lento no puede convertir un Stop de 1 s en una espera de decenas de segundos.
+        bool entered;
+        try
+        {
+            entered = await gate.WaitAsync(timeout, cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return StreamingHostResult.Fail(StreamingHostErrorCode.Cancelled, "Parada cancelada.");
+        }
+
+        if (!entered)
+            return StreamingHostResult.Fail(
+                StreamingHostErrorCode.Timeout,
+                "El turno de la sesión no quedó libre dentro del timeout de parada; el host sigue en marcha.",
+                retryable: true);
 
         try
         {
-            // Stop() ya pide /api/restart y espera a que vuelque el estado antes de matar.
-            host.Manager.Stop();
+            if (_disposed)
+                return StreamingHostResult.Fail(
+                    StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado.");
+
+            // Se decide con el turno ya tomado: así un StartAsync que aún no había registrado la
+            // instancia no puede recibir un "parado" que luego contradiga el proceso que lanza.
+            if (!_instances.TryGetValue(sessionId, out var host))
+                return StreamingHostResult.Ok();   // parar algo que no corre no es un error
+
+            // Con Graceful pide /api/restart y espera a que vuelque el estado antes de matar;
+            // sin Graceful (o sin presupuesto) mata ya. El mirror del state se hace en ambos casos.
+            var remaining = timeout - budget.Elapsed;
+            host.Manager.Stop(graceful, remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero);
             host.Process = null;
             host.Reachable = false;
             host.ProbedAt = null;
             host.ExitKind = StreamingHostExitKind.None;   // lo paramos nosotros
             Raise(sessionId, StreamingHostEventKind.Stopped, null);
-            return Task.FromResult(StreamingHostResult.Ok());
+            return StreamingHostResult.Ok();
         }
         catch (Exception ex)
         {
-            return Task.FromResult(StreamingHostResult.Fail(StreamingHostErrorCode.StopFailed, ex.Message));
+            return StreamingHostResult.Fail(StreamingHostErrorCode.StopFailed, ex.Message);
+        }
+        finally
+        {
+            gate.Release();
         }
     }
 
-    public Task<StreamingHostResult<StreamingHostCredentials>> EnsureCredentialsAsync(
+    public async Task<StreamingHostResult<StreamingHostCredentials>> EnsureCredentialsAsync(
         Guid sessionId, bool rotate, CancellationToken cancellationToken = default)
     {
+        if (_disposed)
+            return StreamingHostResult<StreamingHostCredentials>.Fail(
+                StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado.");
+
         if (!_instances.TryGetValue(sessionId, out var host))
-            return Task.FromResult(StreamingHostResult<StreamingHostCredentials>.Fail(
+            return StreamingHostResult<StreamingHostCredentials>.Fail(
                 StreamingHostErrorCode.NotInitialized,
-                "Hay que arrancar la instancia antes de provisionar credenciales."));
+                "Hay que arrancar la instancia antes de provisionar credenciales.");
 
         if (!rotate)
-            return Task.FromResult(StreamingHostResult<StreamingHostCredentials>.Ok(host.Credentials));
+            return StreamingHostResult<StreamingHostCredentials>.Ok(host.Credentials);
+
+        if (cancellationToken.IsCancellationRequested)
+            return StreamingHostResult<StreamingHostCredentials>.Fail(
+                StreamingHostErrorCode.Cancelled, "Rotacion cancelada.");
+
+        // La rotación comparte turno con el arranque: si no, el manager podría provisionar la
+        // pareja vieja justo después de escribir la nueva y la rotación se perdería.
+        var gate = _startGates.GetOrAdd(sessionId, _ => new SemaphoreSlim(1, 1));
+        try
+        {
+            await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            return StreamingHostResult<StreamingHostCredentials>.Fail(
+                StreamingHostErrorCode.Cancelled, "Rotacion cancelada.");
+        }
 
         try
         {
+            if (_disposed)
+                return StreamingHostResult<StreamingHostCredentials>.Fail(
+                    StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado.");
+
+            // Entre la lectura inicial y el turno pudo cambiar el contexto y sustituirse la instancia.
+            // Rotar sobre la vieja dejaría al manager nuevo con la pareja anterior: se revalida aquí.
+            if (!_instances.TryGetValue(sessionId, out host))
+                return StreamingHostResult<StreamingHostCredentials>.Fail(
+                    StreamingHostErrorCode.NotInitialized,
+                    "La instancia ya no está registrada; no hay credenciales que rotar.");
+
             var generated = SunshineConfigurator.GenerateCredentials();
             SunshineConfigurator.WriteCredentials(host.Context.HostExecutablePath, generated);
             var credentials = new StreamingHostCredentials(generated.Username, generated.PlainPassword);
-            // Sunshine solo lee --creds al arrancar: la rotacion entra en vigor con el proximo arranque.
-            return Task.FromResult(StreamingHostResult<StreamingHostCredentials>.Ok(credentials));
+            // Sunshine solo lee --creds al arrancar: la rotacion entra en vigor con el proximo
+            // arranque. El manager guarda la pareja para ese arranque y deja de dar por buena la
+            // configuracion anterior, de modo que el proximo EnsureRunning la reprovisiona.
+            host.Credentials = credentials;
+            host.Manager.UpdateCredentials(generated);
+            // El backup es lo que restaura el siguiente arranque: si se queda con la vieja, la
+            // rotacion se deshace sola al primer reinicio del servicio.
+            host.Manager.SyncStateToBackup();
+            return StreamingHostResult<StreamingHostCredentials>.Ok(credentials);
         }
         catch (Exception ex)
         {
-            return Task.FromResult(StreamingHostResult<StreamingHostCredentials>.Fail(
-                StreamingHostErrorCode.CredentialsFailed, ex.Message));
+            return StreamingHostResult<StreamingHostCredentials>.Fail(
+                StreamingHostErrorCode.CredentialsFailed, ex.Message);
+        }
+        finally
+        {
+            gate.Release();
         }
     }
 
     public Task<StreamingHostResult> FlushStateAsync(Guid sessionId, CancellationToken cancellationToken = default)
     {
+        if (_disposed)
+            return Task.FromResult(StreamingHostResult.Fail(
+                StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado."));
+
         if (!_instances.TryGetValue(sessionId, out var host))
             return Task.FromResult(StreamingHostResult.Ok());
 
@@ -460,6 +676,10 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     public Task<StreamingHostResult<StreamingHostDiagnostics>> GetDiagnosticsAsync(
         Guid sessionId, CancellationToken cancellationToken = default)
     {
+        if (_disposed)
+            return Task.FromResult(StreamingHostResult<StreamingHostDiagnostics>.Fail(
+                StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado."));
+
         if (!_instances.TryGetValue(sessionId, out var host))
             return Task.FromResult(StreamingHostResult<StreamingHostDiagnostics>.Fail(
                 StreamingHostErrorCode.NotInitialized, "Instancia no registrada en el proveedor."));
@@ -482,7 +702,8 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
 
         var exe = host.Context.HostExecutablePath;
         var version = TryFileVersion(exe);
-        var logPath = Path.Combine(Path.GetDirectoryName(exe)!, "log", "sunshine.log");
+        // Sunshine escribe el log en la carpeta config, junto a sunshine.conf (SunshineManager.SunshineLogPath).
+        var logPath = Path.Combine(Path.GetDirectoryName(exe)!, "config", "sunshine.log");
 
         return Task.FromResult(StreamingHostResult<StreamingHostDiagnostics>.Ok(new StreamingHostDiagnostics
         {
@@ -498,11 +719,25 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
 
     public ValueTask DisposeAsync()
     {
-        foreach (var host in _instances.Values)
+        if (_disposed)
+            return ValueTask.CompletedTask;
+
+        // Terminal de verdad: a partir de aquí ningún método público vuelve a crear managers ni
+        // usa el HttpClient liberado. EventRaised deja de dispararse durante el apagado.
+        _disposed = true;
+        EventRaised = null;
+
+        // Desregistrar mientras se para: un StartAsync en vuelo que termine después verá
+        // _disposed y parará su propio proceso (StartCoreAsync), así que no queda huérfano.
+        foreach (var sessionId in new List<Guid>(_instances.Keys))
         {
-            try { host.Manager.Stop(); } catch { /* apagando el servicio: no hay a quien avisar */ }
+            if (_instances.TryRemove(sessionId, out var host))
+            {
+                try { host.Manager.Stop(); } catch { /* apagando el servicio: no hay a quien avisar */ }
+            }
         }
-        _instances.Clear();
+
+        _startGates.Clear();
         _http.Dispose();
         return ValueTask.CompletedTask;
     }
@@ -522,7 +757,11 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
             statePersistPath: Path.Combine(context.StateDirectory, "sunshine_state.json"),
             stateAliasPath: null,
             runAsSystem: context.RunAsSystem,
-            uniqueIdTaken: null);   // el Core es el unico que ve todas las sesiones y ya lo comprueba
+            // La unicidad de uniqueid entre sesiones la garantiza hoy el Core, que es el unico que
+            // ve todas (StreamSessionService.UniqueIdTakenByOther). Este contrato aun no puede
+            // transportar esa comprobacion (y un callback no cruza un limite de proceso), asi que
+            // NO se puede retirar la del Core hasta que el contexto lleve los ids reservados.
+            uniqueIdTaken: null);
 
         var instance = new Instance
         {
@@ -531,9 +770,21 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
             Credentials = credentials,
         };
 
+        Interlocked.Increment(ref _createdInstances);
         _instances[context.SessionId] = instance;
         return instance;
     }
+
+    /// <summary>
+    /// Solo pruebas: registra la instancia sin lanzar el host (el manager no toca procesos hasta
+    /// EnsureRunning). Permite probar credenciales, diagnóstico y estado sin un sunshine.exe real.
+    /// </summary>
+    internal Instance RegisterInstanceForTests(StreamingHostInstanceContext context) => CreateInstance(context);
+
+    /// <summary>Solo pruebas: managers construidos por este proveedor (debe ser 1 por sesión).</summary>
+    internal int CreatedInstanceCount => Volatile.Read(ref _createdInstances);
+
+    internal int RegisteredInstanceCount => _instances.Count;
 
     private static StreamingHostCredentials ReadCredentials(StreamingHostInstanceContext context)
     {
@@ -588,6 +839,60 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
         var options = string.Join(";", cfg.Options.OrderBy(o => o.Key, StringComparer.Ordinal)
             .Select(o => $"{o.Key}={o.Value}"));
         return $"{cfg.PublishedName}|{cfg.Protocols}|{cfg.BasePort}|{cfg.WebRtcPort}|{cfg.WebRtcMediaPortMin}-{cfg.WebRtcMediaPortMax}|{options}";
+    }
+
+    /// <summary>
+    /// Huella de lo que decide CÓMO se lanza el host y que no viaja en <c>sunshine.conf</c>:
+    /// ejecutable, sesión de Windows, si corre como SYSTEM, usuario y carpetas. Un manager
+    /// construido con otro de estos valores no vale para la instancia que pide el Core.
+    /// </summary>
+    private static string LaunchSignature(StreamingHostInstanceContext ctx) =>
+        string.Join("|",
+            ctx.HostExecutablePath,
+            ctx.InstanceDirectory,
+            ctx.StateDirectory,
+            ctx.WindowsSessionId,
+            ctx.RunAsSystem,
+            ctx.RunAsUser ?? "",
+            ctx.RunAsDomain ?? "");
+
+    /// <summary>
+    /// true si lo que pide el Core ya no es lo que representa la instancia viva (configuración o
+    /// forma de lanzarla). Las rutas de Windows no distinguen mayúsculas.
+    /// </summary>
+    internal static bool IsStaleContext(StreamingHostInstanceContext current, StreamingHostInstanceContext requested) =>
+        ConfigurationSignature(current.Configuration) != ConfigurationSignature(requested.Configuration) ||
+        !string.Equals(LaunchSignature(current), LaunchSignature(requested), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Traduce el código de salida real al tipo de cierre del contrato. Sin código (proceso
+    /// adoptado tras reiniciar el servicio) o con uno anómalo sigue contando como caída.
+    /// </summary>
+    internal static StreamingHostExitKind ClassifyExitKind(int? exitCode, TimeSpan uptime) =>
+        SunshineManager.ClassifyExit(exitCode, uptime) switch
+        {
+            SunshineRunStatus.StoppedByUser => StreamingHostExitKind.UserQuit,
+            SunshineRunStatus.RestartRequested => StreamingHostExitKind.UserRestart,
+            _ => StreamingHostExitKind.Crash,
+        };
+
+    /// <summary>Un cierre limpio nunca debe bloquear el apagado del servicio más que esto.</summary>
+    private static readonly TimeSpan MaxStopTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Normaliza <see cref="StreamingHostStopOptions"/>: el contrato promete 10 s por defecto, un
+    /// timeout negativo no tiene sentido y uno enorme no puede colgar el apagado del servicio.
+    /// Un timeout de cero significa "no esperes": se mata directamente.
+    /// </summary>
+    internal static (bool Graceful, TimeSpan Timeout) NormalizeStopOptions(StreamingHostStopOptions? options)
+    {
+        if (options is null)
+            return (true, TimeSpan.FromSeconds(10));
+
+        var timeout = options.Timeout;
+        if (timeout < TimeSpan.Zero) timeout = TimeSpan.Zero;
+        if (timeout > MaxStopTimeout) timeout = MaxStopTimeout;
+        return (options.Graceful && timeout > TimeSpan.Zero, timeout);
     }
 
     private static string? ValidatePorts(StreamingHostPortRequest ports)
@@ -652,11 +957,16 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
         catch (System.ComponentModel.Win32Exception) { return false; }
     }
 
+    /// <summary>
+    /// Lee el <c>uniqueid</c> del state file ACTIVO del host: el que está junto al ejecutable
+    /// (<c>config/sunshine_state.json</c>), el mismo que usa <see cref="SunshineManager"/>.
+    /// </summary>
     private static string? ReadOwnUniqueId(Instance host)
     {
         try
         {
-            var stateFile = Path.Combine(host.Context.InstanceDirectory, "config", "sunshine_state.json");
+            var stateFile = Path.Combine(
+                Path.GetDirectoryName(host.Context.HostExecutablePath)!, "config", "sunshine_state.json");
             return SunshineManager.ReadUniqueId(stateFile);
         }
         catch
@@ -681,6 +991,8 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
 
     private void Raise(Guid sessionId, StreamingHostEventKind kind, string? detail)
     {
+        if (_disposed) return;   // ya no hay proveedor a quien escuchar
+
         try
         {
             EventRaised?.Invoke(this, new StreamingHostEvent
