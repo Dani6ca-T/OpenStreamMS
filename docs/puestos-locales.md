@@ -67,7 +67,7 @@ Hasta cuatro puestos comparten un monitor, que funciona como una cuadrícula de 
 Servicio (SYSTEM, sesión 0)
  ├─ SeatManager ............ puestos, inventario, encendido/apagado          [hecho]
  ├─ StreamSessionService ... ReconnectRdp, PauseSunshine/ResumeSunshine       [hecho]
- ├─ GamepadSessionIsolation  mandos → sesión del puesto (por puerto USB)      [hecho]
+ ├─ GamepadSessionIsolation  mandos → sesión del puesto (USB o Bluetooth)     [hecho]
  ├─ SeatDeviceAccess ....... otros USB → usuario del puesto (ACL)             [hecho]
  ├─ HandleBroker ........... duplica texturas agente → presentador            [hecho]
  ├─ UsbCapture/UsbHidReader  ratón/teclado del puesto en WinUSB → sesión      [hecho]

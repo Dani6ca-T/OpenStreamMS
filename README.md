@@ -296,7 +296,7 @@ gamepads and audio outputs by dragging them onto a seat.
 |---|---|
 | **Monitor** | Added to the desktop only while the seat is on (and placed so the console mouse can't wander into it). The session is captured inside its own RDP session and presented full-screen in ~2 ms, uncompressed, up to 125 Hz. The session is reconnected at the seat's resolution and refresh rate (fixed per seat or taken from the monitor) and restored when the seat turns off. If the monitor changes mode or size, the seat is readjusted to it. |
 | **Keyboard & mouse** | Switched to Microsoft's inbox **WinUSB** driver while the seat is on and read directly, so the console never sees them and every mouse moves independently. No third-party drivers. They return to their normal driver when the seat turns off, and on the next service start if it crashed. |
-| **Gamepads** | Assigned by USB port and hidden from every other session with HidHide while the seat is on. |
+| **Gamepads** | Assigned by USB port and hidden from every other session with HidHide while the seat is on. Bluetooth gamepads are assigned one by one, by their Bluetooth address: they show up in the list as *name (Bluetooth 95:FA)*, with the end of the address to tell two identical ones apart. |
 | **Audio** | The session's audio plays on the seat's output with ~70 ms of latency and a jitter buffer. |
 | **Microphone** | Optional. The session reconnects with RDP microphone redirection to that device, which shows up inside the session as *Remote Audio*. A microphone belongs to one seat only. The bundled FreeRDP carries a patch so each seat opens its own microphone (`FreeRDP/patches`). |
 | **Identify** | In the seat editor, **Test** shows the OpenStreamMS logo on a monitor (turning it on for a few seconds if needed), plays a chime on an audio output or shows a microphone's level, and the keyboard, mouse or gamepad you press lights up in the device list. |
@@ -325,7 +325,11 @@ Pro the monitor is added to and removed from the desktop by OpenStreamMS, so it 
 desktop when no seat uses it. A seat's keyboard and mouse don't work on the console while the seat is
 on, and keyboard LEDs (Caps Lock…) stay off. Input is injected, so some anti-cheat systems may reject
 it. DRM-protected video is black, as in Sunshine. A host-only console (a technical user with
-autologon) is recommended.
+autologon) is recommended. A Bluetooth gamepad that a program on another session already has open
+when it moves (Steam on the console, typically) keeps being read there until it is turned off and on
+again: unlike a USB port, a Bluetooth device can't be reset without dropping every other Bluetooth
+device on the PC. Bluetooth keyboards can't be given to a seat, and a Bluetooth mouse can't be
+switched to WinUSB: it goes through the Raw Input fallback, like any mouse that can't be captured.
 
 Design notes and measurements (Spanish): [docs/puestos-locales.md](docs/puestos-locales.md).
 

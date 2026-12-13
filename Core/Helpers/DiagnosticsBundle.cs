@@ -235,7 +235,10 @@ internal static partial class DiagnosticsBundle
 
         sb.AppendLine().AppendLine("== Mandos conectados (árbol completo de cada uno) ==");
         var controllers = GamepadSessionIsolation.Cm.GameControllers().ToList();
-        var roots = controllers.Select(GamepadSessionIsolation.Cm.RootOf).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        // Un mando Bluetooth, desde su nodo de aparato (BTHENUM\… o BTHLE\…): RootOf se para en
+        // cuanto ve un padre Bluetooth y solo enseñaría la colección HID.
+        var roots = controllers.Select(c => DeviceTopology.BluetoothRootOf(c) ?? GamepadSessionIsolation.Cm.RootOf(c))
+                               .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var listed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         if (roots.Count == 0) sb.AppendLine("(ninguno)");
         foreach (var root in roots)
@@ -247,6 +250,8 @@ internal static partial class DiagnosticsBundle
                 foreach (var child in GamepadSessionIsolation.Cm.Children(id)) Node(child, depth + 1);
             }
             Node(root, 0);
+            // Con lo que se asigna a un puesto o a una sesión: la ruta de su USB o su dirección Bluetooth.
+            sb.AppendLine($"  puerto: {DeviceTopology.UsbPortOf(root) ?? "(ni USB ni Bluetooth)"}");
             sb.AppendLine();
         }
 

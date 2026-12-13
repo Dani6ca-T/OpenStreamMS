@@ -95,3 +95,48 @@ o el cable del mando junto al PC y la imagen en otra pantalla.
 - Destino de cada mando: puesto encendido → sesión de stream en marcha → consola.
 - Las sesiones locales no lo necesitan (ya corren en la consola).
 - `PUT /api/sessions/{id}/gamepads` con `{ "gamepads": [{ "usbPort": "...", "label": "..." }] }`.
+
+## Mandos Bluetooth
+
+Todos los aparatos Bluetooth cuelgan de la radio, que es un solo USB. Con el puerto USB como
+clave eran un único dispositivo (el inventario los enseñaba como un mando con el nombre de la
+radio), iban todos juntos al mismo puesto o sesión, y lo que se le hacía al puerto se le hacía
+a todos: el jail del primer mando, la ACL o el reciclado del puerto del hub caían sobre la radio
+entera (teclado y cascos Bluetooth incluidos). Además el enrutador de Raw Input de los puestos
+mandaba cualquier teclado o ratón Bluetooth al puesto que tuviera un mando Bluetooth asignado.
+
+Ahora cada aparato Bluetooth tiene su dirección como puerto: `BLUETOOTH(E4:17:D8:97:95:FA)`.
+`DeviceTopology` sube desde el nodo y toma como aparato los nodos `BTHENUM\`, `BTHLE\` y
+`BTHLEDEVICE\` seguidos que encuentra; la dirección sale de sus ids:
+
+| Nodo | Ejemplo | Dirección |
+|---|---|---|
+| Aparato (clásico o LE) | `BTHLE\Dev_d4f575b39efb\7&34974384&0&d4f575b39efb` | tras `DEV_` |
+| Servicio GATT (LE) | `BTHLEDevice\{00001812-…}_Dev_VID&021915_PID&eeee_REV&0001_d4f575b39efb\…` | al final de la primera parte |
+| Servicio clásico | `BTHENUM\{00001124-…}_VID&0002045E_PID&02E0\7&26E1B50A&0&E417D89795FA_C00000000` | antes de `_C…` |
+
+- Raíz del aparato (lo que se oculta junto con el mando): el nodo Bluetooth más alto de la
+  cadena. En LE es `BTHLE\Dev_…`, con todos sus servicios; en clásico, el servicio HID
+  `BTHENUM\{00001124…}` del que cuelgan sus colecciones. Nunca la radio ni sus enumeradores
+  `BTH\MS_…`.
+- Si un id no trae la dirección en una forma conocida, el nodo raíz hace de puerto: sigue
+  siendo solo de ese aparato.
+- Nombre en el inventario: el del nodo `BTHENUM\DEV_…`/`BTHLE\Dev_…` (el que enseña Windows
+  en Bluetooth y dispositivos) con el final de la dirección, p. ej. *Xbox Wireless Controller
+  (Bluetooth 95:FA)*. Los ratones Bluetooth también salen uno a uno; los teclados no (no
+  exponen la interfaz USB "boot" que se usa para reconocer los de verdad).
+- Presente: Windows tiene alguna colección HID suya. Un mando LE apagado puede seguir contando
+  como presente, porque Windows mantiene sus nodos mientras está emparejado.
+- Aislamiento: solo el jail de HidHide de sus nodos HID. No hay USB que pasar a WinUSB ni
+  dispositivo compuesto que Steam pueda abrir por su cuenta, y la ACL del dispositivo sobre
+  esos nodos se la negaría también a los servicios de Bluetooth de Windows.
+- Un mando Bluetooth no se recicla nunca por USB (`UsbPort.Cycle` lo rechaza). Si al moverlo
+  de sesión alguien lo tiene abierto y Windows aplaza el reinicio, lo sigue leyendo hasta que se
+  apague y se encienda el mando; el jail de los nodos conocidos (`gamepad-nodes.json`) hace que,
+  al volver, ya llegue oculto a las demás sesiones. Los mandos Bluetooth se duermen a menudo,
+  así que en la práctica basta con que se duerma una vez.
+- Un puesto que tenga asignado el puerto de la radio de una versión anterior no lo reserva por
+  ACL (se llevaría todos los aparatos Bluetooth): avisa en el log y hay que volver a asignar los
+  mandos uno a uno.
+- Pruebas: `tests/OpenStreamMS.Tests/BluetoothDeviceTopologyTests.cs`, con un árbol simulado
+  de ids reales.
