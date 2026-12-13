@@ -318,7 +318,7 @@ public static class SeatAgent
         ref int ringIdx)
     {
         RemoteIddFrames? ridd = null;
-        int lastFailure = 0;
+        int lastFailure = 0, acquireFailures = 0;
         byte[]? shapeBuffer = null;
         int lastPointerX = -1, lastPointerY = -1;
         bool lastPointerVisible = false;
@@ -337,7 +337,7 @@ public static class SeatAgent
                            $"inyección_fallida={Injector.Failures} último_error={Injector.LastError} {Injector.Diagnostics()}");
             }
             var res = dupl.AcquireNextFrame(100, out var info, out var dres);
-            if (res == Vortice.DXGI.ResultCode.WaitTimeout) continue;
+            if (res == Vortice.DXGI.ResultCode.WaitTimeout) { acquireFailures = 0; continue; }
             if (res.Failure)
             {
                 if (res.Code != lastFailure)
@@ -345,18 +345,26 @@ public static class SeatAgent
                     lastFailure = res.Code;
                     Logger.Warning($"[SeatAgent] AcquireNextFrame: 0x{res.Code:X8}");
                 }
-                if (res == Vortice.DXGI.ResultCode.AccessLost)
+                // ACCESS_LOST: cambio de escritorio (pantalla de bloqueo, UAC, Ctrl+Alt+Supr) o de
+                // modo: la captura se rehace en el escritorio activo. El escritorio seguro solo se
+                // puede capturar como SYSTEM (puestos que piden contraseña); si no, se espera a que
+                // vuelva. Cualquier otro fallo deja también esta duplicación inservible: Windows 10
+                // da DXGI_ERROR_INVALID_CALL al agente en marcha cuando se reconecta su sesión, y sin
+                // rehacerla el bucle giraba sin imagen y sin pausa.
+                try { dupl.Dispose(); } catch { }
+                var recovery = AfterAcquireFailure(++acquireFailures, riddFallback);
+                if (recovery == AcquireRecovery.RemoteIdd && OpenRemoteIdd(dev) is { } r)
                 {
-                    // Cambio de escritorio (pantalla de bloqueo, UAC, Ctrl+Alt+Supr) o de modo: la
-                    // captura se rehace en el escritorio activo. El escritorio seguro solo se puede
-                    // capturar como SYSTEM (puestos que piden contraseña); si no, se espera a que vuelva.
-                    try { dupl.Dispose(); } catch { }
-                    var again = Recapture(dev, output, riddFallback, out ridd);
-                    if (again is null) return ridd;   // apagando, o la imagen sigue por RemoteIdd
-                    dupl = again;
+                    Logger.Log($"[SeatAgent] AcquireNextFrame sigue fallando (0x{res.Code:X8}): la imagen se lee de RemoteIdd (sesión {r.SessionId}).");
+                    return r;
                 }
+                if (recovery != AcquireRecovery.Recapture) Thread.Sleep(250);   // la captura rehecha vuelve a fallar: sin girar
+                var again = Recapture(dev, output, riddFallback, out ridd);
+                if (again is null) return ridd;   // apagando, o la imagen sigue por RemoteIdd
+                dupl = again;
                 continue;
             }
+            acquireFailures = 0;
 
             try
             {
@@ -582,6 +590,20 @@ public static class SeatAgent
     /// </summary>
     internal static bool GiveUpOnDuplication(Exception ex, int failures) =>
         failures >= (ex.HResult == unchecked((int)0x8000FFFF) ? 2 : 8);
+
+    internal enum AcquireRecovery { Recapture, WaitAndRecapture, RemoteIdd }
+
+    /// <summary>
+    /// Qué hacer tras <paramref name="failures"/> fallos seguidos de AcquireNextFrame (sin contar
+    /// los de "no hay fotograma nuevo"). El primero se rehace la captura en el acto, como siempre
+    /// con ACCESS_LOST. Si la captura rehecha vuelve a fallar, con 250 ms entre intentos para no
+    /// girar. A los 8 (unos 2 s) una sesión de RemoteIdd pasa a leer del driver, como cuando
+    /// DuplicateOutput no vuelve (<see cref="GiveUpOnDuplication"/>).
+    /// </summary>
+    internal static AcquireRecovery AfterAcquireFailure(int failures, bool riddFallback) =>
+        riddFallback && failures >= 8 ? AcquireRecovery.RemoteIdd
+        : failures > 1               ? AcquireRecovery.WaitAndRecapture
+        :                              AcquireRecovery.Recapture;
 
     /// <summary>RemoteIdd de la sesión de este proceso, si la sesión va por RemoteIdd.</summary>
     private static RemoteIddFrames? OpenRemoteIdd(ID3D11Device dev)

@@ -241,6 +241,18 @@ public sealed class RemoteIddFramesTests
     public void OnlyTheWindows10FailureLeavesDuplicationAtOnce(int hresult, int failures, bool giveUp) =>
         Assert.Equal(giveUp, SeatAgent.GiveUpOnDuplication(new System.Runtime.InteropServices.COMException("x", hresult), failures));
 
+    // AcquireNextFrame que falla (INVALID_CALL en Windows 10 con el agente en marcha al reconectar):
+    // se rehace la captura en el acto, luego con pausa, y una sesión de RemoteIdd acaba leyendo del driver.
+    [Theory]
+    [InlineData(1, true, "Recapture")]
+    [InlineData(2, true, "WaitAndRecapture")]
+    [InlineData(7, true, "WaitAndRecapture")]
+    [InlineData(8, true, "RemoteIdd")]
+    [InlineData(8, false, "WaitAndRecapture")]   // sin RemoteIdd: sigue con DDA
+    [InlineData(50, false, "WaitAndRecapture")]
+    public void AFailingDuplicationIsRebuiltAndThenLeftForRemoteIdd(int failures, bool riddFallback, string expected) =>
+        Assert.Equal(expected, SeatAgent.AfterAcquireFailure(failures, riddFallback).ToString());
+
     [Fact]
     public void ExclusiveSeatsLetTheAgentWaitForTheDriver()
     {
