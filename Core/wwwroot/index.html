@@ -473,6 +473,15 @@
               </select>
               <div class="hint" data-i18n="ux.compositionHint">Fluidez compone la pantalla varias veces por fotograma: sin saltos, pero gasta más CPU y GPU. Eficiencia la compone a los fps: bastante menos consumo, con algún fotograma repetido.</div>
             </div>
+            <div class="form-row">
+              <label for="sess-refresh-mult" data-i18n="ux.refreshMultLabel">Hz de la pantalla (RemoteIdd)</label>
+              <select id="sess-refresh-mult">
+                <option value="1" selected data-i18n="ux.refreshMult1">Igual que los fps</option>
+                <option value="2" data-i18n="ux.refreshMult2">2 veces los fps</option>
+                <option value="4" data-i18n="ux.refreshMult4">4 veces los fps</option>
+              </select>
+              <div class="hint" data-i18n="ux.refreshMultHint">Solo con la captura RemoteIdd. Con generación de fotogramas o con juegos por encima de los fps, una pantalla más rápida deja salir cada fotograma en cuanto está listo; el stream sigue a los fps del cliente. Gasta más GPU en cada sesión.</div>
+            </div>
           </div>
           <div class="form-check">
             <input type="checkbox" id="sess-bg">
