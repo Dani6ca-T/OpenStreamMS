@@ -138,7 +138,9 @@ public class XboxBluetoothReportTests
 
     [Theory]
     [InlineData(@"HID\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002045E_PID&0B05\8&3A1C0E2B&0&0000", 0x045E, 0x0B05)]
-    [InlineData(@"HID\{00001812-0000-1000-8000-00805f9b34fb}_Dev_VID&02045e_PID&0b13_REV&0509_d4f575b39efb&Col01\9&2B1A3C4D&0&0000", 0x045E, 0x0B13)]
+    // LE: id real de un Series X|S emulado (ESP32) en Windows 11 26300; Windows reescribe el de instancia.
+    [InlineData(@"HID\{00001812-0000-1000-8000-00805F9B34FB}&DEV&VID_045E&PID_0B13&REV_0509&D4F575B39EFB&IG_00\C&88ACF48&0&0000", 0x045E, 0x0B13)]
+    [InlineData(@"BTHLEDEVICE\{00001812-0000-1000-8000-00805F9B34FB}_DEV_VID&02045E_PID&0B13_REV&0509_D4F575B39EFB\B&241A59A9&0&001D", 0x045E, 0x0B13)]
     [InlineData(@"HID\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002054C_PID&0CE6\C&1D398597&3&0000", 0x054C, 0x0CE6)]
     public void VendorAndProductFromTheInstanceId(string id, int vendor, int product) =>
         Assert.Equal(((ushort)vendor, (ushort)product), XboxBluetooth.VendorProduct(id));
@@ -164,7 +166,7 @@ public class XboxBluetoothReportTests
     // Árboles como los que deja Windows (xinputhid.inf: Bth_Bus, Btle_Bus y GIP_Hid).
     private const string ClassicCollection = @"HID\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002045E_PID&0B05\B&1&0&0000";
     private const string ClassicService    = @"BTHENUM\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002045E_PID&0B05\A&1&0&E417D89795FA_C00000000";
-    private const string LeCollection      = @"HID\{00001812-0000-1000-8000-00805F9B34FB}_DEV_VID&02045E_PID&0B13_REV&0509_D4F575B39EFB&COL01\9&2&0&0000";
+    private const string LeCollection      = @"HID\{00001812-0000-1000-8000-00805F9B34FB}&DEV&VID_045E&PID_0B13&REV_0509&D4F575B39EFB&IG_00\9&2&0&0000";
     private const string LeService         = @"BTHLEDEVICE\{00001812-0000-1000-8000-00805F9B34FB}_DEV_VID&02045E_PID&0B13_REV&0509_D4F575B39EFB\8&3&0&001A";
     private const string LeDevice          = @"BTHLE\DEV_D4F575B39EFB\7&4&0&D4F575B39EFB";
     private const string GipCollection     = @"HID\VID_045E&PID_02FF&IG_00\9&5&0&0000";

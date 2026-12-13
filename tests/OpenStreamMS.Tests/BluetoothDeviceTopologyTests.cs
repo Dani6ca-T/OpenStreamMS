@@ -17,7 +17,8 @@ public class BluetoothDeviceTopologyTests
     private const string LeEnumerator = @"BTH\MS_BTHLE\6&1D2F3E4A&0&2";
     private const string LeDevice     = @"BTHLE\Dev_d4f575b39efb\7&34974384&0&d4f575b39efb";
     private const string LeHidService = @"BTHLEDevice\{00001812-0000-1000-8000-00805f9b34fb}_Dev_VID&021915_PID&eeee_REV&0001_d4f575b39efb\8&b95d70&1&0014";
-    private const string LePad        = @"HID\{00001812-0000-1000-8000-00805f9b34fb}_Dev_VID&021915_PID&eeee_REV&0001_d4f575b39efb&Col01\9&2B1A3C4D&0&0000";
+    // La colección no repite la forma del servicio: Windows la reescribe con &Dev&VID_…&PID_…&dirección.
+    private const string LePad        = @"HID\{00001812-0000-1000-8000-00805f9b34fb}&Dev&VID_1915&PID_eeee&REV_0001&d4f575b39efb&Col01\9&2B1A3C4D&0&0000";
     // La radio (un USB) y lo que no es Bluetooth: un mando con cable y uno virtual de ViGEmBus.
     private const string RootHub     = @"USB\ROOT_HUB30\4&1B2C3D4E&0&0";
     private const string Radio       = @"USB\VID_8087&PID_0033\5&2E5D7A5F&0&10";

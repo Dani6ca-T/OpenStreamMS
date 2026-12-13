@@ -50,8 +50,10 @@ internal static partial class XboxBluetooth
         id.StartsWith(@"BTHLEDEVICE\", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Fabricante y producto del id de una colección HID Bluetooth: <c>…_VID&amp;0002045E_PID&amp;0B13…</c>
-    /// (clásico, con la fuente del id delante) o <c>…_Dev_VID&amp;02045e_PID&amp;0b13…</c> (LE).
+    /// Fabricante y producto del id de una colección HID Bluetooth: <c>…_VID&amp;0002045E_PID&amp;0B05…</c>
+    /// (clásico, con la fuente del id delante) o <c>…&amp;Dev&amp;VID_045E&amp;PID_0B13&amp;REV_0509&amp;dirección…</c>
+    /// (LE: Windows reescribe el id de instancia; <c>_Dev_VID&amp;02045e_PID&amp;0b13</c> solo sale en los
+    /// ids de hardware y en el servicio <c>BTHLEDevice\…</c>, que también valen).
     /// </summary>
     public static (ushort Vendor, ushort Product)? VendorProduct(string instanceId)
     {
@@ -61,7 +63,7 @@ internal static partial class XboxBluetooth
         return (Convert.ToUInt16(vid[^4..], 16), Convert.ToUInt16(m.Groups[2].Value, 16));
     }
 
-    [GeneratedRegex(@"_VID&([0-9A-F]{4,8})_PID&([0-9A-F]{4})", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"[_&]VID[&_]([0-9A-F]{4,8})[_&]PID[&_]([0-9A-F]{4})", RegexOptions.IgnoreCase)]
     private static partial Regex VidPidRegex();
 }
 
