@@ -1,6 +1,7 @@
 // ── Extensiones ─────────────────────────────────────────────────────────────
-// Se instalan desde GitHub (un enlace o un catálogo). Antes de instalar se descarga el
-// paquete y se enseña qué hace, de quién es y su SHA-256; se instala exactamente eso.
+// Se instalan desde GitHub (un enlace o un catálogo) o desde un .zip que se sube aquí.
+// Antes de instalar se comprueba el paquete y se enseña qué hace, de quién es y su
+// SHA-256; se instala exactamente eso.
 // Las que tienen pestaña la abren en un iframe aislado (sandbox, origen opaco).
 
 let extState = { installed: [], operation: null, busy: false };
@@ -8,6 +9,7 @@ let extCatalogs = [];
 let extTimer = null;
 let extPreview = null;      // vista previa en el modal de instalación
 let extOpWatch = null;      // sondeo mientras corre una operación
+const EXT_MAX_ZIP_MB = 300; // GitHubSource.MaxPackageBytes
 
 // Categorías que entiende el panel, en el orden del backend (ExtensionFormat.KnownCategories).
 const EXT_CATEGORIES = ['remote-desktop', 'streaming', 'display', 'input', 'audio', 'network', 'games', 'monitoring', 'tools'];
@@ -138,19 +140,22 @@ function extCard(x) {
   if (x.componentInstalled === false) status.push(`<span class="chip chip-error">${esc(t('ext.componentMissing'))}</span>`);
   if (x.rebootPending) status.push(`<span class="chip chip-warn">${esc(t('ext.reboot'))}</span>`);
   const cat = extCatalogs.find(c => c.url === x.catalogUrl);
+  const origin = x.fileName
+    ? esc(x.fileName)
+    : `<a href="${esc(x.repoUrl)}" target="_blank" rel="noopener noreferrer">${esc(x.repo)}</a>`;
   return `<div class="session-card ext-card${x.enabled ? '' : ' is-stopped'}" id="ext-${esc(x.id)}">
     <div class="card-header">
       ${extIcon(extInstalledIcon(x), x.name)}
       <div class="card-title-wrap">
         <div class="card-title">${esc(x.name)}</div>
-        <div class="card-subtitle">${esc(x.version)} · <a href="${esc(x.repoUrl)}" target="_blank" rel="noopener noreferrer">${esc(x.repo)}</a>${
-          x.author ? ` · ${esc(x.author)}` : ''}</div>
+        <div class="card-subtitle">${esc(x.version)} · ${origin}${x.author ? ` · ${esc(x.author)}` : ''}</div>
       </div>
       <button class="icon-btn" type="button" onclick="extMenu(event,'${esc(x.id)}')" aria-label="${esc(t('nav.more'))}">${uiIcon('more')}</button>
     </div>
     ${x.description ? `<p class="ext-desc">${esc(x.description)}</p>` : ''}
     <div class="card-chips">${extCategoryChips(extInstalledCategories(x))}${extChips(x.capabilities)}${status.join('')}${
-      cat ? `<span class="chip" title="${esc(cat.url)}">${esc(t('ext.fromCatalog', { catalog: cat.name }))}</span>` : ''}</div>
+      cat ? `<span class="chip" title="${esc(cat.url)}">${esc(t('ext.fromCatalog', { catalog: cat.name }))}</span>` : ''}${
+      x.fileName ? `<span class="chip" title="${esc(t('ext.localWarning'))}">${esc(t('ext.localFile'))}</span>` : ''}</div>
   </div>`;
 }
 
@@ -180,13 +185,14 @@ function extMenu(e, id) {
   const x = (extState.installed || []).find(i => i.id === id);
   if (!x) return;
   const busy = extState.busy;
+  const remote = !x.fileName;   // un .zip subido no tiene repositorio ni versiones nuevas que buscar
   openMenu(e, [
-    { icon: 'download', label: t('ext.menu.update'), run: () => checkExtUpdate(x), disabled: busy, hint: t('ext.busyHint') },
+    ...(remote ? [{ icon: 'download', label: t('ext.menu.update'), run: () => checkExtUpdate(x), disabled: busy, hint: t('ext.busyHint') }] : []),
     { icon: 'power', label: t(x.enabled ? 'ext.menu.disable' : 'ext.menu.enable'), run: () => setExtEnabled(x, !x.enabled) },
     ...(x.componentInstalled !== null && x.componentInstalled !== undefined
       ? [{ icon: 'restart', label: t('ext.menu.detect'), run: () => detectExt(x) }] : []),
     { icon: 'log', label: t('ext.menu.log'), run: () => openExtLog(x) },
-    { icon: 'external', label: t('ext.menu.repo'), run: () => window.open(x.repoUrl, '_blank', 'noopener') },
+    ...(remote ? [{ icon: 'external', label: t('ext.menu.repo'), run: () => window.open(x.repoUrl, '_blank', 'noopener') }] : []),
     { sep: true },
     { icon: 'trash', label: t('ext.menu.uninstall'), run: () => uninstallExt(x), danger: true, disabled: busy, hint: t('ext.busyHint') },
   ]);
@@ -233,13 +239,38 @@ async function checkExt(req) {
   if (!req.source) return;
   byId('ext-install-error').style.display = 'none';
   byId('ext-preview').innerHTML = `<p class="muted">${esc(t('ext.checking'))}</p>`;
-  byId('ext-check-btn').disabled = true;
+  setExtChecking(true);
   const res = await api('POST', '/api/extensions/preview', req);
-  byId('ext-check-btn').disabled = false;
+  setExtChecking(false);
+  await showExtPreviewResponse(res);
+}
+
+// Un .zip elegido o soltado en el modal: se sube y se comprueba igual que un enlace.
+async function checkExtZip(file) {
+  if (!file || byId('ext-link-row').classList.contains('hidden') || byId('ext-zip-btn').disabled) return;
+  byId('ext-install-error').style.display = 'none';
+  if (!/\.zip$/i.test(file.name)) { extInstallError(t('ext.zipNotZip')); return; }
+  if (file.size > EXT_MAX_ZIP_MB * 1024 * 1024) { extInstallError(t('ext.zipTooLarge', { max: EXT_MAX_ZIP_MB })); return; }
+  byId('ext-link').value = '';
+  extPreview = null;
+  setExtInstallButtons('check');
+  byId('ext-preview').innerHTML = `<p class="muted">${esc(t('ext.zipUploading', { name: file.name }))}</p>`;
+  setExtChecking(true);
+  const res = await api('POST', `/api/extensions/preview/file?name=${encodeURIComponent(file.name)}`, file);
+  setExtChecking(false);
+  await showExtPreviewResponse(res);
+}
+
+function setExtChecking(on) {
+  byId('ext-check-btn').disabled = on;
+  byId('ext-zip-btn').disabled = on;
+}
+
+async function showExtPreviewResponse(res) {
   if (!res) { byId('ext-preview').innerHTML = ''; return; }
   if (!res.ok) {
     byId('ext-preview').innerHTML = '';
-    extInstallError(await problemText(res));
+    extInstallError(res.status === 413 ? t('ext.zipTooLarge', { max: EXT_MAX_ZIP_MB }) : await problemText(res));
     return;
   }
   showExtPreview(await res.json());
@@ -258,6 +289,7 @@ function showExtPreview(p, { update = false } = {}) {
   }).join('');
   const row = (label, value) => value ? `<div class="ext-kv"><span>${esc(label)}</span><span>${value}</span></div>` : '';
   const notices = [
+    p.fileName ? `<div class="card-warning">${esc(t('ext.localWarning'))}</div>` : '',
     p.notice ? `<div class="card-warning"><strong>${esc(t('ext.notice'))}</strong><br>${esc(p.notice)}</div>` : '',
     p.catalogNotice ? `<div class="card-warning"><strong>${esc(t('ext.catalogNotice'))}</strong><br>${esc(p.catalogNotice)}</div>` : '',
     p.replacesOtherSource ? `<div class="card-warning">${esc(t('ext.replaces', { version: p.installedVersion || '' }))}</div>` : '',
@@ -273,9 +305,11 @@ function showExtPreview(p, { update = false } = {}) {
     </div>
     <div class="ext-kvs">
       ${row(t('ext.author'), esc(author))}
-      ${row(t('ext.repo'), `<a href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.repo)}${p.path ? '/' + esc(p.path) : ''}</a>`)}
-      ${row(t('ext.version'), `${esc(p.version)} <span class="muted">(${esc(t(p.isRelease ? 'ext.release' : 'ext.commitOnly'))})</span>`)}
-      ${row(t('ext.commit'), `<code>${esc(p.commit)}</code>`)}
+      ${p.fileName
+        ? row(t('ext.file'), esc(p.fileName))
+        : row(t('ext.repo'), `<a href="${esc(p.repoUrl)}" target="_blank" rel="noopener noreferrer">${esc(p.repo)}${p.path ? '/' + esc(p.path) : ''}</a>`)}
+      ${row(t('ext.version'), `${esc(p.version)} <span class="muted">(${esc(t(p.fileName ? 'ext.zipVersion' : p.isRelease ? 'ext.release' : 'ext.commitOnly'))})</span>`)}
+      ${p.commit ? row(t('ext.commit'), `<code>${esc(p.commit)}</code>`) : ''}
       ${row(t('ext.sha256'), `<code class="ext-hash">${esc(p.sha256)}</code><br><span class="muted">${esc(t(p.sha256Pinned ? 'ext.sha256Pinned' : 'ext.sha256Unpinned'))}</span>`)}
       ${row(t('ext.license'), esc(p.license || ''))}
       ${(p.categories || []).length ? row(t('ext.categories'), esc(p.categories.map(extCategoryLabel).join(', '))) : ''}
@@ -496,6 +530,27 @@ function leaveExtensionsTab() {
   clearInterval(extTimer);
   extTimer = null;
 }
+
+// Soltar un .zip sobre el modal de instalación (solo con el enlace a la vista: no en catálogo ni actualización).
+// Se escucha en el fondo del modal: soltarlo fuera del recuadro no abre el .zip en el navegador.
+document.addEventListener('DOMContentLoaded', () => {
+  const backdrop = byId('ext-install-modal');
+  const box = backdrop && backdrop.querySelector('.modal');
+  if (!box) return;
+  const accepts = ev => ev.dataTransfer && [...ev.dataTransfer.types].includes('Files') &&
+                        !byId('ext-link-row').classList.contains('hidden');
+  let depth = 0;
+  backdrop.addEventListener('dragenter', ev => { if (accepts(ev)) { depth++; box.classList.add('is-dropping'); } });
+  backdrop.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; box.classList.remove('is-dropping'); } });
+  backdrop.addEventListener('dragover', ev => { if (accepts(ev)) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'copy'; } });
+  backdrop.addEventListener('drop', ev => {
+    depth = 0;
+    box.classList.remove('is-dropping');
+    if (!accepts(ev)) return;
+    ev.preventDefault();
+    checkExtZip(ev.dataTransfer.files[0]);
+  });
+});
 
 document.addEventListener('DOMContentLoaded', async () => {
   if (!await I18n.ready) return;

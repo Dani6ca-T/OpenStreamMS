@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "进程权限不足 (必须作为 SYSTEM 运行)。",
   "credentials.windowsError": "Windows 错误 #{0}。",
   "settings.invalidLogLevel": "无效的日志级别: 请使用 Info、Warning、Error 或 Off。",
+  "settings.invalidPanelAccess": "无效的面板访问：请使用 local、lan 或 any。",
   "session.nameRequired": "'Name' 字段为必填。",
   "session.usernameRequired": "'Username' 字段为必填。",
   "session.passwordRequired": "'Password' 字段为必填。",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "该目录不在列表中。",
   "ext.catalogEntryMissing": "目录中已不再列出 {0}。",
   "ext.invalidPackage": "软件包不是有效的扩展：{0}",
+  "ext.localNoUpdate": "「{0}」是从 .zip 文件安装的：要更新它，请安装更新的 .zip。",
   "ext.noManifest": "软件包中没有 {0}。"
 }

@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Proces nie ma wystarczających uprawnień (musi działać jako SYSTEM).",
   "credentials.windowsError": "Błąd Windows #{0}.",
   "settings.invalidLogLevel": "Nieprawidłowy poziom logu: użyj Info, Warning, Error lub Off.",
+  "settings.invalidPanelAccess": "Nieprawidłowy dostęp do panelu: użyj local, lan lub any.",
   "session.nameRequired": "Pole 'Name' jest wymagane.",
   "session.usernameRequired": "Pole 'Username' jest wymagane.",
   "session.passwordRequired": "Pole 'Password' jest wymagane.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Tego katalogu nie ma na liście.",
   "ext.catalogEntryMissing": "Katalog nie zawiera już {0}.",
   "ext.invalidPackage": "Pakiet nie jest prawidłowym rozszerzeniem: {0}",
+  "ext.localNoUpdate": "'{0}' zainstalowano z pliku .zip: aby je zaktualizować, zainstaluj nowszy plik .zip.",
   "ext.noManifest": "Pakiet nie zawiera {0}."
 }

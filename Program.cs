@@ -53,6 +53,10 @@ switch (command)
         // Sesiones compuestas: teclado y ratón de su Sunshine en otro miembro (lo lanza el servicio como SYSTEM).
         Environment.Exit(OpenStreamMS.Services.Input.InputRelay.Run());
         break;
+    case "--xbox-bt-relay":
+        // Mando Xbox Bluetooth en un puesto o stream: lo lee por XInput en la consola (lo lanza el servicio como SYSTEM).
+        Environment.Exit(OpenStreamMS.Services.Gamepad.XboxBluetoothRelay.Run(args));
+        break;
     case "--hud":
         // HUD de una sesión de stream o de puesto (lo lanza el servicio dentro de la sesión).
         RunHud();
@@ -74,10 +78,12 @@ switch (command)
             Environment.Exit(1);
         }
         {
-            // Opcionales: --output \\.\DISPLAYn (salida a capturar) y --no-audio (mitad de la consola).
+            // Opcionales: --output \\.\DISPLAYn (salida a capturar), --no-audio (mitad de la consola)
+            // y --exclusive (puesto exclusivo: Sunshine en pausa).
             int outIdx = Array.IndexOf(args, "--output");
             string? output = outIdx > 0 && outIdx + 1 < args.Length ? args[outIdx + 1] : null;
-            Environment.Exit(OpenStreamMS.Services.Seats.SeatAgent.Run(args[1], output, audio: !args.Contains("--no-audio")));
+            Environment.Exit(OpenStreamMS.Services.Seats.SeatAgent.Run(args[1], output, audio: !args.Contains("--no-audio"),
+                                                                       exclusive: args.Contains("--exclusive")));
         }
         break;
     case "--seat-host":
@@ -130,6 +136,7 @@ static async Task RunService(string[] args)
     SecureFile.RestrictToAdmins(Path.Combine(programData, "state"));
     SecureFile.RestrictToAdmins(Path.Combine(programData, "state-index"));
     ServiceConfig.PublishApiPort(config.ApiPort);
+    ServiceConfig.PublishTrayIcon(config);
     // "Una sesión por usuario" de Windows: si una caída la dejó a 0 en medio de una conexión, como estaba.
     SingleSessionPerUser.RestoreSaved();
 
@@ -138,7 +145,18 @@ static async Task RunService(string[] args)
     // Raíz del contenido = directorio del exe (para encontrar wwwroot correctamente)
     builder.Host.UseContentRoot(AppDomain.CurrentDomain.BaseDirectory);
     builder.Host.UseWindowsService(options => options.ServiceName = ServiceName);
-    builder.WebHost.UseUrls($"http://0.0.0.0:{config.ApiPort}");
+    // Dirección de escucha según Ajustes → Red (solo este PC = 127.0.0.1). Va como configuración
+    // de Kestrel para poder cambiarla desde el panel sin reiniciar el servicio.
+    var listenAddress = new PanelListenAddress(PanelNetworkAccess.ListenUrl(config.PanelAccess, config.ApiPort));
+    ((IConfigurationBuilder)builder.Configuration).Add(listenAddress);
+    builder.Services.AddSingleton(listenAddress);
+    // La regla del firewall, como pide el modo. Sustituye la de versiones anteriores, que abría el
+    // puerto en todos los perfiles (también en redes públicas) y a cualquier origen.
+    _ = Task.Run(() =>
+    {
+        if (!PanelNetworkAccess.ApplyFirewallRule(config.PanelAccess, config.ApiPort))
+            Logger.Error($"[Service] No se pudo crear la regla del firewall \"{PanelNetworkAccess.FirewallRuleName}\".");
+    });
 
     builder.Services.AddSingleton(config);
     builder.Services.AddSingleton<StreamSessionService>();
@@ -172,6 +190,22 @@ static async Task RunService(string[] args)
     });
 
     var app = builder.Build();
+
+    // ── Desde dónde se atiende (Ajustes → Red) ────────────────────────────────
+    // Con "solo este PC" ya no se escucha fuera de 127.0.0.1; con "redes locales" se rechaza aquí
+    // lo que venga de fuera aunque el firewall esté apagado o lo deje pasar.
+    app.Use(async (ctx, next) =>
+    {
+        var remote = ctx.Connection.RemoteIpAddress;
+        if (!PanelNetworkAccess.Allows(config.PanelAccess, remote))
+        {
+            if (PanelNetworkAccess.FirstRejectionInAWhile(remote))
+                Logger.Warning($"[Service] Conexión al panel rechazada desde {remote} (acceso: {PanelNetworkAccess.Normalize(config.PanelAccess)}).");
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+        await next();
+    });
 
     // ── Cabeceras de seguridad y freno a peticiones de otros sitios ───────────
     app.Use(async (ctx, next) =>
@@ -384,6 +418,12 @@ static async Task RunService(string[] args)
 
 static void RunTray(bool showWindow = false)
 {
+    // Ajuste "Icono en la bandeja" (panel → Ajustes): en una sesión de stream o un puesto donde no
+    // debe verse, al iniciar sesión no se arranca. En la consola sí: sin icono, presenta los puestos.
+    if (!showWindow && !TrayApp.IconWanted() &&
+        !OpenStreamMS.Core.Helpers.LocalCaller.IsInConsoleSession(Environment.ProcessId))
+        return;
+
     using var mutex = new Mutex(true, "OpenStreamMS_Tray", out var isNew);
     if (!isNew)
     {
@@ -548,9 +588,14 @@ static void Install(bool silent = false)
     RunSc($"create \"{ServiceName}\" binPath= \"{exePath} --run\" start= auto DisplayName= \"{ServiceDisplay}\"");
     RunSc($"description \"{ServiceName}\" \"{ServiceDesc}\"");
 
-    var apiPort = ServiceConfig.Load().ApiPort;
-    AddApiFirewallRule(apiPort);
-    if (!silent) Console.WriteLine($"[Install] Firewall rule added for port {apiPort} (TCP).");
+    // El servicio la vuelve a poner al arrancar; aquí, por si no llega a arrancar.
+    var svcConfig = ServiceConfig.Load();
+    var access    = PanelNetworkAccess.Normalize(svcConfig.PanelAccess);
+    bool firewall = PanelNetworkAccess.ApplyFirewallRule(access, svcConfig.ApiPort);
+    if (!silent)
+        Console.WriteLine(!firewall ? $"[Install] WARNING: could not add the firewall rule for port {svcConfig.ApiPort} (TCP)."
+                        : access == PanelNetworkAccess.ThisPc ? "[Install] Dashboard reachable from this PC only; no firewall rule added."
+                        : $"[Install] Firewall rule added for port {svcConfig.ApiPort} (TCP, dashboard access: {access}).");
 
     // Drivers de mando: ViGEmBus (mando virtual) y HidHide (aislamiento por sesión)
     foreach (NefariusDriverManager driver in new NefariusDriverManager[] { new ViGEmBusManager(), new HidHideManager() })
@@ -615,7 +660,7 @@ static void Uninstall(bool silent = false)
     RunSc($"delete \"{ServiceName}\"");
     if (!silent) Console.WriteLine("[Uninstall] Service deleted.");
 
-    RemoveApiFirewallRule();
+    PanelNetworkAccess.RemoveFirewallRule();
     // Session rules ("OpenStreamMS - Sunshine <name> ..."): netsh doesn't support wildcards.
     RunProcess("powershell.exe", "-NoProfile -NonInteractive -Command \"Get-NetFirewallRule -DisplayName 'OpenStreamMS - Sunshine *' " +
                                  "-ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue\"");
@@ -658,35 +703,6 @@ static void RunProcess(string exe, string args)
 {
     using var p = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false, CreateNoWindow = true })!;
     p.WaitForExit(120_000);
-}
-
-static void AddApiFirewallRule(int port)
-{
-    const string name = "OpenStreamMS - Web API";
-    RunNetsh($"advfirewall firewall delete rule name=\"{name}\"");
-    RunNetsh($"advfirewall firewall add rule name=\"{name}\" dir=in action=allow protocol=TCP localport={port} profile=any");
-}
-
-static void RemoveApiFirewallRule()
-{
-    RunNetsh("advfirewall firewall delete rule name=\"OpenStreamMS - Web API\"");
-}
-
-static void RunNetsh(string args)
-{
-    var psi = new ProcessStartInfo("netsh.exe", args)
-    {
-        UseShellExecute        = false,
-        RedirectStandardOutput = true,
-        RedirectStandardError  = true,
-        CreateNoWindow         = true,
-    };
-    using var p = Process.Start(psi)!;
-    // Leer la salida mientras corre: si nadie vacía la tubería y se llena, el proceso no termina.
-    var out_ = p.StandardOutput.ReadToEndAsync();
-    var err_ = p.StandardError.ReadToEndAsync();
-    if (!p.WaitForExit(30_000)) { try { p.Kill(true); } catch { } }
-    Task.WaitAll([out_, err_], 2_000);
 }
 
 static void RunSc(string scArgs)
@@ -747,7 +763,7 @@ static void PrintHelp()
           OpenStreamMS.exe --diagnostics [salida.zip] [--days N]
                                                Generar el paquete de diagnóstico (por defecto
                                                en el escritorio, eventos de 3 días)
-          OpenStreamMS.exe --seat-agent <pipe> [--output \\.\DISPLAYn] [--no-audio]
+          OpenStreamMS.exe --seat-agent <pipe> [--output \\.\DISPLAYn] [--no-audio] [--exclusive]
                                                Ejecutar agente de puesto en la sesión
           OpenStreamMS.exe --seat-host <pipe>  Ejecutar presentador de puesto en la consola
           OpenStreamMS.exe --help              Mostrar esta ayuda
@@ -760,6 +776,8 @@ static void PrintHelp()
           SunshineExePath  — ruta a sunshine.exe (relativa o absoluta)
           RdpBackground    — true para ocultar la ventana RDP (producción)
           ApiPort          — puerto del servidor web/API (defecto: 5000)
+          PanelAccess      — desde dónde se abre el panel: local (solo este PC), lan (defecto) o any
+                             (también en el panel: Más → Ajustes → Red)
           AdminUsername    — usuario del panel web (se configura en el primer arranque)
           LogLevel         — Error (defecto), Warning, Info u Off (también en el panel: Más → Ajustes)
         """);

@@ -25,9 +25,8 @@ Grouped by priority, highest first.
 
 - **Assign a whole USB hub to a seat.** Everything plugged into that hub goes to the seat, with no
   per-device setup.
-- **Bluetooth gamepads and shared receivers.** Bluetooth gamepads inherit the port of the Bluetooth
-  radio, and every pad on a wireless receiver (Xbox, Unifying) shares the receiver's port: assign them
-  by Bluetooth address or by child device instead.
+- **Shared receivers.** Every pad on a wireless receiver (Xbox, Unifying) shares the receiver's port:
+  assign them by child device instead, as Bluetooth gamepads already are by address.
 - **USB storage, cameras and audio on a seat.** The device ACL doesn't isolate what a Windows service
   opens on the session's behalf: give removable drives a per-session drive letter, and evaluate RDP
   USB redirection (URBDRC) for cameras and other devices that need their driver inside the session.

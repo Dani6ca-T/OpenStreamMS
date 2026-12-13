@@ -35,9 +35,12 @@ function deviceLabel(d) {
 function render(data) {
   window.Theme?.preview(data.theme, { accent: data.accent, light: data.lightTheme });
 
+  // Sin medición (Ajustes → General del panel) no hay uso que enseñar: fuera los medidores.
+  const usage = data.metrics !== false;
   const pc = data.pc;
   const memPct = pc.memTotalGb > 0 ? pc.memUsedGb / pc.memTotalGb * 100 : null;
-  byId('hud-pc').innerHTML =
+  byId('hud-pc').closest('.hud-pc').hidden = !usage;
+  byId('hud-pc').innerHTML = !usage ? '' :
     meter(t('hud.cpu'), pc.cpu) +
     meter(t('hud.gpu'), pc.gpu) +
     meter(t('hud.encode'), pc.gpuEncode) +
@@ -68,9 +71,9 @@ function render(data) {
         ${s.keyboardHere ? `<span class="hud-chip hud-kb-chip">${esc(t('hud.keyboardHere'))}</span>` : ''}
       </div>
       ${s.canTakeKeyboard ? `<button type="button" class="hud-btn hud-nav hud-take-kb" data-id="kb-${esc(s.id)}" data-session="${esc(s.id)}">${esc(t('hud.takeKeyboard'))}</button>` : ''}
-      <div class="hud-sess-meters">
+      ${usage ? `<div class="hud-sess-meters">
         ${meter(t('hud.cpu'), s.cpu)}${meter(t('hud.gpu'), s.gpu)}${meter(t('hud.encode'), s.gpuEncode)}
-      </div>
+      </div>` : ''}
       <ul class="hud-devs">
         ${s.devices.length ? s.devices.map(d => `
           <li><span class="hud-k">${esc(t('hud.kind.' + d.kind))}</span><span>${esc(deviceLabel(d))}</span></li>`).join('')

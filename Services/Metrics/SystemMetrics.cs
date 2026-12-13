@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using OpenStreamMS.Core.Api;
+using OpenStreamMS.Core.Helpers;
 using Timer = System.Threading.Timer;
 
 namespace OpenStreamMS.Services.Metrics;
@@ -10,8 +11,9 @@ namespace OpenStreamMS.Services.Metrics;
 /// <param name="Cpu">CPU total en %.</param>
 /// <param name="Gpu">Motor 3D más cargado de la GPU en % (como el Administrador de tareas).</param>
 /// <param name="GpuEncode">Codificador de vídeo de la GPU en %.</param>
+/// <param name="Enabled">false: el ajuste "Medir el uso" está apagado y no se mide nada (todo va vacío).</param>
 public sealed record MetricsDto(double? Cpu, double? Gpu, double? GpuEncode, double MemUsedGb, double MemTotalGb,
-                                Dictionary<Guid, SessionMetricsDto> Sessions);
+                                Dictionary<Guid, SessionMetricsDto> Sessions, bool Enabled = true);
 
 /// <param name="Cpu">CPU de todos los procesos de la sesión de Windows, en % del equipo.</param>
 /// <param name="Gpu">GPU 3D de la sesión (el juego) en %.</param>
@@ -26,10 +28,13 @@ public sealed record SessionMetricsDto(double? Cpu, double? Gpu, double? GpuEnco
 /// <summary>
 /// Muestrea cada 2 s CPU, GPU y memoria, pero solo mientras alguien consulta <c>/api/metrics</c>
 /// (panel abierto y visible): a los 20 s sin consultas se para. El panel se abre en el mismo PC
-/// que codifica el vídeo, así que no se gasta nada si nadie mira.
+/// que codifica el vídeo, así que no se gasta nada si nadie mira. Con el ajuste "Medir el uso"
+/// apagado (<see cref="ServiceConfig.UsageMonitoring"/>) no se mide nunca.
 /// </summary>
-public sealed class SystemMetrics(StreamSessionService sessions) : IDisposable
+public sealed class SystemMetrics(StreamSessionService sessions, ServiceConfig cfg) : IDisposable
 {
+    public static readonly MetricsDto Disabled = new(null, null, null, 0, 0, [], Enabled: false);
+
     private static readonly TimeSpan Interval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan IdleStop = TimeSpan.FromSeconds(20);
 
@@ -48,6 +53,12 @@ public sealed class SystemMetrics(StreamSessionService sessions) : IDisposable
     {
         lock (_lock)
         {
+            if (!cfg.UsageMonitoring)
+            {
+                StopLocked("[Metrics] Muestreo de uso parado (desactivado en los ajustes).");
+                _last = new(null, null, null, 0, 0, []);   // al volver a activarlo, nada de valores viejos
+                return Disabled;
+            }
             _lastRequest = DateTime.UtcNow;
             if (_timer is null)
             {
@@ -62,12 +73,14 @@ public sealed class SystemMetrics(StreamSessionService sessions) : IDisposable
     {
         lock (_lock)
         {
+            if (!cfg.UsageMonitoring)
+            {
+                StopLocked("[Metrics] Muestreo de uso parado (desactivado en los ajustes).");
+                return;
+            }
             if (DateTime.UtcNow - _lastRequest > IdleStop)
             {
-                _timer?.Dispose();
-                _timer = null;
-                _procCpu.Clear();
-                Logger.Log("[Metrics] Muestreo de uso parado (nadie mira el panel).");
+                StopLocked("[Metrics] Muestreo de uso parado (nadie mira el panel).");
                 return;
             }
         }
@@ -137,6 +150,16 @@ public sealed class SystemMetrics(StreamSessionService sessions) : IDisposable
         {
             Logger.Warning($"[Metrics] No se pudo medir el uso: {ex.Message}");
         }
+    }
+
+    /// <summary>Para el muestreo (si estaba en marcha) y olvida lo medido. Con _lock tomado.</summary>
+    private void StopLocked(string reason)
+    {
+        if (_timer is null) return;
+        _timer.Dispose();
+        _timer = null;
+        _procCpu.Clear();
+        Logger.Log(reason);
     }
 
     private static bool Is3D(string type) => type == "3D";

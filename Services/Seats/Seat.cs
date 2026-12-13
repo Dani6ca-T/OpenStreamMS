@@ -92,7 +92,10 @@ public class SeatMonitor
         DevicePath == other.DevicePath && (SeatAreas.Cells(Area) & SeatAreas.Cells(other.Area)) != 0;
 }
 
-/// <summary>Dispositivo de entrada asignado por puerto USB: si se cambia el aparato de ese puerto, sigue en el puesto.</summary>
+/// <summary>
+/// Dispositivo de entrada asignado por puerto USB: si se cambia el aparato de ese puerto, sigue en
+/// el puesto. Uno Bluetooth, por su dirección (<c>BLUETOOTH(…)</c>, ver <see cref="Core.Helpers.DeviceTopology.BluetoothPort"/>).
+/// </summary>
 public class SeatDevice
 {
     public SeatDeviceKind Kind    { get; set; }

@@ -32,6 +32,11 @@ namespace OpenStreamMS.Core.Helpers
         /// <summary>Puerto en que escucha la API REST (defecto: 5000).</summary>
         public int ApiPort                   { get; set; } = 5000;
         /// <summary>
+        /// Desde dónde se abren el panel y la API: "local" (solo este PC), "lan" (este PC y las redes
+        /// locales; por defecto) o "any" (cualquier red). Se cambia desde el panel (Ajustes → Red).
+        /// </summary>
+        public string PanelAccess            { get; set; } = PanelNetworkAccess.Default;
+        /// <summary>
         /// Nivel mínimo de log para todo OpenStreamMS y sus Sunshine: "Info", "Warning",
         /// "Error" u "Off" (nada). Se cambia desde el panel (Más → Ajustes).
         /// </summary>
@@ -69,6 +74,18 @@ namespace OpenStreamMS.Core.Helpers
         public bool CheckForUpdates          { get; set; } = true;
         /// <summary>Versión nueva que el administrador pidió no volver a anunciar en la barra ("" = ninguna).</summary>
         public string UpdateDismissed        { get; set; } = "";
+        /// <summary>
+        /// Medir el uso de CPU, GPU y encoder para el panel y el HUD (SystemMetrics). Aun activado,
+        /// solo se mide mientras alguien los mira; desactivado no se mide nunca.
+        /// </summary>
+        public bool UsageMonitoring          { get; set; } = true;
+        /// <summary>
+        /// Icono de OpenStreamMS en la bandeja del sistema. Apagado, el de la consola sigue en marcha
+        /// sin icono (presenta los puestos) y el de las demás sesiones se cierra.
+        /// </summary>
+        public bool TrayIcon                 { get; set; } = true;
+        /// <summary>El icono también en las sesiones de stream y los puestos, no solo en el escritorio de este PC.</summary>
+        public bool TrayIconInSessions       { get; set; } = true;
 
 
         private static readonly JsonSerializerOptions JsonOpts =
@@ -161,5 +178,40 @@ namespace OpenStreamMS.Core.Helpers
             catch { }
             return new ServiceConfig().ApiPort;
         }
+
+        // ── Icono de bandeja ─────────────────────────────────────────────────
+
+        /// <summary>Dónde se ve el icono de bandeja: "all" (consola, sesiones y puestos), "console" u "off".</summary>
+        public string TrayIconMode => !TrayIcon ? "off" : TrayIconInSessions ? "all" : "console";
+
+        /// <summary>
+        /// Publica <see cref="TrayIconMode"/> en el registro: el icono corre como usuario normal y
+        /// no puede leer service.config.json. Lo mira cada pocos segundos, así que el cambio es inmediato.
+        /// </summary>
+        public static void PublishTrayIcon(ServiceConfig cfg)
+        {
+            try
+            {
+                using var key = Microsoft.Win32.Registry.LocalMachine.CreateSubKey(RegistryKey);
+                key.SetValue("TrayIcon", cfg.TrayIconMode, Microsoft.Win32.RegistryValueKind.String);
+            }
+            catch (Exception ex) { OpenStreamMS.Services.Logger.Warning($"[Config] No se pudo publicar el ajuste del icono de bandeja: {ex.Message}"); }
+        }
+
+        /// <summary>Lo que publicó el servicio; sin dato (versión anterior, registro ilegible), "all".</summary>
+        public static string ReadTrayIconMode()
+        {
+            try
+            {
+                using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(RegistryKey);
+                if (key?.GetValue("TrayIcon") is string mode && mode is "all" or "console" or "off") return mode;
+            }
+            catch { }
+            return "all";
+        }
+
+        /// <summary>¿Se ve el icono en esta sesión con este modo? (consola = el escritorio físico de este PC)</summary>
+        public static bool TrayIconWanted(string mode, bool inConsole) =>
+            mode switch { "off" => false, "console" => inConsole, _ => true };
     }
 }

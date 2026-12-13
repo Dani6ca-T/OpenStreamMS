@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Processen har inte tillräckliga behörigheter (måste köras som SYSTEM).",
   "credentials.windowsError": "Windows-fel #{0}.",
   "settings.invalidLogLevel": "Ogiltig loggnivå: använd Info, Warning, Error eller Off.",
+  "settings.invalidPanelAccess": "Ogiltig åtkomst till panelen: använd local, lan eller any.",
   "session.nameRequired": "Fältet 'Name' är obligatoriskt.",
   "session.usernameRequired": "Fältet 'Username' är obligatoriskt.",
   "session.passwordRequired": "Fältet 'Password' är obligatoriskt.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Den katalogen finns inte i listan.",
   "ext.catalogEntryMissing": "Katalogen listar inte längre {0}.",
   "ext.invalidPackage": "Paketet är inte ett giltigt tillägg: {0}",
+  "ext.localNoUpdate": "'{0}' installerades från en .zip-fil: installera en nyare .zip för att uppdatera det.",
   "ext.noManifest": "Paketet saknar {0}."
 }

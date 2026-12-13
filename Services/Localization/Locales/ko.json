@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "프로세스에 충분한 권한이 없습니다 (SYSTEM으로 실행해야 함).",
   "credentials.windowsError": "Windows 오류 #{0}.",
   "settings.invalidLogLevel": "잘못된 로그 레벨: Info, Warning, Error 또는 Off를 사용하세요.",
+  "settings.invalidPanelAccess": "잘못된 패널 접근: local, lan 또는 any를 사용하세요.",
   "session.nameRequired": "'Name' 필드는 필수입니다.",
   "session.usernameRequired": "'Username' 필드는 필수입니다.",
   "session.passwordRequired": "'Password' 필드는 필수입니다。",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "해당 카탈로그가 목록에 없습니다.",
   "ext.catalogEntryMissing": "카탈로그에 더 이상 {0}이(가) 없습니다.",
   "ext.invalidPackage": "패키지가 유효한 확장이 아닙니다: {0}",
+  "ext.localNoUpdate": "'{0}'은(는) .zip 파일에서 설치되었습니다. 업데이트하려면 더 새로운 .zip을 설치하세요.",
   "ext.noManifest": "패키지에 {0}이(가) 없습니다."
 }

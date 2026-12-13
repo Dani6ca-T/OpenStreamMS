@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "El proceso no tiene privilegios suficientes (requiere ejecutarse como SYSTEM).",
   "credentials.windowsError": "Error de Windows #{0}.",
   "settings.invalidLogLevel": "Nivel de log no válido: usa Info, Warning, Error u Off.",
+  "settings.invalidPanelAccess": "Accès au tableau de bord non valide : utilisez local, lan ou any.",
   "session.nameRequired": "Le champ 'Name' est obligatoire.",
   "session.usernameRequired": "Le champ 'Username' est obligatoire.",
   "session.passwordRequired": "Le champ 'Password' est obligatoire.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Ce catalogue n'est pas dans la liste.",
   "ext.catalogEntryMissing": "Le catalogue ne liste plus {0}.",
   "ext.invalidPackage": "Le paquet n'est pas une extension valide : {0}",
+  "ext.localNoUpdate": "'{0}' a été installée depuis un fichier .zip : pour la mettre à jour, installez un .zip plus récent.",
   "ext.noManifest": "Le paquet ne contient pas de {0}."
 }

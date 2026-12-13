@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Il processo non ha privilegi sufficienti (deve eseguire come SYSTEM).",
   "credentials.windowsError": "Errore Windows #{0}.",
   "settings.invalidLogLevel": "Livello di log non valido: usare Info, Warning, Error o Off.",
+  "settings.invalidPanelAccess": "Accesso al pannello non valido: usare local, lan o any.",
   "session.nameRequired": "Il campo 'Name' è obbligatorio.",
   "session.usernameRequired": "Il campo 'Username' è obbligatorio.",
   "session.passwordRequired": "Il campo 'Password' è obbligatorio.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Questo catalogo non è nell'elenco.",
   "ext.catalogEntryMissing": "Il catalogo non elenca più {0}.",
   "ext.invalidPackage": "Il pacchetto non è un'estensione valida: {0}",
+  "ext.localNoUpdate": "'{0}' è stata installata da un file .zip: per aggiornarla, installa un .zip più recente.",
   "ext.noManifest": "Il pacchetto non contiene {0}."
 }

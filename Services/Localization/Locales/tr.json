@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "İşlemin yeterli ayrıcalığı yok (SYSTEM olarak çalışmalı).",
   "credentials.windowsError": "Windows hatası #{0}.",
   "settings.invalidLogLevel": "Geçersiz günlük seviyesi: Info, Warning, Error veya Off kullanın.",
+  "settings.invalidPanelAccess": "Geçersiz panel erişimi: local, lan veya any kullanın.",
   "session.nameRequired": "'Name' alanı zorunludur.",
   "session.usernameRequired": "'Username' alanı zorunludur.",
   "session.passwordRequired": "'Password' alanı zorunludur.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Bu katalog listede yok.",
   "ext.catalogEntryMissing": "Katalog artık {0} içermiyor.",
   "ext.invalidPackage": "Paket geçerli bir uzantı değil: {0}",
+  "ext.localNoUpdate": "'{0}' bir .zip dosyasından yüklendi: güncellemek için daha yeni bir .zip yükleyin.",
   "ext.noManifest": "Pakette {0} yok."
 }

@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Процес не має достатніх привілеїв (повинен запускатися як SYSTEM).",
   "credentials.windowsError": "Помилка Windows #{0}.",
   "settings.invalidLogLevel": "Неправильний рівень логу: використовуйте Info, Warning, Error або Off.",
+  "settings.invalidPanelAccess": "Неприпустимий доступ до панелі: використовуйте local, lan або any.",
   "session.nameRequired": "Поле 'Name' обов'язкове.",
   "session.usernameRequired": "Поле 'Username' обов'язкове.",
   "session.passwordRequired": "Поле 'Password' обов'язкове.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Цього каталогу немає у списку.",
   "ext.catalogEntryMissing": "У каталозі більше немає {0}.",
   "ext.invalidPackage": "Пакет не є дійсним розширенням: {0}",
+  "ext.localNoUpdate": "'{0}' встановлено з файлу .zip: щоб оновити його, встановіть новіший .zip.",
   "ext.noManifest": "У пакеті немає {0}."
 }

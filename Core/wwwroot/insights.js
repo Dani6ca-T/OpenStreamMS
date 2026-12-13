@@ -11,18 +11,36 @@ const Metrics = {
   hist: {},          // id de sesión (o 'system') → { cpu: [], gpu: [] }
   MAX: 60,           // 2 minutos de historia
   timer: null,
+  // null hasta la primera respuesta; false si el administrador lo desactivó (Ajustes → General).
+  // Desactivado se pregunta cada 30 s, por si lo vuelven a activar desde otro navegador.
+  enabled: null,
 
   start() {
     if (this.timer) return;
     this.poll();
-    this.timer = setInterval(whenVisible(() => this.poll()), 2000);
+    this.schedule(2000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.poll(); });
+  },
+
+  schedule(ms) {
+    clearInterval(this.timer);
+    this.timer = setInterval(whenVisible(() => this.poll()), ms);
+  },
+
+  setEnabled(on) {
+    if (on === this.enabled) return;
+    this.enabled = on;
+    if (!on) { this.last = null; this.hist = {}; }
+    if (this.timer) this.schedule(on ? 2000 : 30000);
+    this.paint();
   },
 
   async poll() {
     const res = await api('GET', '/api/metrics');
     if (!res || !res.ok) return;
     const m = await res.json();
+    this.setEnabled(m.enabled !== false);
+    if (!this.enabled) return;
     this.last = m;
     this.push('system', m.cpu, m.gpu);
     for (const [id, s] of Object.entries(m.sessions || {})) this.push(id, s.cpu, s.gpu);
@@ -52,6 +70,7 @@ const Metrics = {
       const s = sessions.find(x => x.id === el.dataset.metrics);
       const html = s ? metricsInner(s) : '';
       if (el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; }
+      el.hidden = !html;
     });
   },
 };
@@ -81,10 +100,12 @@ function encoderLabel(name) {
 // Hueco de uso de una sesión en marcha (se rellena con cada consulta).
 function metricsSlot(s) {
   if (s.state !== 'Running') return '';
-  return `<div class="card-metrics" data-metrics="${s.id}">${metricsInner(s)}</div>`;
+  const html = metricsInner(s);
+  return `<div class="card-metrics" data-metrics="${s.id}"${html ? '' : ' hidden'}>${html}</div>`;
 }
 
 function metricsInner(s) {
+  if (!Metrics.enabled) return '';
   const m = Metrics.session(s.id);
   if (!m) return `<span class="metric metric-wait">${esc(t('metrics.waiting'))}</span>`;
   const h = Metrics.hist[s.id] || { cpu: [], gpu: [] };

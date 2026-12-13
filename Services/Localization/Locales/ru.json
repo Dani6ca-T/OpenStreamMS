@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Процесс не имеет достаточных привилегий (требуется SYSTEM).",
   "credentials.windowsError": "Ошибка Windows #{0}.",
   "settings.invalidLogLevel": "Неверный уровень журнала: используйте Info, Warning, Error или Off.",
+  "settings.invalidPanelAccess": "Недопустимый доступ к панели: используйте local, lan или any.",
   "session.nameRequired": "Поле 'Name' обязательно.",
   "session.usernameRequired": "Поле 'Username' обязательно.",
   "session.passwordRequired": "Поле 'Password' обязательно.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Этого каталога нет в списке.",
   "ext.catalogEntryMissing": "В каталоге больше нет {0}.",
   "ext.invalidPackage": "Пакет не является допустимым расширением: {0}",
+  "ext.localNoUpdate": "'{0}' установлено из файла .zip: чтобы обновить его, установите более новый .zip.",
   "ext.noManifest": "В пакете нет {0}."
 }

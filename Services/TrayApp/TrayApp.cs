@@ -49,7 +49,7 @@ internal sealed class TrayApp : ApplicationContext
         {
             Icon    = CreateIcon(),
             Text    = "OpenStreamMS",
-            Visible = true,
+            Visible = IconWanted(),
         };
         _icon.DoubleClick           += (_, _) => OpenWeb();
         _icon.BalloonTipClicked     += (_, _) =>
@@ -59,10 +59,10 @@ internal sealed class TrayApp : ApplicationContext
         _icon.ContextMenuStrip       = BuildOfflineMenu();
 
         _timer = new System.Windows.Forms.Timer { Interval = 5000 };
-        _timer.Tick += async (_, _) => await RefreshAsync();
+        _timer.Tick += async (_, _) => { if (ApplyIconSetting()) await RefreshAsync(); };
         _timer.Start();
 
-        _ = RefreshAsync();
+        if (_icon.Visible) _ = RefreshAsync();
 
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowWindowEvent);
         _showWait  = ThreadPool.RegisterWaitForSingleObject(_showEvent,
@@ -88,9 +88,41 @@ internal sealed class TrayApp : ApplicationContext
         {
             // Se crea al abrirla y se libera al cerrarla: WebView2 son varios procesos de Edge.
             _window = new AppWindow(_baseUrl);
-            _window.FormClosed += (_, _) => { _window?.Dispose(); _window = null; };
+            _window.FormClosed += (_, _) => { _window?.Dispose(); _window = null; ApplyIconSetting(); };
         }
         _window.ShowAndActivate(url);
+    }
+
+    // ── ajuste "Icono en la bandeja" ─────────────────────────────────────────────
+
+    private static bool InConsole() =>
+        OpenStreamMS.Core.Helpers.LocalCaller.IsInConsoleSession(Environment.ProcessId);
+
+    /// <summary>¿Debe verse el icono en esta sesión? Lo publica el servicio (ServiceConfig.TrayIconMode).</summary>
+    internal static bool IconWanted() =>
+        OpenStreamMS.Core.Helpers.ServiceConfig.TrayIconWanted(
+            OpenStreamMS.Core.Helpers.ServiceConfig.ReadTrayIconMode(), InConsole());
+
+    /// <summary>
+    /// Aplica el ajuste del panel (se mira cada 5 s): enseña u oculta el icono. En la consola el
+    /// proceso sigue aunque no haya icono, porque presenta los puestos y abre la ventana del menú
+    /// Inicio; en las demás sesiones se cierra en cuanto no hace falta (sin icono ni ventana).
+    /// Devuelve si el icono está a la vista (si no, no se consulta el servicio).
+    /// </summary>
+    private bool ApplyIconSetting()
+    {
+        bool wanted = IconWanted();
+        if (_icon.Visible != wanted)
+        {
+            _icon.Visible = wanted;
+            if (wanted) _menuSignature = null;   // el menú se rehace con lo que haya ahora
+        }
+        if (!wanted && !InConsole() && (_window is null || _window.IsDisposed))
+        {
+            _timer.Stop();
+            ExitThread();
+        }
+        return wanted;
     }
 
     // ── refresh ──────────────────────────────────────────────────────────────────

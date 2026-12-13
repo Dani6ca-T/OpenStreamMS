@@ -447,4 +447,112 @@ public class ExtensionManagerTests : IDisposable
         var m = new ExtensionManager(_root, new GitHubSource(gh), new Version(1, 6, 0));
         await Assert.ThrowsAsync<ExtensionException>(() => m.PreviewAsync(new PreviewRequest("owner/demo")));
     }
+
+    // ── Paquetes subidos desde el panel (.zip) ──────────────────────────────
+
+    static byte[] LocalZip(string? top = null, string id = "demo")
+    {
+        using var ms = new MemoryStream();
+        using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            void Add(string name, string data)
+            {
+                using var w = new StreamWriter(zip.CreateEntry(top is null ? name : $"{top}/{name}").Open());
+                w.Write(data);
+            }
+            Add("osms-extension.json", $$"""{ "id": "{{id}}", "name": "Demo", "author": "Tester", "apps": [ { "name": "Demo app", "cmd": "{ext}\\demo.exe" } ] }""");
+            Add("README.md", "local");
+        }
+        return ms.ToArray();
+    }
+
+    static Task<ExtensionPreview> PreviewZip(ExtensionManager m, byte[] zip, string name) =>
+        m.PreviewFileAsync(new MemoryStream(zip), zip.Length, name);
+
+    [Theory]
+    [InlineData(null)]          // osms-extension.json en la raíz del .zip
+    [InlineData("demo-1.0")]    // o dentro de su única carpeta
+    public async Task ZipUpload_PreviewInstallNoUpdates(string? top)
+    {
+        var (m, gh, _) = Create();
+        var zip = LocalZip(top);
+        var sha = Convert.ToHexStringLower(SHA256.HashData(zip));
+
+        var p = await PreviewZip(m, zip, @"C:\Users\x\Downloads\demo.zip");
+        Assert.Equal(("demo", "demo.zip", sha, false), (p.Id, p.FileName, p.Sha256, p.Sha256Pinned));
+        Assert.Equal(("", "", ""), (p.Repo, p.RepoUrl, p.Commit));
+        Assert.Equal(sha[..7], p.Version);
+        Assert.False(p.ReplacesOtherSource);
+        Assert.Empty(m.GetAll().Installed);
+
+        Assert.Throws<ExtensionException>(() => m.StartInstall(p.Token, new string('0', 64), false));
+        m.StartInstall(p.Token, sha, false);
+        await WaitIdle(m);
+        Assert.True(m.GetAll().Operation!.State == "ok", m.GetAll().Operation!.Message);
+
+        var x = Assert.Single(m.GetAll().Installed);
+        Assert.Equal(("demo", "demo.zip", sha, "", ""), (x.Id, x.FileName, x.Sha256, x.Repo, x.RepoUrl));
+        Assert.True(File.Exists(Path.Combine(m.PackageDir("demo"), "README.md")));
+        Assert.Single(m.GetSunshineApps());
+
+        // Sin repositorio no hay versiones nuevas que buscar: se sube otro .zip.
+        await Assert.ThrowsAsync<ExtensionException>(() => m.CheckUpdateAsync("demo"));
+        var again = await PreviewZip(m, LocalZip(top), "demo-2.zip");
+        Assert.False(again.ReplacesOtherSource);
+        Assert.Equal(sha[..7], again.InstalledVersion);
+
+        Assert.Empty(gh.Requests);   // nada sale a GitHub
+    }
+
+    [Fact]
+    public async Task ZipUpload_ReplacingAGitHubInstallNeedsConfirmation()
+    {
+        var (m, _, sha) = Create();
+        var gp = await m.PreviewAsync(new PreviewRequest("owner/demo"));
+        m.StartInstall(gp.Token, sha, false);
+        await WaitIdle(m);
+
+        var zp = await PreviewZip(m, LocalZip(), "demo.zip");
+        Assert.True(zp.ReplacesOtherSource);
+        Assert.Throws<ExtensionException>(() => m.StartInstall(zp.Token, zp.Sha256, replace: false));
+        m.StartInstall(zp.Token, zp.Sha256, replace: true);
+        await WaitIdle(m);
+        Assert.Equal("demo.zip", Assert.Single(m.GetAll().Installed).FileName);
+
+        // Y al revés: volver a GitHub también se confirma.
+        var back = await m.PreviewAsync(new PreviewRequest("owner/demo"));
+        Assert.True(back.ReplacesOtherSource);
+    }
+
+    [Fact]
+    public async Task ZipUpload_RejectsWhatIsntAPackage()
+    {
+        var (m, _, _) = Create();
+        await Assert.ThrowsAsync<ExtensionException>(() => PreviewZip(m, "not a zip"u8.ToArray(), "x.zip"));
+        await Assert.ThrowsAsync<ExtensionException>(() => PreviewZip(m, [], "empty.zip"));
+
+        byte[] noManifest;
+        using (var ms = new MemoryStream())
+        {
+            using (var zip = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+            using (var w = new StreamWriter(zip.CreateEntry("README.md").Open())) w.Write("x");
+            noManifest = ms.ToArray();
+        }
+        await Assert.ThrowsAsync<ExtensionException>(() => PreviewZip(m, noManifest, "readme.zip"));
+
+        // El tamaño que anuncia la petición ya basta para rechazarlo.
+        await Assert.ThrowsAsync<ExtensionException>(() =>
+            m.PreviewFileAsync(new MemoryStream(LocalZip()), GitHubSource.MaxPackageBytes + 1, "big.zip"));
+
+        Assert.False(Directory.EnumerateDirectories(Path.Combine(_root, "_staging")).Any());
+    }
+
+    [Theory]
+    [InlineData(@"C:\Users\x\Downloads\veyra.zip", "veyra.zip")]
+    [InlineData("../../evil.zip", "evil.zip")]
+    [InlineData("a\u0001b.zip", "ab.zip")]
+    [InlineData("  ", "package.zip")]
+    [InlineData(null, "package.zip")]
+    public void ZipUpload_FileNameIsSanitized(string? input, string expected) =>
+        Assert.Equal(expected, ExtensionManager.SafeFileName(input));
 }

@@ -188,6 +188,7 @@ Edit `service.config.json` in the install directory (created automatically on fi
   "RdpBackground":   true,
   "VddEnabled":      false,
   "ApiPort":         5000,
+  "PanelAccess":     "lan",
   "LogLevel":        "Error",
   "AdminUsername":   "",
   "AdminPasswordHash": "",
@@ -204,8 +205,12 @@ Edit `service.config.json` in the install directory (created automatically on fi
 | `RdpBackground` | `true` | Hide the FreeRDP window (set `false` for debugging) |
 | `VddEnabled` | `false` | Enable virtual display patch in Sunshine's `apps.json` |
 | `ApiPort` | `5000` | Port for the web dashboard and REST API |
+| `PanelAccess` | `lan` | Where the dashboard and REST API can be opened from: `local` (this PC only), `lan` (this PC and local addresses: private ranges, each adapter's segment and Tailscale, whatever profile Windows gives the network) or `any` (any network). Also in the dashboard under **More → Settings → Network** |
 | `AdminUsername` | — | Web UI admin username (configured on first run) |
 | `LogLevel` | `Error` | Minimum log level for the service, tray icon, seats and Sunshine: `Info`, `Warning`, `Error` or `Off`. Also in the dashboard under **More → Settings** |
+| `UsageMonitoring` | `true` | Measure CPU, GPU and encoder usage for the dashboard and the HUD (only while someone is looking). `false` never measures. Also under **More → Settings → General** |
+| `TrayIcon` | `true` | Show the tray icon. When off, the one on the PC's own desktop keeps running hidden (it hosts the local seats) and the others close. Also under **More → Settings → General** |
+| `TrayIconInSessions` | `true` | Also show the tray icon in stream sessions and local seats, not only on the PC's own desktop |
 
 </details>
 
@@ -215,6 +220,10 @@ Edit `service.config.json` in the install directory (created automatically on fi
 Open **OpenStreamMS** from the Start menu or the desktop: the dashboard opens in its own window
 (WebView2; without it, in the default browser). It is also at `http://localhost:5000` in any
 browser, phones included.
+
+By default it can be opened from this PC and from devices on the local network, even when Windows
+marks that network as public. **Settings → Network** limits it to this PC only, or opens it to any
+network.
 
 On first access you will be prompted to create admin credentials, and a getting-started guide
 shows what is missing (components, first session, how to connect). After that, the dashboard lets you:
@@ -287,7 +296,7 @@ gamepads and audio outputs by dragging them onto a seat.
 |---|---|
 | **Monitor** | Added to the desktop only while the seat is on (and placed so the console mouse can't wander into it). The session is captured inside its own RDP session and presented full-screen in ~2 ms, uncompressed, up to 125 Hz. The session is reconnected at the seat's resolution and refresh rate (fixed per seat or taken from the monitor) and restored when the seat turns off. If the monitor changes mode or size, the seat is readjusted to it. |
 | **Keyboard & mouse** | Switched to Microsoft's inbox **WinUSB** driver while the seat is on and read directly, so the console never sees them and every mouse moves independently. No third-party drivers. They return to their normal driver when the seat turns off, and on the next service start if it crashed. |
-| **Gamepads** | Assigned by USB port and hidden from every other session with HidHide while the seat is on. |
+| **Gamepads** | Assigned by USB port and hidden from every other session with HidHide while the seat is on. Bluetooth gamepads are assigned one by one, by their Bluetooth address: they show up in the list as *name (Bluetooth 95:FA)*, with the end of the address to tell two identical ones apart. Xbox controllers over Bluetooth reach the seat as a virtual Xbox 360 controller (ViGEmBus): Windows only serves their XInput to the console session. |
 | **Audio** | The session's audio plays on the seat's output with ~70 ms of latency and a jitter buffer. |
 | **Microphone** | Optional. The session reconnects with RDP microphone redirection to that device, which shows up inside the session as *Remote Audio*. A microphone belongs to one seat only. The bundled FreeRDP carries a patch so each seat opens its own microphone (`FreeRDP/patches`). |
 | **Identify** | In the seat editor, **Test** shows the OpenStreamMS logo on a monitor (turning it on for a few seconds if needed), plays a chime on an audio output or shows a microphone's level, and the keyboard, mouse or gamepad you press lights up in the device list. |
@@ -316,7 +325,11 @@ Pro the monitor is added to and removed from the desktop by OpenStreamMS, so it 
 desktop when no seat uses it. A seat's keyboard and mouse don't work on the console while the seat is
 on, and keyboard LEDs (Caps Lock…) stay off. Input is injected, so some anti-cheat systems may reject
 it. DRM-protected video is black, as in Sunshine. A host-only console (a technical user with
-autologon) is recommended.
+autologon) is recommended. A Bluetooth gamepad that a program on another session already has open
+when it moves (Steam on the console, typically) keeps being read there until it is turned off and on
+again: unlike a USB port, a Bluetooth device can't be reset without dropping every other Bluetooth
+device on the PC. Bluetooth keyboards can't be given to a seat, and a Bluetooth mouse can't be
+switched to WinUSB: it goes through the Raw Input fallback, like any mouse that can't be captured.
 
 Design notes and measurements (Spanish): [docs/puestos-locales.md](docs/puestos-locales.md).
 
@@ -357,6 +370,8 @@ The tray icon (`OpenStreamMS.exe --tray`) runs in the user's desktop session and
 - **Double-click** → opens the dashboard
 - **Right-click** → sessions and local seats with a coloured state dot and an on/off action each, and *Open web interface*
 - **Notifications** → a Windows notification when Moonlight or a WebRTC TV waits for a PIN; clicking it opens that session's pairing dialog
+
+To hide it everywhere, or only in stream sessions and local seats so their users don't see it, use **More → Settings → General** in the dashboard. It goes away within a few seconds; the dashboard still opens from the Start menu or a browser.
 
 The menu follows the Windows language (all 22 supported languages: English, Spanish, French, Portuguese, German, Russian, Ukrainian, Bulgarian, Czech, Hungarian, Italian, Japanese, Korean, Polish, Swedish, Turkish, Vietnamese, Chinese Simplified, Chinese Traditional, plus regional variants). The tray icon is registered at Windows startup automatically during installation.
 

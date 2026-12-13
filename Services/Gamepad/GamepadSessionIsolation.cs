@@ -252,11 +252,12 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     private readonly HashSet<string> _sideInputs = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Nodos de mandos físicos vistos alguna vez → su puerto USB, guardado en disco. Un mando
-    /// inalámbrico que se duerme desaparece y vuelve a aparecer al despertar; si su "jail" de
-    /// HidHide no estuviera ya puesto con la sesión correcta, la consola (Steam) lo abría en ese
-    /// instante, antes de que este servicio lo viera. Con esto la entrada se mantiene y se
-    /// reasigna (puesto encendido o apagado) también mientras el mando no está.
+    /// Nodos de mandos físicos vistos alguna vez → su puerto (USB, o la dirección si es Bluetooth),
+    /// guardado en disco. Un mando inalámbrico que se duerme desaparece y vuelve a aparecer al
+    /// despertar; si su "jail" de HidHide no estuviera ya puesto con la sesión correcta, la
+    /// consola (Steam) lo abría en ese instante, antes de que este servicio lo viera. Con esto la
+    /// entrada se mantiene y se reasigna (puesto encendido o apagado) también mientras el mando
+    /// no está. Los mandos Bluetooth se duermen a menudo: así llegan ya ocultos a las demás sesiones.
     /// </summary>
     private readonly Dictionary<string, string> _knownNodes = LoadKnownNodes();
     /// <summary>Sesión con la que está puesto el jail de cada nodo conocido ausente.</summary>
@@ -267,6 +268,22 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     /// con el mismo destino, ninguna otra sesión pudo abrirlo y no hace falta reiniciarlo.
     /// </summary>
     private readonly Dictionary<string, uint> _jailedFor = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Mandos Xbox por Bluetooth vistos en esta ejecución: su puerto (la dirección) → su colección
+    /// HID de mando. XInput no los atiende fuera de la consola (ver <see cref="XboxBluetooth"/>):
+    /// cuando van a un puesto o a una sesión de stream se ocultan a todas las sesiones y este
+    /// servicio los entrega a la suya como mando Xbox 360 virtual (<see cref="SyncBridges"/>).
+    /// </summary>
+    private readonly Dictionary<string, string> _xboxBluetooth = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Nodos ya mirados por <see cref="NoteXboxBluetooth"/> (para no repetir consultas a PnP).</summary>
+    private readonly HashSet<string> _xboxBluetoothChecked = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Puentes en marcha: puerto → lector que lo entrega a su sesión.</summary>
+    private readonly Dictionary<string, XboxBluetoothBridge> _bridges = new(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Este ejecutable está en la lista blanca de HidHide (solo mientras hay puentes).</summary>
+    private bool _ownWhitelisted;
+    /// <summary>Asignaciones del puerto de la radio o de un hub ya avisadas (sesión|puerto).</summary>
+    private readonly HashSet<string> _obsoleteWarned = new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly string KnownNodesPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "OpenStreamMS", "gamepad-nodes.json");
@@ -332,6 +349,7 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
         finally
         {
             ReleaseSideInputs();
+            StopBridges();
             try { ReleaseReservations(); } catch (Exception ex) { Logger.Warning($"[Gamepad] No se pudieron quitar las reservas de mandos: {ex.Message}"); }
             lock (_jailLock) _sharedHidHide = null;
             _hidHide?.Dispose();
@@ -383,6 +401,8 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
         else
             Logger.Warning($"[Gamepad] HidHide {version} no aísla por sesión (hace falta {HidHide.MinSessionJailVersion} o posterior): " +
                            "los mandos serán visibles en todas las sesiones. Actualiza HidHide.");
+        // De una ejecución que no pudo limpiar: aquí aún no hay ningún puente.
+        RemoveOwnWhitelistEntry(h);
         LogHidHideExceptions(h);
         RemoveStaleJails();
         return true;
@@ -390,13 +410,15 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
 
     /// <summary>
     /// La lista blanca de HidHide (y su modo inverso) se salta el "jail" de sesión: avisa de
-    /// qué programas pueden leer los mandos de cualquier sesión.
+    /// qué programas pueden leer los mandos de cualquier sesión. La entrada de este servicio
+    /// (mientras lee mandos Xbox Bluetooth, ver <see cref="SetOwnWhitelisted"/>) no cuenta.
     /// </summary>
     private static void LogHidHideExceptions(SafeFileHandle h)
     {
         try
         {
-            var apps = HidHide.GetWhitelist(h);
+            string? own = HidHide.OwnImageName();
+            var apps = HidHide.GetWhitelist(h).Where(a => !a.Equals(own, StringComparison.OrdinalIgnoreCase)).ToList();
             bool inverse = HidHide.GetInverse(h);
             Logger.Log($"[Gamepad] HidHide: modo inverso {(inverse ? "activado" : "desactivado")}; " +
                        $"lista blanca ({apps.Count}): {(apps.Count == 0 ? "vacía" : string.Join(" | ", apps))}.");
@@ -888,6 +910,10 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
 
         HidePhysical(WithHidHideChildren(Cm.GameControllers().Where(id => ViGEmPadOf(id) is null)));
         JailAbsent();
+        // Un puesto que pasa a otra sesión de Windows con su mando Xbox Bluetooth no cambia el jail
+        // (sigue sin sesión), pero su puente sí tiene que cambiar.
+        SyncBridges();
+        if (assignmentsChanged) WarnObsoleteAssignments();
         SyncSideInputs();
         SyncGuideButton();
         SyncSteamXboxFilter();
@@ -915,12 +941,14 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     /// pantalla, Game Bar…). Mientras el mando va a otra sesión, esas interfaces pasan a WinUSB
     /// con <see cref="Seats.UsbCapture"/> (anotado en disco: si el servicio se cae, se deshace al
     /// arrancar) y vuelven a su driver cuando el mando vuelve a la consola.
+    /// Un mando Bluetooth no tiene interfaces USB que apartar: su único USB es la radio.
     /// </summary>
     private void SyncSideInputs()
     {
         var ports = _physical.Where(p => p.Value != _console && Cm.Exists(p.Key))
                              .Select(p => DeviceTopology.UsbPortOf(p.Key))
                              .OfType<string>()
+                             .Where(p => !DeviceTopology.IsBluetoothPort(p))
                              .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         // Una interfaz ya en WinUSB no tiene teclado debajo y FindTargets no la devuelve:
@@ -987,7 +1015,8 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     }
 
     /// <summary>
-    /// Cada mando con todos los nodos de las clases que filtra HidHide de su mismo USB físico.
+    /// Cada mando con todos los nodos de las clases que filtra HidHide de su mismo aparato (su
+    /// USB físico o, si es Bluetooth, su nodo Bluetooth; ver <see cref="SameUsbDevice"/>).
     /// Un mando puede publicar la entrada también por colecciones HID que Windows no marca como
     /// mando (p. ej. "definidas por el fabricante"), hijas del mando (Xbox One, issue #11) o en
     /// otra interfaz del compuesto (GameSir: MI_02 junto al XUSB de MI_00): sin ocultarlas, otras
@@ -997,13 +1026,29 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     /// </summary>
     private static List<string> WithHidHideChildren(IEnumerable<string> controllers) =>
         controllers
-            .SelectMany(id => SameUsbDevice(id).Where(n => Cm.IsHidHideClass(n) && !HasKeyboardOrMouse(n)).Prepend(id))
+            .SelectMany(id => SameUsbDevice(id).Where(n => Cm.IsHidHideClass(n) && !HasKeyboardOrMouse(n)).Prepend(id)
+                                               .Concat(XInputNodeAbove(id)))
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-    /// <summary>Nodos del mismo USB físico que el mando; solo sus hijos si no cuelga de un USB.</summary>
+    /// <summary>
+    /// El servicio Bluetooth de un mando Xbox, que es el que lleva xinputhid: XInput lo abre a él y
+    /// no a la colección (ver <see cref="XboxBluetooth.XInputHidNode"/>). Sin su jail, la consola
+    /// seguiría leyendo por XInput un mando dado a otra sesión. Ocultarlo no toca sus colecciones.
+    /// </summary>
+    private static IEnumerable<string> XInputNodeAbove(string controller) =>
+        DeviceTopology.IsBluetooth(controller) &&
+        XboxBluetooth.XInputHidNode(controller, Cm.Parent, Cm.UpperFilters) is { } node &&
+        !node.Equals(controller, StringComparison.OrdinalIgnoreCase) && Cm.IsHidHideClass(node)
+            ? [node] : [];
+
+    /// <summary>
+    /// Nodos del mismo aparato que el mando: los de su USB físico o, si es Bluetooth, los de su
+    /// nodo Bluetooth. Nunca los de la radio: serían los de todos los aparatos Bluetooth del PC, y
+    /// todos acababan con el jail del primer mando. Solo sus hijos si no cuelga de ninguno.
+    /// </summary>
     private static List<string> SameUsbDevice(string controller) =>
-        DeviceTopology.UsbDeviceRootOf(controller) is { } root ? Cm.Descendants(root) : Cm.Descendants(controller);
+        DeviceTopology.DeviceRootOf(controller) is { } root ? Cm.Descendants(root) : Cm.Descendants(controller);
 
     private static bool HasKeyboardOrMouse(string node) =>
         Cm.Descendants(node).Prepend(node).Any(n => Cm.ClassGuidOf(n) is { } g &&
@@ -1014,7 +1059,8 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
 
     /// <summary>
     /// Deja cada mando físico visible solo en su sesión destino: la del puesto que lo reclama
-    /// (por puerto USB), o la de consola si ningún puesto lo tiene asignado.
+    /// (por puerto USB o, si es Bluetooth, por su dirección), o la de consola si ningún puesto lo
+    /// tiene asignado.
     /// <para>
     /// HidHide decide al abrir y no revoca handles: un mando arrancado que cambia de destino
     /// (puesto encendido o apagado, otra sesión de consola) se reinicia para cerrar los que
@@ -1027,6 +1073,7 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     {
         if (_console == NoSession) _console = WTSGetActiveConsoleSessionId();
         if (_console == NoSession) return;
+        NoteXboxBluetooth(ids);
 
         // Destino de cada mando: la sesión del puesto que lo reclama, o la consola.
         var nodes = ids.Select(id => (Id: id, Target: TargetSessionFor(id)))
@@ -1048,6 +1095,8 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
                                  .Select(n => n.Id)
                                  .ToHashSet(StringComparer.OrdinalIgnoreCase);
         if (!UpdateJails(add: nodes.Select(n => HidHide.JailEntry(n.Id, n.Target)), remove: nodes.Select(n => n.Id))) return;
+        // Un puente que ya no hace falta suelta el mando antes del reinicio: su handle abierto lo vetaría.
+        SyncBridges(startNew: false);
 
         Remember(nodes.Select(n => n.Id));
         foreach (var (node, target) in nodes)
@@ -1056,13 +1105,29 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
             _jailedFor[node] = target;
             bool moved = _physical.TryGetValue(node, out var previous);
             _physical[node] = target;
-            Logger.Log(target == _console
-                ? $"[Gamepad] Mando físico {node} visible solo en la sesión de consola ({target})."
-                : $"[Gamepad] Mando físico {node} asignado a un puesto o sesión de stream: visible solo en la sesión {target}.");
+            Logger.Log(target == _console ? $"[Gamepad] Mando físico {node} visible solo en la sesión de consola ({target})."
+                     : target == NoSession ? $"[Gamepad] Mando físico {node} (Xbox por Bluetooth) oculto a todas las sesiones: " +
+                                             "este servicio lo lee y lo entrega como mando Xbox 360 virtual."
+                     : $"[Gamepad] Mando físico {node} asignado a un puesto o sesión de stream: visible solo en la sesión {target}.");
             if (target != _console && SteamXboxFilter.InStack(node))
                 Logger.Warning($"[Gamepad] {node} lleva el filtro {SteamXboxFilter.FilterName} de Steam en su pila: el Steam de las demás " +
-                               "sesiones (la consola incluida) lo sigue leyendo. Desconéctalo y vuelve a conectarlo con el puesto o stream ya encendido.");
+                               "sesiones (la consola incluida) lo sigue leyendo. " +
+                               (DeviceTopology.IsBluetooth(node)
+                                   ? "Apágalo y vuelve a encenderlo con el puesto o stream ya encendido."
+                                   : "Desconéctalo y vuelve a conectarlo con el puesto o stream ya encendido."));
             if (!started.Contains(node) || !(moved || otherSessions)) continue;
+            if (DeviceTopology.UsbPortOf(node) is { } port && _xboxBluetooth.ContainsKey(port))
+            {
+                // Explorer, dwm y la Game Bar de la consola tienen abierto por XInput cualquier mando
+                // Xbox: vetan el reinicio, y tras el intento xinputhid deja de atenderlo (ni en la
+                // consola ni al lector del puente) hasta que el mando se reconecta. Visto con un
+                // Series X|S por Bluetooth LE el 2026-12-13.
+                if (moved && previous != NoSession)
+                    Logger.Log($"[Gamepad] {node} no se reinicia (Xbox por Bluetooth: Windows lo veta y xinputhid se queda sin " +
+                               $"servicio hasta reconectarlo). Lo que ya lo tuviera abierto en la sesión {previous} lo sigue leyendo " +
+                               "hasta que el mando se apague o se reconecte.");
+                continue;
+            }
             if (!moved && alreadyJailed.Contains(node))
             {
                 // Reenchufado, despierto o re-enumerado con el jail ya puesto para su sesión: las
@@ -1089,6 +1154,8 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
                                "La sesión que ya lo tuviera abierto lo sigue viendo hasta que lo cierre.");
             }
         }
+        // Tras el reinicio: el puente abre el mando cuando las demás sesiones ya lo han soltado.
+        SyncBridges();
     }
 
     /// <summary>
@@ -1112,11 +1179,172 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     private uint TargetSessionFor(string node) =>
         DeviceTopology.UsbPortOf(node) is { } usb ? TargetSessionForPort(usb) : _console;
 
+    /// <summary>
+    /// Sesión del jail de HidHide para lo que hay en ese puerto. Un Xbox por Bluetooth que va fuera
+    /// de la consola no va a ninguna (<see cref="NoSession"/>): lo lee este servicio y lo entrega
+    /// a su sesión como mando virtual. Si se viera también allí, Steam y SDL contarían dos mandos.
+    /// </summary>
     private uint TargetSessionForPort(string usb)
+    {
+        uint session = SessionForPort(usb);
+        return session != _console && _xboxBluetooth.ContainsKey(usb) ? NoSession : session;
+    }
+
+    /// <summary>Sesión a la que va lo que hay en ese puerto: su puesto encendido, su sesión de stream o la consola.</summary>
+    private uint SessionForPort(string usb)
     {
         if (_seats.TryGetSeatWindowsSession(usb, out var seatSession)) return seatSession;
         if (_sessions.TryGetGamepadWindowsSession(usb, out var streamSession)) return streamSession;
         return _console;
+    }
+
+    // ── Mandos Xbox por Bluetooth ─────────────────────────────────────────────
+
+    /// <summary>
+    /// Anota los mandos Xbox por Bluetooth entre los nodos: colección HID de mando, Bluetooth, de
+    /// Microsoft y con xinputhid. Hace falta ViGEmBus para entregarlos en otra sesión; sin él se
+    /// quedan con el jail normal (los ven DirectInput, SDL y Steam Input; XInput no).
+    /// </summary>
+    private void NoteXboxBluetooth(IEnumerable<string> ids)
+    {
+        foreach (var id in ids)
+        {
+            if (!_xboxBluetoothChecked.Add(id)) continue;
+            if (!id.StartsWith(@"HID\", StringComparison.OrdinalIgnoreCase) || !DeviceTopology.IsBluetooth(id)) continue;
+            if (!Cm.IsGameController(id) || XboxBluetooth.XInputHidNode(id, Cm.Parent, Cm.UpperFilters) is null) continue;
+            if (DeviceTopology.UsbPortOf(id) is not { } port || _xboxBluetooth.ContainsKey(port)) continue;
+            if (XboxBluetooth.VendorProduct(id) is not (XboxBluetooth.MicrosoftVendor, _))
+            {
+                Logger.Warning($"[Gamepad] {id} lleva xinputhid pero no es de Microsoft: fuera de la consola XInput no lo verá " +
+                               "(DirectInput, SDL y Steam Input sí).");
+                continue;
+            }
+            if (!PadCapture.Available)
+            {
+                Logger.Warning($"[Gamepad] {id} es un mando Xbox por Bluetooth y ViGEmBus no está instalado: fuera de la consola " +
+                               "XInput no lo verá (DirectInput, SDL y Steam Input sí).");
+                continue;
+            }
+            _xboxBluetooth[port] = id;
+            Logger.Log($"[Gamepad] {id} es un mando Xbox por Bluetooth ({port}): fuera de la consola se entregará como mando Xbox 360 virtual.");
+        }
+    }
+
+    /// <summary>
+    /// Arranca o para los puentes de los mandos Xbox Bluetooth según su destino: uno por mando que
+    /// va a un puesto o a una sesión de stream, con la sesión de Windows de ahora. Con
+    /// <paramref name="startNew"/> a false solo para los que sobran.
+    /// </summary>
+    private void SyncBridges(bool startNew = true)
+    {
+        if (_console == NoSession) return;
+        foreach (var (port, bridge) in _bridges.ToList())
+        {
+            uint session = SessionForPort(port);
+            if (session != _console && session == bridge.Session) continue;
+            _bridges.Remove(port);
+            bridge.Dispose();
+            Logger.Log($"[Gamepad] {bridge.Node} deja de ir a la sesión {bridge.Session} como mando virtual.");
+        }
+        var wanted = startNew
+            ? _xboxBluetooth.Where(x => !_bridges.ContainsKey(x.Key))
+                            .Select(x => (Port: x.Key, Node: x.Value, Session: SessionForPort(x.Key)))
+                            .Where(x => x.Session != _console).ToList()
+            : [];
+        // HidHide no deja abrir un dispositivo oculto a todas las sesiones a quien no esté en su lista
+        // blanca (solo al proceso System), y el lector de la consola es este mismo ejecutable. Sin
+        // ella, el mando oculto a todas las sesiones no le llegaría a nadie: vuelven al jail normal de
+        // su sesión (DirectInput y SDL sí lo ven).
+        if (wanted.Count > 0 && !SetOwnWhitelisted(true))
+        {
+            Logger.Warning("[Gamepad] Los mandos Xbox Bluetooth irán a su sesión sin mando virtual: XInput no los verá allí.");
+            _xboxBluetooth.Clear();
+            _lastPhysicalScan = DateTime.MinValue;   // que la próxima pasada les cambie el jail
+            return;
+        }
+        foreach (var (port, node, session) in wanted)
+            _bridges[port] = new XboxBluetoothBridge(node, session, $"Xbox Bluetooth {port}");
+        if (_bridges.Count == 0) SetOwnWhitelisted(false);
+    }
+
+    private void StopBridges()
+    {
+        foreach (var bridge in _bridges.Values)
+            try { bridge.Dispose(); } catch (Exception ex) { Logger.Warning($"[Gamepad] {bridge.Node}: {ex.Message}"); }
+        _bridges.Clear();
+        SetOwnWhitelisted(false);
+    }
+
+    /// <summary>
+    /// Pone o quita este ejecutable de la lista blanca de HidHide. Solo mientras hay puentes: la
+    /// lista blanca vale para cualquier proceso de este ejecutable en cualquier sesión (el icono de
+    /// la bandeja, el agente de los puestos), aunque solo el lector de la consola de los puentes
+    /// (<c>--xbox-bt-relay</c>) abre mandos.
+    /// </summary>
+    private bool SetOwnWhitelisted(bool on)
+    {
+        if (_ownWhitelisted == on) return true;
+        if (_hidHide is null || HidHide.OwnImageName() is not { } own)
+        {
+            if (on) Logger.Warning("[Gamepad] No se pudo poner el servicio en la lista blanca de HidHide: los mandos Xbox Bluetooth no se entregarán como mando virtual.");
+            return false;
+        }
+        try
+        {
+            lock (_jailLock)
+            {
+                var list = HidHide.GetWhitelist(_hidHide);
+                bool listed = list.Contains(own, StringComparer.OrdinalIgnoreCase);
+                if (on && !listed) HidHide.SetWhitelist(_hidHide, [.. list, own]);
+                if (!on && listed) HidHide.SetWhitelist(_hidHide, list.Where(e => !e.Equals(own, StringComparison.OrdinalIgnoreCase)));
+            }
+            _ownWhitelisted = on;
+            Logger.Log(on ? "[Gamepad] El servicio entra en la lista blanca de HidHide mientras entrega mandos Xbox Bluetooth como mando virtual."
+                          : "[Gamepad] El servicio sale de la lista blanca de HidHide.");
+            return true;
+        }
+        catch (Win32Exception ex)
+        {
+            Logger.Warning($"[Gamepad] No se pudo {(on ? "poner" : "quitar")} el servicio {(on ? "en" : "de")} la lista blanca de HidHide: {ex.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>Quita este ejecutable de la lista blanca de HidHide si sigue ahí.</summary>
+    private static void RemoveOwnWhitelistEntry(SafeFileHandle h)
+    {
+        if (HidHide.OwnImageName() is not { } own) return;
+        try
+        {
+            lock (_jailLock)
+            {
+                var list = HidHide.GetWhitelist(h);
+                if (list.Contains(own, StringComparer.OrdinalIgnoreCase))
+                    HidHide.SetWhitelist(h, list.Where(e => !e.Equals(own, StringComparison.OrdinalIgnoreCase)));
+            }
+        }
+        catch (Win32Exception ex)
+        {
+            Logger.Warning($"[Gamepad] No se pudo quitar el servicio de la lista blanca de HidHide: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Avisa de las sesiones de stream en marcha que tienen asignado el puerto de la radio
+    /// Bluetooth o de un hub (de una versión que daba a los mandos Bluetooth el puerto de la
+    /// radio): ya no les llega ningún mando por ahí. Los puestos avisan al encenderse.
+    /// </summary>
+    private void WarnObsoleteAssignments()
+    {
+        foreach (var s in _sessions.GetAll())
+        {
+            if (s.Local || s.State != SessionState.Running) continue;
+            foreach (var g in s.Gamepads)
+                if (_obsoleteWarned.Add($"{s.Id}|{g.UsbPort}") && DeviceTopology.IsHubOrRadioPort(g.UsbPort))
+                    Logger.Warning($"[Gamepad] '{s.Name}': '{g.Label}' ({g.UsbPort}) es la radio Bluetooth o un hub USB, asignado por una " +
+                                   "versión anterior, y ya no le llega ningún mando. Los mandos Bluetooth se asignan ahora uno a uno: " +
+                                   "quítalo de la sesión y asigna el mando de nuevo.", s.Id);
+        }
     }
 
     [DllImport("kernel32.dll")]
@@ -1124,12 +1352,14 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
 
     /// <summary>
     /// Quita de HidHide todas las entradas "jail" (las de sesión que pone este servicio) y
-    /// deja las del usuario. Para la desinstalación, con el servicio ya parado.
+    /// deja las del usuario. Para la desinstalación, con el servicio ya parado. También la
+    /// entrada de este ejecutable en la lista blanca, si quedó de los mandos Xbox Bluetooth.
     /// </summary>
     public static void ClearJails()
     {
         using var h = HidHide.Open();
         if (h is null) return;
+        RemoveOwnWhitelistEntry(h);
         try
         {
             var list = HidHide.GetBlacklist(h);
@@ -1190,7 +1420,11 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
         }
     }
 
-    /// <summary>Anota los nodos con su puerto USB (los que cuelgan de un USB) y guarda si hay nuevos.</summary>
+    /// <summary>
+    /// Anota los nodos con su puerto (los que cuelgan de un USB o de un aparato Bluetooth) y guarda
+    /// si hay nuevos o cambiados: un mando Bluetooth anotado con el puerto de la radio por una
+    /// versión anterior pasa a su dirección en cuanto vuelve a aparecer.
+    /// </summary>
     private void Remember(IEnumerable<string> nodes)
     {
         bool changed = false;
@@ -1419,19 +1653,31 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
 
         /// <summary>
         /// Mando o joystick: un nodo XUSB/Xbox One, o una colección HID de juego
-        /// (id compatible HID_DEVICE_SYSTEM_GAME). Teclados y ratones no lo son.
+        /// (HID_DEVICE_SYSTEM_GAME). Teclados y ratones no lo son.
         /// </summary>
         public static bool IsGameController(string deviceId) => ClassGuid(deviceId) switch
         {
             { } c when c.Equals(XnaCompositeClass, StringComparison.OrdinalIgnoreCase)
                     || c.Equals(XboxCompositeClass, StringComparison.OrdinalIgnoreCase) => true,
             { } c when c.Equals(HidClass, StringComparison.OrdinalIgnoreCase) =>
-                RegistryStrings(deviceId, CM_DRP_COMPATIBLEIDS)
-                    .Any(id => id.Equals("HID_DEVICE_SYSTEM_GAME", StringComparison.OrdinalIgnoreCase)),
+                IsGameCollection(HardwareIds(deviceId).Concat(CompatibleIds(deviceId))),
             _ => false,
         };
 
+        /// <summary>
+        /// Ids de una colección HID de juego. hidclass pone HID_DEVICE_SYSTEM_GAME entre los ids de
+        /// hardware de la colección (con HID_DEVICE_UP:0001_U:0005 y HID_DEVICE), y la colección no
+        /// trae ids compatibles: mirando solo estos, ningún mando HID (DualSense, DualShock 4,
+        /// Joy-Con…, ni por USB ni por Bluetooth) salía en el inventario ni se ocultaba con HidHide;
+        /// solo los XInput, que van por su clase. Se miran los dos por si algún driver lo pone ahí.
+        /// </summary>
+        internal static bool IsGameCollection(IEnumerable<string> ids) =>
+            ids.Any(id => id.Equals("HID_DEVICE_SYSTEM_GAME", StringComparison.OrdinalIgnoreCase));
+
         public static IEnumerable<string> CompatibleIds(string deviceId) => RegistryStrings(deviceId, CM_DRP_COMPATIBLEIDS);
+
+        /// <summary>Filtros superiores del propio nodo (no los de su clase).</summary>
+        public static IEnumerable<string> UpperFilters(string deviceId) => RegistryStrings(deviceId, CM_DRP_UPPERFILTERS);
 
         /// <summary>Mandos presentes (de cualquier origen) en las clases que filtra HidHide.</summary>
         public static IEnumerable<string> GameControllers() =>
@@ -1615,7 +1861,8 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
         /// <summary>
         /// Reinicia el nodo; si Windows lo aplaza porque alguien lo tiene abierto, desconecta y
         /// reconecta su puerto USB (como desenchufarlo): eso no se puede rechazar y cierra todos
-        /// los handles. Devuelve false si no se consiguió ninguna de las dos cosas.
+        /// los handles. Devuelve false si no se consiguió ninguna de las dos cosas. Un mando
+        /// Bluetooth no tiene puerto propio que reciclar: lo equivalente es apagarlo y encenderlo.
         /// </summary>
         public static bool RestartOrCycle(string instanceId, string why)
         {
@@ -1626,8 +1873,12 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
                            $"se ha desconectado y reconectado su puerto USB ({detail}) {why}.");
                 return true;
             }
-            Logger.Warning($"[Gamepad] {instanceId}: Windows aplazó el reinicio (lo tiene abierto otro proceso) y no se pudo " +
-                           $"reciclar su puerto USB ({detail}). Lo sigue leyendo quien ya lo tuviera abierto hasta que lo cierre.");
+            Logger.Warning(DeviceTopology.IsBluetooth(instanceId)
+                ? $"[Gamepad] {instanceId}: Windows aplazó el reinicio (lo tiene abierto otro proceso) y es Bluetooth: no tiene puerto " +
+                  "USB propio que reciclar. Lo sigue leyendo quien ya lo tuviera abierto hasta que lo cierre o hasta que el mando " +
+                  "se apague y se vuelva a encender."
+                : $"[Gamepad] {instanceId}: Windows aplazó el reinicio (lo tiene abierto otro proceso) y no se pudo " +
+                  $"reciclar su puerto USB ({detail}). Lo sigue leyendo quien ya lo tuviera abierto hasta que lo cierre.");
             return false;
         }
     }
@@ -1650,6 +1901,9 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
         /// <summary>Recicla el puerto del hub donde está el dispositivo USB del que cuelga el nodo.</summary>
         public static bool Cycle(string instanceId, out string detail)
         {
+            // El USB del que cuelga un aparato Bluetooth es la radio: reciclarlo desconectaría todos
+            // los aparatos Bluetooth del PC (teclado, cascos, los demás mandos).
+            if (DeviceTopology.IsBluetooth(instanceId)) { detail = "es Bluetooth: su único USB es la radio, de todos los aparatos Bluetooth"; return false; }
             if (DeviceTopology.UsbDeviceRootOf(instanceId) is not { } usb) { detail = "no cuelga de un USB"; return false; }
             if (Cm.Parent(usb) is not { } hub || Cm.Address(usb) is not { } port) { detail = $"sin hub ni puerto para {usb}"; return false; }
             var g = HubInterface;

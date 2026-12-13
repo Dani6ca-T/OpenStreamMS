@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "A folyamatnak nincs elég jogosultsága (SYSTEM-ként kell futnia).",
   "credentials.windowsError": "Windows hiba #{0}.",
   "settings.invalidLogLevel": "Érvénytelen naplószint: Info, Warning, Error vagy Off használata.",
+  "settings.invalidPanelAccess": "Érvénytelen hozzáférés a vezérlőpulthoz: local, lan vagy any használata.",
   "session.nameRequired": "A 'Name' mező kötelező.",
   "session.usernameRequired": "A 'Username' mező kötelező.",
   "session.passwordRequired": "A 'Password' mező kötelező.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Ez a katalógus nem szerepel a listában.",
   "ext.catalogEntryMissing": "A katalógus már nem tartalmazza ezt: {0}.",
   "ext.invalidPackage": "A csomag nem érvényes bővítmény: {0}",
+  "ext.localNoUpdate": "A(z) '{0}' egy .zip fájlból lett telepítve: a frissítéshez telepíts egy újabb .zip-et.",
   "ext.noManifest": "A csomagban nincs {0}."
 }

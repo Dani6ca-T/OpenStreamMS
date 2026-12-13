@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using OpenStreamMS.Core.Helpers;
 using OpenStreamMS.Services.Localization;
 
@@ -36,10 +37,15 @@ public sealed record ExtensionSource(
     string  Sha256,
     bool    IsRelease,
     string  VersionLabel,
-    string? AssetName)
+    string? AssetName,
+    // Subida desde el panel (.zip): nombre del fichero. Sin repositorio ni commit.
+    string? FileName = null)
 {
     public GitHubRef Repository => new(Owner, Repo, RequestedRef, Path);
     public string Slug => $"{Owner}/{Repo}";
+    [JsonIgnore] public bool IsLocal => FileName is not null;
+    /// <summary>De dónde viene, para los mensajes: el repositorio o el fichero.</summary>
+    [JsonIgnore] public string Display => FileName ?? Slug;
 }
 
 public sealed class InstalledExtension
@@ -66,7 +72,9 @@ public sealed record ExtensionPreview(
     string Sha256, bool Sha256Pinned, string? CatalogUrl,
     string? InstalledVersion, bool ReplacesOtherSource,
     string? HookRunAs, IReadOnlyList<string> Hooks, IReadOnlyList<string> Apps, string? PanelTitle,
-    bool HasComponent, bool Compatible, string? MinOsmsVersion, IReadOnlyList<string> Categories);
+    bool HasComponent, bool Compatible, string? MinOsmsVersion, IReadOnlyList<string> Categories,
+    // Paquete subido desde el panel: nombre del .zip (Repo, RepoUrl y Commit van vacíos).
+    string? FileName = null);
 
 public sealed record ExtensionInfo(
     string Id, string Name, string? Description, string? Author, string? Homepage, string? Notice,
@@ -74,7 +82,8 @@ public sealed record ExtensionInfo(
     string? CatalogUrl, DateTime InstalledAt, DateTime? UpdatedAt, bool Enabled, bool RebootPending,
     IReadOnlyList<string> Capabilities, bool? ComponentInstalled,
     string? HookRunAs, IReadOnlyList<string> Hooks, IReadOnlyList<string> Apps,
-    string? PanelTitle, string? PanelUrl, bool Broken, string? IconUrl, IReadOnlyList<string> Categories);
+    string? PanelTitle, string? PanelUrl, bool Broken, string? IconUrl, IReadOnlyList<string> Categories,
+    string? FileName = null);
 
 public sealed record ExtensionOperation(
     string Kind, string Id, string Name, string State, string? Message, bool RebootRequired,
@@ -100,8 +109,9 @@ public sealed record HookContext(
     Guid? SeatId = null, string? SeatName = null);
 
 /// <summary>
-/// Extensiones: se instalan desde GitHub (un enlace o un catálogo), se fijan a un commit y a
-/// un SHA-256, y pueden instalar un componente, lanzar scripts con el ciclo de vida de
+/// Extensiones: se instalan desde GitHub (un enlace o un catálogo), que las fija a un commit y
+/// a un SHA-256, o desde un .zip subido en el panel (fijado a su SHA-256, sin actualizaciones),
+/// y pueden instalar un componente, lanzar scripts con el ciclo de vida de
 /// sesiones y puestos, añadir apps a Moonlight y tener su pestaña en el panel.
 /// Todo lo que ejecutan va como SYSTEM (o con el usuario de la sesión, si lo piden para
 /// los ganchos): instalar una es confiar en su autor, y el panel lo dice antes de instalar.
@@ -133,7 +143,8 @@ public sealed class ExtensionManager
     ExtensionOperation? _op;
     int _busy;
 
-    sealed record Pending(string Token, ResolvedSource Source, string Sha256, ExtensionManifest Manifest,
+    // Source null = .zip subido desde el panel (FileName).
+    sealed record Pending(string Token, ResolvedSource? Source, string? FileName, string Sha256, ExtensionManifest Manifest,
                           string StagingDir, string? CatalogUrl, string? RequestedRef, DateTime Expires);
 
     public ExtensionManager() : this(DefaultRoot, new GitHubSource(), null) { Instance = this; }
@@ -206,14 +217,16 @@ public sealed class ExtensionManager
             panelUrl = $"/ext/{e.Id}/{PanelToken(e.Id)}/{p.Entry.Replace('\\', '/')}";
         return new ExtensionInfo(
             e.Id, m?.Name ?? e.Name, m?.Description, m?.Author, m?.Homepage, m?.Notice,
-            s.Slug, $"https://github.com/{s.Slug}" + (s.Path is null ? "" : $"/tree/{s.Commit}/{s.Path}"),
+            s.IsLocal ? "" : s.Slug,
+            s.IsLocal ? "" : $"https://github.com/{s.Slug}" + (s.Path is null ? "" : $"/tree/{s.Commit}/{s.Path}"),
             s.Path, s.VersionLabel, s.Commit, s.IsRelease, s.Sha256,
             e.CatalogUrl, e.InstalledAt, e.UpdatedAt, e.Enabled, e.RebootPending,
             m?.Capabilities ?? [], m?.Component is null ? null : _componentInstalled.GetValueOrDefault(e.Id),
             m?.Hooks?.Any == true ? m.Hooks.RunAs : null, HookNames(m), m?.Apps?.Select(a => a.Name).ToList() ?? [],
             m?.Panel?.Title, panelUrl, m is null,
             m?.Icon is null ? null : $"/api/extensions/{e.Id}/icon?v={s.Sha256[..Math.Min(12, s.Sha256.Length)]}",
-            ExtensionFormat.NormalizeCategories(m?.Categories) is { Count: > 0 } own ? own : CatalogCategories(e));
+            ExtensionFormat.NormalizeCategories(m?.Categories) is { Count: > 0 } own ? own : CatalogCategories(e),
+            s.FileName);
     }
 
     /// <summary>Categorías que da el catálogo del que se instaló, si el manifiesto no trae (catálogo en caché).</summary>
@@ -302,38 +315,19 @@ public sealed class ExtensionManager
 
         var resolved = await _github.ResolveAsync(repo, ct);
 
-        var token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
-        var staging = Path.Combine(_root, "_staging", token);
-        Directory.CreateDirectory(staging);
+        var (token, staging) = NewStaging();
         try
         {
-            var zip = Path.Combine(staging, "package.zip");
-            var sha = await _github.DownloadAsync(resolved.PackageUrl, zip, ct);
+            var sha = await _github.DownloadAsync(resolved.PackageUrl, Path.Combine(staging, "package.zip"), ct);
             if (expectedSha is not null && sha != expectedSha)
                 throw Err("ext.catalogHashMismatch", expectedSha, sha);
 
-            var pkg = Path.Combine(staging, "pkg");
-            Directory.CreateDirectory(pkg);
-            try { GitHubSource.Extract(zip, pkg, resolved.AssetName is null ? repo.Path : null); }
-            catch (ExtensionFormatException ex) { throw Err("ext.invalidPackage", ex.Message); }
-            File.Delete(zip);
-
-            var manifestFile = Path.Combine(pkg, ExtensionFormat.ManifestFile);
-            if (!File.Exists(manifestFile)) throw Err("ext.noManifest", ExtensionFormat.ManifestFile);
-            ExtensionManifest m;
-            try { m = ExtensionFormat.ParseManifest(await File.ReadAllTextAsync(manifestFile, ct)); }
-            catch (ExtensionFormatException ex) { throw Err("ext.invalidPackage", ex.Message); }
-            CheckFilesExist(m, pkg);
+            var m = await UnpackAsync(staging, resolved.AssetName is null ? repo.Path : null, ct);
             if (catalogId is not null && !catalogId.Equals(m.Id, StringComparison.Ordinal))
                 throw Err("ext.idMismatch", catalogId, m.Id);
 
-            InstalledExtension? current;
-            lock (_lock) current = _state.Installed.FirstOrDefault(x => x.Id == m.Id);
-            bool otherSource = current is not null &&
-                               !(current.Source.Slug.Equals(resolved.Repo.Slug, StringComparison.OrdinalIgnoreCase) &&
-                                 string.Equals(current.Source.Path, repo.Path, StringComparison.OrdinalIgnoreCase));
-
-            var pending = new Pending(token, resolved, sha, m, staging, req.CatalogUrl, repo.Ref ?? req.Ref,
+            var current = Find(m.Id);
+            var pending = new Pending(token, resolved, null, sha, m, staging, req.CatalogUrl, repo.Ref ?? req.Ref,
                                       DateTime.UtcNow.AddMinutes(30));
             _pending[token] = pending;
             PurgeExpiredPending();
@@ -342,7 +336,7 @@ public sealed class ExtensionManager
                 token, m.Id, m.Name, m.Description, m.Author, m.Homepage, m.License, m.Notice, catalogNotice,
                 m.Capabilities, resolved.Repo.Slug, resolved.Repo.Url, repo.Path, resolved.VersionLabel, resolved.Commit,
                 resolved.IsRelease, resolved.PublishedAt, sha, expectedSha is not null, req.CatalogUrl,
-                current?.Source.VersionLabel, otherSource,
+                current?.Source.VersionLabel, current is not null && !SameSource(current.Source, resolved),
                 m.Hooks?.Any == true ? m.Hooks.RunAs : null, HookNames(m), m.Apps?.Select(a => a.Name).ToList() ?? [],
                 m.Panel?.Title, m.Component is not null, ExtensionFormat.SupportsVersion(m, _osmsVersion), m.MinOsmsVersion,
                 ExtensionFormat.NormalizeCategories(m.Categories));
@@ -352,6 +346,93 @@ public sealed class ExtensionManager
             TryDelete(staging);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Vista previa de un .zip subido desde el panel. Lo mismo que con GitHub (manifiesto,
+    /// ficheros, SHA-256 y confirmación), pero sin repositorio ni commit: no se sabe de dónde
+    /// sale y no se pueden buscar versiones nuevas; para actualizarla se sube otro .zip.
+    /// </summary>
+    public async Task<ExtensionPreview> PreviewFileAsync(Stream body, long? length, string? fileName, CancellationToken ct = default)
+    {
+        if (length > GitHubSource.MaxPackageBytes) throw TooLarge();
+        var name = SafeFileName(fileName);
+
+        var (token, staging) = NewStaging();
+        try
+        {
+            var sha = await GitHubSource.SaveAsync(body, Path.Combine(staging, "package.zip"), ct) ?? throw TooLarge();
+            var m = await UnpackAsync(staging, null, ct);
+
+            var current = Find(m.Id);
+            var pending = new Pending(token, null, name, sha, m, staging, null, null, DateTime.UtcNow.AddMinutes(30));
+            _pending[token] = pending;
+            PurgeExpiredPending();
+
+            return new ExtensionPreview(
+                token, m.Id, m.Name, m.Description, m.Author, m.Homepage, m.License, m.Notice, null,
+                m.Capabilities, "", "", null, LocalVersion(sha), "", false, null, sha, false, null,
+                current?.Source.VersionLabel, current is not null && !SameSource(current.Source, null),
+                m.Hooks?.Any == true ? m.Hooks.RunAs : null, HookNames(m), m.Apps?.Select(a => a.Name).ToList() ?? [],
+                m.Panel?.Title, m.Component is not null, ExtensionFormat.SupportsVersion(m, _osmsVersion), m.MinOsmsVersion,
+                ExtensionFormat.NormalizeCategories(m.Categories), name);
+        }
+        catch
+        {
+            TryDelete(staging);
+            throw;
+        }
+    }
+
+    public static ExtensionException TooLarge() =>
+        Err("ext.invalidPackage", $"larger than {GitHubSource.MaxPackageBytes / (1024 * 1024)} MB");
+
+    (string Token, string Dir) NewStaging()
+    {
+        var token = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+        var dir = Path.Combine(_root, "_staging", token);
+        Directory.CreateDirectory(dir);
+        return (token, dir);
+    }
+
+    /// <summary>Descomprime staging\package.zip en staging\pkg y lee y comprueba el manifiesto.</summary>
+    static async Task<ExtensionManifest> UnpackAsync(string staging, string? subPath, CancellationToken ct)
+    {
+        var zip = Path.Combine(staging, "package.zip");
+        var pkg = Path.Combine(staging, "pkg");
+        Directory.CreateDirectory(pkg);
+        try { GitHubSource.Extract(zip, pkg, subPath); }
+        catch (ExtensionFormatException ex) { throw Err("ext.invalidPackage", ex.Message); }
+        catch (InvalidDataException) { throw Err("ext.invalidPackage", "not a .zip file"); }
+        File.Delete(zip);
+
+        var manifestFile = Path.Combine(pkg, ExtensionFormat.ManifestFile);
+        if (!File.Exists(manifestFile)) throw Err("ext.noManifest", ExtensionFormat.ManifestFile);
+        ExtensionManifest m;
+        try { m = ExtensionFormat.ParseManifest(await File.ReadAllTextAsync(manifestFile, ct)); }
+        catch (ExtensionFormatException ex) { throw Err("ext.invalidPackage", ex.Message); }
+        CheckFilesExist(m, pkg);
+        return m;
+    }
+
+    /// <summary>¿Lo nuevo viene de donde vino lo instalado? (null = un .zip subido)</summary>
+    static bool SameSource(ExtensionSource current, ResolvedSource? next) =>
+        next is null
+            ? current.IsLocal
+            : !current.IsLocal &&
+              current.Slug.Equals(next.Repo.Slug, StringComparison.OrdinalIgnoreCase) &&
+              string.Equals(current.Path, next.Repo.Path, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>"Versión" de un .zip subido: el principio de su SHA-256 (no tiene commit ni etiqueta).</summary>
+    static string LocalVersion(string sha256) => sha256[..7];
+
+    /// <summary>Nombre del .zip para enseñarlo: sin carpetas ni caracteres de control, y no muy largo.</summary>
+    public static string SafeFileName(string? name)
+    {
+        var n = new string(Path.GetFileName((name ?? "").Replace('\\', '/').Split('/')[^1])
+                               .Where(c => !char.IsControl(c)).ToArray()).Trim();
+        if (n.Length > 120) n = n[..120];
+        return n.Length == 0 ? "package.zip" : n;
     }
 
     static void CheckFilesExist(ExtensionManifest m, string pkg)
@@ -401,10 +482,8 @@ public sealed class ExtensionManager
 
         InstalledExtension? current;
         lock (_lock) current = _state.Installed.FirstOrDefault(x => x.Id == p.Manifest.Id);
-        if (current is not null && !replace &&
-            !(current.Source.Slug.Equals(p.Source.Repo.Slug, StringComparison.OrdinalIgnoreCase) &&
-              string.Equals(current.Source.Path, p.Source.Repo.Path, StringComparison.OrdinalIgnoreCase)))
-            throw Err("ext.otherSource", p.Manifest.Id, current.Source.Slug);
+        if (current is not null && !replace && !SameSource(current.Source, p.Source))
+            throw Err("ext.otherSource", p.Manifest.Id, current.Source.Display);
 
         BeginOperation(current is null ? "install" : "update", p.Manifest.Id, p.Manifest.Name);
         _pending.TryRemove(token, out _);
@@ -425,7 +504,13 @@ public sealed class ExtensionManager
         try
         {
             Directory.Move(Path.Combine(p.StagingDir, "pkg"), pkg);
-            OpLog($"{m.Name} {p.Source.VersionLabel} ({p.Source.Repo.Slug}@{p.Source.Commit[..7]}, sha256 {p.Sha256})");
+            var source = p.Source is { } s
+                ? new ExtensionSource(s.Repo.Owner, s.Repo.Repo, s.Repo.Path, p.RequestedRef, s.Ref, s.Commit, p.Sha256,
+                                      s.IsRelease, s.VersionLabel, s.AssetName)
+                : new ExtensionSource("", "", null, null, "", "", p.Sha256, false, LocalVersion(p.Sha256), null, p.FileName);
+            OpLog(p.Source is { } r
+                ? $"{m.Name} {r.VersionLabel} ({r.Repo.Slug}@{r.Commit[..7]}, sha256 {p.Sha256})"
+                : $"{m.Name} ({p.FileName}, sha256 {p.Sha256})");
 
             bool reboot = false;
             if (m.Component is { } c)
@@ -442,9 +527,7 @@ public sealed class ExtensionManager
             {
                 Id = m.Id,
                 Name = m.Name,
-                Source = new ExtensionSource(p.Source.Repo.Owner, p.Source.Repo.Repo, p.Source.Repo.Path,
-                    p.RequestedRef, p.Source.Ref, p.Source.Commit, p.Sha256, p.Source.IsRelease,
-                    p.Source.VersionLabel, p.Source.AssetName),
+                Source = source,
                 CatalogUrl = p.CatalogUrl,
                 InstalledAt = current?.InstalledAt ?? DateTime.UtcNow,
                 UpdatedAt = current is null ? null : DateTime.UtcNow,
@@ -555,6 +638,7 @@ public sealed class ExtensionManager
     {
         var e = Find(id) ?? throw Err("ext.notFound", id);
         var s = e.Source;
+        if (s.IsLocal) throw Err("ext.localNoUpdate", e.Name);
         if (e.CatalogUrl is not null)
             await LoadCatalogAsync(e.CatalogUrl, refresh: true, ct);
         var req = new PreviewRequest(s.Slug, s.Path, e.CatalogUrl is null ? s.RequestedRef : null, e.CatalogUrl);

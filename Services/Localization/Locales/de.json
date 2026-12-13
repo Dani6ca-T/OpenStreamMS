@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Der Prozess hat unzureichende Rechte (muss als SYSTEM laufen).",
   "credentials.windowsError": "Windows-Fehler #{0}.",
   "settings.invalidLogLevel": "Ungültige Log-Stufe: verwenden Sie Info, Warning, Error oder Off.",
+  "settings.invalidPanelAccess": "Ungültiger Dashboard-Zugriff: verwenden Sie local, lan oder any.",
   "session.nameRequired": "Feld 'Name' ist erforderlich.",
   "session.usernameRequired": "Feld 'Username' ist erforderlich.",
   "session.passwordRequired": "Feld 'Password' ist erforderlich.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Dieser Katalog ist nicht in der Liste.",
   "ext.catalogEntryMissing": "Der Katalog führt {0} nicht mehr.",
   "ext.invalidPackage": "Das Paket ist keine gültige Erweiterung: {0}",
+  "ext.localNoUpdate": "'{0}' wurde aus einer .zip-Datei installiert: Installiere zum Aktualisieren eine neuere .zip.",
   "ext.noManifest": "Das Paket enthält kein {0}."
 }

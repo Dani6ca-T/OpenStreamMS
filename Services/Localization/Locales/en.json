@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "The process lacks sufficient privileges (must run as SYSTEM).",
   "credentials.windowsError": "Windows error #{0}.",
   "settings.invalidLogLevel": "Invalid log level: use Info, Warning, Error or Off.",
+  "settings.invalidPanelAccess": "Invalid dashboard access: use local, lan or any.",
   "session.nameRequired": "The 'Name' field is required.",
   "session.usernameRequired": "The 'Username' field is required.",
   "session.passwordRequired": "The 'Password' field is required.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "That catalog isn't in the list.",
   "ext.catalogEntryMissing": "The catalog no longer lists {0}.",
   "ext.invalidPackage": "The package isn't a valid extension: {0}",
+  "ext.localNoUpdate": "'{0}' was installed from a .zip file: to update it, install a newer .zip.",
   "ext.noManifest": "The package has no {0}."
 }

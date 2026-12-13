@@ -10,9 +10,10 @@ OpenStreamMS can install extensions straight from GitHub. An extension can:
 | `panel` | Adds its own tab to the dashboard: a static page, isolated from the dashboard. |
 
 Users install an extension from a link (`owner/repo`, `https://github.com/owner/repo`,
-`…/tree/<ref>/<folder>`, `…/releases/tag/<tag>`) or from a **catalog**. Before anything is
-installed, OpenStreamMS downloads the package and shows what it does, who made it, the commit
-and the SHA-256 of the package; the user has to confirm that exact version.
+`…/tree/<ref>/<folder>`, `…/releases/tag/<tag>`), from a **catalog**, or from a **.zip file**
+chosen (or dropped) in the install dialog. Before anything is installed, OpenStreamMS gets the
+package and shows what it does, who made it, the commit (for GitHub) and the SHA-256 of the
+package; the user has to confirm that exact version.
 
 > **Extensions run as SYSTEM**, with full control of the PC. OpenStreamMS doesn't review them.
 > Only install extensions from people you trust.
@@ -27,6 +28,13 @@ The package is the repository (or a folder of it) at a fixed commit:
   branch when the repository has no releases.
 - A catalog or a link can point to a **folder** of the repository (`…/tree/main/extensions/foo`),
   so one repository can hold several extensions. Folders always use the source code.
+- A **.zip file** uploaded in the dashboard is the package as is, like a release's
+  `osms-extension.zip`: `osms-extension.json` at its root, or inside its only top folder. It has
+  no repository or commit, so OpenStreamMS can't tell where it comes from or look for new
+  versions: its version is the start of its SHA-256, and it's updated by installing a newer .zip.
+  Installing a .zip over an extension installed from GitHub (or the other way round) asks first.
+  API: `POST /api/extensions/preview/file?name=<file name>` with the .zip as the raw body, then
+  `POST /api/extensions/install` with the token and SHA-256 it returns.
 
 The root of the package must contain `osms-extension.json`. The package is extracted to
 `%ProgramData%\OpenStreamMS\extensions\<id>\pkg` (only SYSTEM and Administrators can write there).

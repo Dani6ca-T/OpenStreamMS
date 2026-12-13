@@ -32,9 +32,10 @@ public record HudSession(Guid Id, string Name, bool IsMine, string? Seat, string
 /// <param name="LightTheme">Windows en modo claro, para el tema "windows"; null si no se sabe.</param>
 /// <param name="RestartBlocked">Por qué no se puede reiniciar la sesión desde el HUD (keyboard, seat); null si se puede.</param>
 /// <param name="RestartBlockedBy">Compuesta o puesto que lo impide.</param>
+/// <param name="Metrics">Se mide el uso (ajuste "Medir el uso"); si no, el HUD no enseña los medidores.</param>
 public record HudResponse(HudPc Pc, IReadOnlyList<HudSession> Sessions, bool PowerAllowed,
                           string Theme = "system", string? Accent = null, bool? LightTheme = null,
-                          string? RestartBlocked = null, string? RestartBlockedBy = null);
+                          string? RestartBlocked = null, string? RestartBlockedBy = null, bool Metrics = true);
 
 /// <summary>
 /// API del HUD (<c>/hud.html</c> dentro de cada sesión). Sin credenciales: el middleware solo la deja
@@ -187,6 +188,7 @@ public static class HudEndpoints
             })
             .ToList();
 
-        return new HudResponse(new HudPc(m.Cpu, m.Gpu, m.GpuEncode, m.MemUsedGb, m.MemTotalGb), list, false);
+        return new HudResponse(new HudPc(m.Cpu, m.Gpu, m.GpuEncode, m.MemUsedGb, m.MemTotalGb), list, false,
+                               Metrics: m.Enabled);
     }
 }

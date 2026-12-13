@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "程序權限不足 (必須以 SYSTEM 執行)。",
   "credentials.windowsError": "Windows 錯誤 #{0}。",
   "settings.invalidLogLevel": "無效的日誌等級: 請使用 Info、Warning、Error 或 Off。",
+  "settings.invalidPanelAccess": "無效的面板存取：請使用 local、lan 或 any。",
   "session.nameRequired": "'Name' 欄位為必填。",
   "session.usernameRequired": "'Username' 欄位為必填。",
   "session.passwordRequired": "'Password' 欄位為必填。",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "該目錄不在清單中。",
   "ext.catalogEntryMissing": "目錄中已不再列出 {0}。",
   "ext.invalidPackage": "套件不是有效的擴充功能：{0}",
+  "ext.localNoUpdate": "「{0}」是從 .zip 檔案安裝的：若要更新，請安裝較新的 .zip。",
   "ext.noManifest": "套件中沒有 {0}。"
 }

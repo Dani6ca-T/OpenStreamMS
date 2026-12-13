@@ -338,15 +338,18 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
             Logger.Log($"[Seats] '{seat.Name}': {seat.Devices.Count} dispositivo(s) asignados a la sesión {session.RdpSessionId}.");
             // Un puerto vacío arranca el puesto sin ese aparato: que quede claro por qué.
             foreach (var d in seat.Devices.Where(d => !DeviceTopology.IsPortPresent(d.UsbPort)))
-                Logger.Warning($"[Seats] '{seat.Name}': no hay nada conectado en el puerto de '{d.Label}' ({d.Kind}, {d.UsbPort}). " +
-                               "Si lo cambiaste de puerto, de hub o de dock, vuelve a asignarlo.");
+                Logger.Warning(DeviceTopology.IsBluetoothPort(d.UsbPort)
+                    ? $"[Seats] '{seat.Name}': Windows no ve ahora '{d.Label}' ({d.Kind}, {d.UsbPort}): está apagado o sin emparejar. " +
+                      "En cuanto se conecte irá a este puesto."
+                    : $"[Seats] '{seat.Name}': no hay nada conectado en el puerto de '{d.Label}' ({d.Kind}, {d.UsbPort}). " +
+                      "Si lo cambiaste de puerto, de hub o de dock, vuelve a asignarlo.");
             ReserveDevices(seat, session.RdpSessionId);
 
             // 6. Lanzar agente en la sesión y presentador en la consola.
             //    El agente corre como SYSTEM en la sesión (AgentAsSystem). Si el puesto pide
             //    contraseña, además se bloquea la sesión antes de enseñar nada.
             bool requiresLogin = RequiresLogin(seat, session);
-            var activeSession = OpenPresentation(seat, session.RdpSessionId, asSystem: AgentAsSystem, agentArgs: "",
+            var activeSession = OpenPresentation(seat, session.RdpSessionId, asSystem: AgentAsSystem, agentArgs: AgentArgs(seat),
                 // Antes de que el monitor muestre nada: el puesto arranca en la pantalla de bloqueo.
                 beforePresenter: requiresLogin ? () => LockSession(seat, session) : null);
             _activeSeats[seat.Id] = activeSession;
@@ -385,6 +388,12 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
             try { Stop(seat.Id); } catch { /* best effort */ }
         }
     }
+
+    /// <summary>
+    /// Argumentos del agente de un puesto. En modo exclusivo Sunshine está en pausa: si la imagen
+    /// sale de RemoteIdd, el agente puede esperar el aviso del driver sin quitárselo a Sunshine.
+    /// </summary>
+    internal static string AgentArgs(Seat seat) => seat.ExclusiveSession ? "--exclusive" : "";
 
     /// <summary>Agente de captura recién conectado y las texturas que comparte.</summary>
     private sealed record AgentLink(NamedPipeServerStream Server, SeatChannel Channel, int Pid,
@@ -590,11 +599,15 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
     /// USB pasan a WinUSB y el servicio los lee y los entrega a un mando X360 de ViGEmBus aislado
     /// en la sesión del puesto. Ni la consola ni otra sesión pueden abrir el físico (Steam incluido).
     /// Los que no se saben leer (no son Xbox 360, o ViGEmBus no está) siguen con HidHide y la ACL.
+    /// Los Bluetooth tampoco: no tienen un USB propio que pasar a WinUSB (el suyo es la radio, de
+    /// todos los aparatos Bluetooth) y se quedan solo con el jail de HidHide de sus nodos.
     /// </summary>
     private void CaptureGamepads(Seat seat, ActiveSeatSession active, uint windowsSession)
     {
-        var ports = seat.Devices.Where(d => d.Kind == SeatDeviceKind.Gamepad)
-                                .Select(d => d.UsbPort).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var ports = seat.Devices.Where(d => d.Kind == SeatDeviceKind.Gamepad && !DeviceTopology.IsBluetoothPort(d.UsbPort))
+                                .Select(d => d.UsbPort).Distinct(StringComparer.OrdinalIgnoreCase)
+                                .Where(p => !DeviceTopology.IsHubOrRadioPort(p))   // ver ReserveDevices
+                                .ToList();
         if (ports.Count == 0) return;
         if (!Gamepad.PadCapture.Available)
         {
@@ -610,14 +623,24 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
     /// Reserva para el usuario del puesto (ACL del dispositivo) sus otros dispositivos USB y sus
     /// mandos. A los mandos HidHide solo los oculta en sus nodos HID y Xbox: Steam los abre también
     /// por el dispositivo USB compuesto (acceso USB directo), donde HidHide no está, y los seguía
-    /// leyendo desde la consola. Teclados y ratones no: van por WinUSB.
+    /// leyendo desde la consola. Teclados y ratones no: van por WinUSB. Los mandos Bluetooth
+    /// tampoco: no tienen dispositivo USB compuesto que abrir, y la ACL sobre sus nodos se la
+    /// negaría también a los servicios de Bluetooth de Windows; los aísla el jail de HidHide.
     /// </summary>
     private void ReserveDevices(Seat seat, uint windowsSession)
     {
         var ports = seat.Devices
             .Where(d => d.Kind == SeatDeviceKind.Other ||
-                        (d.Kind == SeatDeviceKind.Gamepad && !CanCapturePad(d.UsbPort)))
+                        (d.Kind == SeatDeviceKind.Gamepad && !DeviceTopology.IsBluetoothPort(d.UsbPort) && !CanCapturePad(d.UsbPort)))
             .Select(d => d.UsbPort).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        // Un mando Bluetooth asignado antes de que tuvieran puerto propio quedó con el de la radio:
+        // la ACL se llevaría todos los aparatos Bluetooth del PC. Igual con un hub.
+        foreach (var port in ports.Where(DeviceTopology.IsHubOrRadioPort).ToList())
+        {
+            Logger.Warning($"[Seats] '{seat.Name}': {port} es la radio Bluetooth o un hub USB y no se reserva: se llevaría todo lo " +
+                           "que cuelga de él. Los mandos Bluetooth se asignan ahora uno a uno: quítalo del puesto y asígnalos de nuevo.");
+            ports.Remove(port);
+        }
         if (ports.Count == 0) return;
 
         if (SeatDeviceAccess.UserSidOfSession(windowsSession) is not { } sid)

@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "プロセスに十分な特権がありません (SYSTEM として実行する必要があります)。",
   "credentials.windowsError": "Windows エラー #{0}。",
   "settings.invalidLogLevel": "無効なログ レベル: Info、Warning、Error、または Off を使用してください。",
+  "settings.invalidPanelAccess": "無効なパネル アクセス: local、lan、または any を使用してください。",
   "session.nameRequired": "'Name' フィールドは必須です。",
   "session.usernameRequired": "'Username' フィールドは必須です。",
   "session.passwordRequired": "'Password' フィールドは必須です。",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "そのカタログは一覧にありません。",
   "ext.catalogEntryMissing": "カタログに {0} が含まれなくなりました。",
   "ext.invalidPackage": "パッケージは有効な拡張機能ではありません: {0}",
+  "ext.localNoUpdate": "「{0}」は .zip ファイルからインストールされました。更新するには、新しい .zip をインストールしてください。",
   "ext.noManifest": "パッケージに {0} がありません。"
 }

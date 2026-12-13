@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.StaticFiles;
 using OpenStreamMS.Services.Extensions;
 
@@ -27,6 +28,30 @@ public static class ExtensionEndpoints
             Acepta un enlace de GitHub (owner/repo, …/tree/ref/carpeta, …/releases/tag/x) o una
             entrada de catálogo. Devuelve lo que hace, la versión, el commit y el SHA-256 del
             paquete, y un token para instalar exactamente eso.
+            """);
+
+        g.MapPost("/preview/file", async (HttpContext ctx, string? name, ExtensionManager m, CancellationToken ct) =>
+        {
+            // Kestrel corta los cuerpos a 30 MB; un paquete puede llegar a MaxPackageBytes.
+            if (ctx.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit)
+                limit.MaxRequestBodySize = GitHubSource.MaxPackageBytes;
+            try
+            {
+                return await Guard(async () =>
+                    Results.Ok(await m.PreviewFileAsync(ctx.Request.Body, ctx.Request.ContentLength, name, ct)));
+            }
+            catch (BadHttpRequestException ex)
+            {
+                return Results.Problem(
+                    ex.StatusCode == StatusCodes.Status413PayloadTooLarge ? ExtensionManager.TooLarge().Message : ex.Message,
+                    statusCode: ex.StatusCode);
+            }
+        })
+         .WithSummary("Comprobar una extensión subida en un .zip, sin instalarla")
+         .WithDescription("""
+            El cuerpo es el .zip tal cual (no multipart) y ?name= su nombre. Devuelve lo mismo que
+            /preview, sin repositorio ni commit (fileName lleva el nombre), y un token para instalar
+            exactamente ese paquete con /install.
             """);
 
         g.MapPost("/install", (ExtensionInstallRequest req, ExtensionManager m) =>

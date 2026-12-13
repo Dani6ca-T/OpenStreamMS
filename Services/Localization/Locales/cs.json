@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Proces nemá dostatečná oprávnění (musí běžet jako SYSTEM).",
   "credentials.windowsError": "Chyba Windows #{0}.",
   "settings.invalidLogLevel": "Neplatná úroveň logu: použijte Info, Warning, Error nebo Off.",
+  "settings.invalidPanelAccess": "Neplatný přístup k panelu: použijte local, lan nebo any.",
   "session.nameRequired": "Pole 'Name' je povinné.",
   "session.usernameRequired": "Pole 'Username' je povinné.",
   "session.passwordRequired": "Pole 'Password' je povinné.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Tento katalog v seznamu není.",
   "ext.catalogEntryMissing": "Katalog už neuvádí {0}.",
   "ext.invalidPackage": "Balíček není platné rozšíření: {0}",
+  "ext.localNoUpdate": "'{0}' bylo nainstalováno ze souboru .zip: pro aktualizaci nainstalujte novější .zip.",
   "ext.noManifest": "Balíček neobsahuje {0}."
 }

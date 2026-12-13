@@ -240,6 +240,15 @@ public sealed class GitHubSource
             throw new GitHubException("package too large");
 
         await using var src = await resp.Content.ReadAsStreamAsync(ct);
+        return await SaveAsync(src, file, ct) ?? throw new GitHubException("package too large");
+    }
+
+    /// <summary>
+    /// Copia un paquete (descarga o subida del panel) a <paramref name="file"/> y devuelve su
+    /// SHA-256 (hex, minúsculas), o null si pasa de <see cref="MaxPackageBytes"/>.
+    /// </summary>
+    public static async Task<string?> SaveAsync(Stream src, string file, CancellationToken ct = default)
+    {
         await using var dst = new FileStream(file, FileMode.CreateNew, FileAccess.Write, FileShare.None);
         using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buf = new byte[81920];
@@ -248,7 +257,7 @@ public sealed class GitHubSource
         while ((n = await src.ReadAsync(buf, ct)) > 0)
         {
             total += n;
-            if (total > MaxPackageBytes) throw new GitHubException("package too large");
+            if (total > MaxPackageBytes) return null;
             sha.AppendData(buf, 0, n);
             await dst.WriteAsync(buf.AsMemory(0, n), ct);
         }

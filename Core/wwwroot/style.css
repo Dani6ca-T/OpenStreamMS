@@ -1915,6 +1915,12 @@ section#view-sessions, section#view-seats { animation: viewIn .35s var(--ease); 
 .modal-settings .theme-swatch { height: 64px; }
 .modal-settings .level-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .modal-settings .diag-row { max-width: 640px; }
+.modal-settings .settings-switch .toggle { position: relative; display: flex; width: fit-content; margin: 0; font-size: .9rem; color: var(--text); }
+/* Aquí la casilla se puede usar con el teclado: oculta a la vista, no fuera del orden del tabulador. */
+.modal-settings .settings-switch .toggle input { display: block; position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.modal-settings .settings-switch .settings-sub { margin: .7rem 0 0 2.6rem; font-size: .85rem; color: var(--muted-h); }
+.modal-settings .settings-switch .toggle:has(input:disabled) { opacity: .5; cursor: default; }
+.modal-settings .settings-switch .hint { margin-top: .5rem; max-width: 640px; }
 #windows-theme-hint { margin-top: .55rem; }
 
 @media (max-width: 640px) {
@@ -2148,6 +2154,7 @@ section#view-sessions, section#view-seats { animation: viewIn .35s var(--ease); 
 
 /* Uso de cada sesión en marcha */
 .card-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .7rem; }
+.card-metrics[hidden] { display: none; }
 .metric-wait { color: var(--muted); font-style: italic; border-style: dashed; }
 .chip-encoder .ui-icon { color: var(--green); }
 .chip-encoder.warn { color: var(--orange); border-color: rgba(var(--c-orange),.45); background: rgba(var(--c-orange),.1); }
@@ -2289,6 +2296,9 @@ input[type="password"]:focus-visible, input[type="search"]:focus-visible {
 .ext-link-row label { display: block; font-weight: 600; margin-bottom: .35rem; }
 .ext-link-input { display: flex; gap: .5rem; }
 .ext-link-input input { flex: 1; min-width: 0; }
+.ext-zip-row { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .6rem; }
+.ext-zip-row .muted { flex: 1; min-width: 12rem; }
+#ext-install-modal .modal.is-dropping { outline: 2px dashed var(--accent); outline-offset: -6px; }
 .ext-preview { margin-top: .8rem; display: grid; gap: .75rem; }
 .ext-preview-head h4 { margin: 0 0 .25rem; }
 .ext-kvs { display: grid; gap: .35rem; }

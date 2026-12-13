@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Процесът няма достатъчни привилегии (трябва да се изпълни като SYSTEM).",
   "credentials.windowsError": "Windows грешка #{0}.",
   "settings.invalidLogLevel": "Невалидно ниво на лог: използвайте Info, Warning, Error или Off.",
+  "settings.invalidPanelAccess": "Невалиден достъп до панела: използвайте local, lan или any.",
   "session.nameRequired": "Полето 'Name' е задължително.",
   "session.usernameRequired": "Полето 'Username' е задължително.",
   "session.passwordRequired": "Полето 'Password' е задължително.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Този каталог не е в списъка.",
   "ext.catalogEntryMissing": "Каталогът вече не съдържа {0}.",
   "ext.invalidPackage": "Пакетът не е валидно разширение: {0}",
+  "ext.localNoUpdate": "'{0}' е инсталирано от .zip файл: за да го обновите, инсталирайте по-нов .zip.",
   "ext.noManifest": "Пакетът няма {0}."
 }

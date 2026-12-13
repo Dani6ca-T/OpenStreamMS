@@ -28,6 +28,7 @@
   "credentials.insufficientPrivileges": "Quy trình không có đủ đặc quyền (phải chạy với SYSTEM).",
   "credentials.windowsError": "Lỗi Windows #{0}.",
   "settings.invalidLogLevel": "Mức nhật ký không hợp lệ: dùng Info, Warning, Error hoặc Off.",
+  "settings.invalidPanelAccess": "Truy cập bảng điều khiển không hợp lệ: dùng local, lan hoặc any.",
   "session.nameRequired": "Trường 'Name' là bắt buộc.",
   "session.usernameRequired": "Trường 'Username' là bắt buộc.",
   "session.passwordRequired": "Trường 'Password' là bắt buộc.",
@@ -113,5 +114,6 @@
   "ext.catalogNotFound": "Danh mục đó không có trong danh sách.",
   "ext.catalogEntryMissing": "Danh mục không còn liệt kê {0}.",
   "ext.invalidPackage": "Gói không phải là tiện ích mở rộng hợp lệ: {0}",
+  "ext.localNoUpdate": "'{0}' được cài đặt từ một tệp .zip: để cập nhật, hãy cài đặt một tệp .zip mới hơn.",
   "ext.noManifest": "Gói không có {0}."
 }
