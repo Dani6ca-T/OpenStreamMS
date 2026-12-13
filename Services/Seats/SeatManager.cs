@@ -346,7 +346,7 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
             //    El agente corre como SYSTEM en la sesión (AgentAsSystem). Si el puesto pide
             //    contraseña, además se bloquea la sesión antes de enseñar nada.
             bool requiresLogin = RequiresLogin(seat, session);
-            var activeSession = OpenPresentation(seat, session.RdpSessionId, asSystem: AgentAsSystem, agentArgs: "",
+            var activeSession = OpenPresentation(seat, session.RdpSessionId, asSystem: AgentAsSystem, agentArgs: AgentArgs(seat),
                 // Antes de que el monitor muestre nada: el puesto arranca en la pantalla de bloqueo.
                 beforePresenter: requiresLogin ? () => LockSession(seat, session) : null);
             _activeSeats[seat.Id] = activeSession;
@@ -385,6 +385,12 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
             try { Stop(seat.Id); } catch { /* best effort */ }
         }
     }
+
+    /// <summary>
+    /// Argumentos del agente de un puesto. En modo exclusivo Sunshine está en pausa: si la imagen
+    /// sale de RemoteIdd, el agente puede esperar el aviso del driver sin quitárselo a Sunshine.
+    /// </summary>
+    internal static string AgentArgs(Seat seat) => seat.ExclusiveSession ? "--exclusive" : "";
 
     /// <summary>Agente de captura recién conectado y las texturas que comparte.</summary>
     private sealed record AgentLink(NamedPipeServerStream Server, SeatChannel Channel, int Pid,

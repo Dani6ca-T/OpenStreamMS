@@ -74,10 +74,12 @@ switch (command)
             Environment.Exit(1);
         }
         {
-            // Opcionales: --output \\.\DISPLAYn (salida a capturar) y --no-audio (mitad de la consola).
+            // Opcionales: --output \\.\DISPLAYn (salida a capturar), --no-audio (mitad de la consola)
+            // y --exclusive (puesto exclusivo: Sunshine en pausa).
             int outIdx = Array.IndexOf(args, "--output");
             string? output = outIdx > 0 && outIdx + 1 < args.Length ? args[outIdx + 1] : null;
-            Environment.Exit(OpenStreamMS.Services.Seats.SeatAgent.Run(args[1], output, audio: !args.Contains("--no-audio")));
+            Environment.Exit(OpenStreamMS.Services.Seats.SeatAgent.Run(args[1], output, audio: !args.Contains("--no-audio"),
+                                                                       exclusive: args.Contains("--exclusive")));
         }
         break;
     case "--seat-host":
@@ -757,7 +759,7 @@ static void PrintHelp()
           OpenStreamMS.exe --diagnostics [salida.zip] [--days N]
                                                Generar el paquete de diagnóstico (por defecto
                                                en el escritorio, eventos de 3 días)
-          OpenStreamMS.exe --seat-agent <pipe> [--output \\.\DISPLAYn] [--no-audio]
+          OpenStreamMS.exe --seat-agent <pipe> [--output \\.\DISPLAYn] [--no-audio] [--exclusive]
                                                Ejecutar agente de puesto en la sesión
           OpenStreamMS.exe --seat-host <pipe>  Ejecutar presentador de puesto en la consola
           OpenStreamMS.exe --help              Mostrar esta ayuda

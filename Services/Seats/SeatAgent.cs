@@ -15,7 +15,8 @@ namespace OpenStreamMS.Services.Seats;
 /// <summary>
 /// Agente de sesión: corre dentro de la sesión de Windows asignada al puesto
 /// (lanzado como <c>OpenStreamMS.exe --seat-agent &lt;pipeName&gt;</c>).
-/// Captura la pantalla vía DDA a un anillo de 3 texturas compartidas NT,
+/// Captura la pantalla vía DDA (o, si DDA no funciona en una sesión de RemoteIdd, del propio
+/// driver) a un anillo de 3 texturas compartidas NT,
 /// el audio vía WASAPI loopback, el cursor, e inyecta la entrada con SendInput.
 /// </summary>
 public static class SeatAgent
@@ -27,6 +28,8 @@ public static class SeatAgent
     // La posición sale de GetCursorPos en un hilo propio (CursorPoller) en cuanto cambia, sin
     // esperar a que DWM componga y DDA entregue el fotograma: DDA solo dice si se ve y su forma.
     private static volatile bool _ddaVisible = true;
+    /// <summary>La imagen sale de RemoteIdd: el cursor ya viene en ella y el presentador no pinta el suyo.</summary>
+    private static volatile bool _riddMode;
     private static readonly AutoResetEvent _cursorKick = new(false);
     /// <summary>QPC del movimiento inyectado más antiguo que aún no se ha visto en el cursor (0 = ninguno).</summary>
     private static long _pendingMoveQpc;
@@ -40,7 +43,9 @@ public static class SeatAgent
     /// <param name="outputName">Salida a capturar (<c>\\.\DISPLAYn</c>); null = la primera del escritorio
     /// (la única que tiene una sesión RDP). La mitad de la consola captura su pantalla virtual.</param>
     /// <param name="audio">false en la consola: su audio ya suena en local.</param>
-    public static int Run(string pipeName, string? outputName = null, bool audio = true)
+    /// <param name="exclusive">Puesto exclusivo: Sunshine está en pausa y, si la imagen sale de
+    /// RemoteIdd, el agente puede esperar el aviso del driver en vez de mirar el slot cada milisegundo.</param>
+    public static int Run(string pipeName, string? outputName = null, bool audio = true, bool exclusive = false)
     {
         Logger.Log($"[SeatAgent] Iniciando agente en sesión {Process.GetCurrentProcess().SessionId} (pid={Environment.ProcessId})");
         SeatChannel channel;
@@ -104,8 +109,13 @@ public static class SeatAgent
             // (o en el UAC) el de entrada es Winlogon. Desde Default daba E_ACCESSDENIED al
             // reiniciar un puesto con la sesión bloqueada (#101). Unos segundos de margen por si
             // el escritorio está cambiando justo ahora.
+            // En Windows 10, DuplicateOutput da E_UNEXPECTED en una sesión RDP reconectada (el puesto
+            // reconecta para el micrófono o la resolución) y no vuelve hasta cerrar la sesión. Si la
+            // sesión va por RemoteIdd, la imagen se lee entonces del driver, como hace Sunshine.
+            bool riddFallback = outputName is null;   // la mitad de la consola no tiene RemoteIdd
             IDXGIOutputDuplication? dupl = null;
-            for (int attempt = 0; dupl is null; attempt++)
+            RemoteIddFrames? ridd = null;
+            for (int attempt = 0; dupl is null && ridd is null; attempt++)
             {
                 string desktop = Injector.AttachThreadToInputDesktop();
                 try
@@ -115,12 +125,18 @@ public static class SeatAgent
                 }
                 catch (Exception ex)
                 {
-                    if (attempt >= 20)
+                    if (riddFallback && GiveUpOnDuplication(ex, attempt + 1) && OpenRemoteIdd(dev!) is { } r)
+                    {
+                        ridd = r;
+                        Logger.Log($"[SeatAgent] DuplicateOutput falló en el escritorio '{desktop}' ({ShortError(ex)}): " +
+                                   $"la imagen se lee de RemoteIdd (sesión {r.SessionId}).");
+                    }
+                    else if (attempt >= 20)
                     {
                         Logger.Error($"[SeatAgent] DuplicateOutput falló en el escritorio '{desktop}': {ex.Message}");
                         return 1;
                     }
-                    Thread.Sleep(250);
+                    else Thread.Sleep(250);
                 }
             }
 
@@ -171,7 +187,8 @@ public static class SeatAgent
             using var audioCapture = audio ? StartAudio(channel) : null;
 
             // 6. Iniciar hilo de captura de pantalla y cursor
-            var captureThread = new Thread(() => CaptureLoop(channel, dev!, ctx!, o1, dupl, sharedTextures, keyedMutexes))
+            var captureThread = new Thread(() => CaptureLoop(channel, dev!, ctx!, o1, dupl, ridd, riddFallback, exclusive,
+                                                             sharedTextures, keyedMutexes))
             {
                 IsBackground = true,
                 Name = "SeatAgent_Capture",
@@ -244,7 +261,8 @@ public static class SeatAgent
             }
 
             _stopping = true;
-            try { dupl.Dispose(); } catch { }
+            // El hilo de captura suelta su duplicación o RemoteIdd; antes de quitarle el dispositivo.
+            if (!captureThread.Join(2000)) Logger.Warning("[SeatAgent] El hilo de captura no terminó a tiempo.");
             for (int i = 0; i < RingSize; i++)
             {
                 try { keyedMutexes[i].Dispose(); } catch { }
@@ -258,16 +276,49 @@ public static class SeatAgent
         }
     }
 
+    /// <summary>
+    /// Hilo de captura: DDA mientras funcione y, si deja de hacerlo en una sesión de RemoteIdd
+    /// (Windows 10 tras reconectar la sesión), la imagen del driver hasta que se apague el agente.
+    /// </summary>
     private static void CaptureLoop(
         SeatChannel channel,
         ID3D11Device dev,
         ID3D11DeviceContext ctx,
         IDXGIOutput1 output,
-        IDXGIOutputDuplication dupl,
+        IDXGIOutputDuplication? dupl,
+        RemoteIddFrames? ridd,
+        bool riddFallback,
+        bool exclusive,
         ID3D11Texture2D[] sharedTextures,
         IDXGIKeyedMutex[] keyedMutexes)
     {
         int ringIdx = 0;
+        try
+        {
+            if (dupl is not null)
+                ridd = DdaLoop(channel, dev, ctx, output, dupl, riddFallback, sharedTextures, keyedMutexes, ref ringIdx);
+            if (ridd is not null && !_stopping)
+                RiddLoop(channel, ctx, ridd, exclusive, sharedTextures, keyedMutexes, ref ringIdx);
+        }
+        catch (Exception ex) when (!_stopping) { Logger.Error($"[SeatAgent] La captura se detuvo: {ex.Message}"); }
+        catch (Exception) { /* apagando: el canal ya se cerró */ }
+        finally { ridd?.Dispose(); }
+    }
+
+    /// <summary>Captura con DDA. Devuelve RemoteIdd si la captura no vuelve y la sesión lo tiene; si no, null.</summary>
+    private static RemoteIddFrames? DdaLoop(
+        SeatChannel channel,
+        ID3D11Device dev,
+        ID3D11DeviceContext ctx,
+        IDXGIOutput1 output,
+        IDXGIOutputDuplication dupl,
+        bool riddFallback,
+        ID3D11Texture2D[] sharedTextures,
+        IDXGIKeyedMutex[] keyedMutexes,
+        ref int ringIdx)
+    {
+        RemoteIddFrames? ridd = null;
+        int lastFailure = 0;
         byte[]? shapeBuffer = null;
         int lastPointerX = -1, lastPointerY = -1;
         bool lastPointerVisible = false;
@@ -289,13 +340,19 @@ public static class SeatAgent
             if (res == Vortice.DXGI.ResultCode.WaitTimeout) continue;
             if (res.Failure)
             {
+                if (res.Code != lastFailure)
+                {
+                    lastFailure = res.Code;
+                    Logger.Warning($"[SeatAgent] AcquireNextFrame: 0x{res.Code:X8}");
+                }
                 if (res == Vortice.DXGI.ResultCode.AccessLost)
                 {
                     // Cambio de escritorio (pantalla de bloqueo, UAC, Ctrl+Alt+Supr) o de modo: la
                     // captura se rehace en el escritorio activo. El escritorio seguro solo se puede
                     // capturar como SYSTEM (puestos que piden contraseña); si no, se espera a que vuelva.
                     try { dupl.Dispose(); } catch { }
-                    if (Recapture(dev, output) is not { } again) break;   // apagando
+                    var again = Recapture(dev, output, riddFallback, out ridd);
+                    if (again is null) return ridd;   // apagando, o la imagen sigue por RemoteIdd
                     dupl = again;
                 }
                 continue;
@@ -404,7 +461,141 @@ public static class SeatAgent
                 dupl.ReleaseFrame();
             }
         }
+        try { dupl.Dispose(); } catch { }
+        return null;
     }
+
+    /// <summary>
+    /// Captura desde RemoteIdd: cada fotograma nuevo del driver se copia al anillo y se avisa al
+    /// presentador. El cursor ya viene dibujado en la imagen (RemoteIdd no declara cursor por
+    /// hardware), así que el presentador deja de pintar el suyo.
+    /// </summary>
+    /// <param name="useEvent">Esperar el aviso del driver. Solo con Sunshine en pausa (puesto
+    /// exclusivo): el aviso es de autorreinicio y despertaría a uno de los dos, no a ambos. Si no,
+    /// se mira el slot cada milisegundo.</param>
+    private static void RiddLoop(
+        SeatChannel channel,
+        ID3D11DeviceContext ctx,
+        RemoteIddFrames ridd,
+        bool useEvent,
+        ID3D11Texture2D[] sharedTextures,
+        IDXGIKeyedMutex[] keyedMutexes,
+        ref int ringIdx)
+    {
+        _riddMode = true;
+        SendCursorHidden(channel);
+        var desc = sharedTextures[0].Description;
+        uint format = (uint)desc.Format;
+        Span<byte> framePayload = stackalloc byte[12];
+        ulong lastId = 0, firstSeen = 0, newest = 0;   // publicados por el driver = newest - firstSeen
+        int sent = 0, ringBusy = 0, discarded = 0;
+        bool warned = false;
+        long nextStats = Environment.TickCount64 + 10_000;
+
+        timeBeginPeriod(1);
+        try
+        {
+            while (!_stopping)
+            {
+                if (Environment.TickCount64 >= nextStats)
+                {
+                    nextStats += 10_000;
+                    Logger.Log($"[SeatAgent] 10 s (RemoteIdd): enviados={sent} publicados={newest - firstSeen} anillo_ocupado={ringBusy} descartados={discarded} " +
+                               $"entrada={_inputsReceived} inyección_fallida={Injector.Failures} último_error={Injector.LastError} {Injector.Diagnostics()}");
+                }
+                if (useEvent) ridd.WaitReady(5);
+                else Thread.Sleep(1);
+
+                if (ridd.Latest() is not { FrameId: not 0 } latest) continue;
+                if (firstSeen == 0) firstSeen = latest.FrameId;
+                newest = latest.FrameId;
+                if (latest.FrameId == lastId) continue;
+                if (latest.Width != desc.Width || latest.Height != desc.Height || latest.DxgiFormat != format)
+                {
+                    // Otro modo (o HDR): el anillo y el presentador tienen el tamaño del arranque.
+                    lastId = latest.FrameId;
+                    discarded++;
+                    if (!warned)
+                    {
+                        warned = true;
+                        Logger.Warning($"[SeatAgent] RemoteIdd entrega {latest.Width}x{latest.Height} (formato {latest.DxgiFormat}) " +
+                                       $"y el puesto espera {desc.Width}x{desc.Height} (formato {format}): esos fotogramas no se muestran.");
+                    }
+                    continue;
+                }
+
+                // Clave 1 libre = fotograma que el presentador se saltó: se reescribe sin esperar.
+                // Clave 0 = ya lo consumió (o lo está pintando: se le dan 10 ms). Ver DdaLoop.
+                var km = keyedMutexes[ringIdx];
+                ulong key;
+                if (TryAcquire(km, 1, 0)) key = 1;
+                else if (TryAcquire(km, 0, 10)) key = 0;
+                else { ringBusy++; continue; }
+
+                bool copied = false;
+                long qpc = 0;
+                try
+                {
+                    if (ridd.TryAcquire(10, out var src, out var info))
+                    {
+                        try
+                        {
+                            if (info.Width == desc.Width && info.Height == desc.Height && info.DxgiFormat == format)
+                            {
+                                ctx.CopyResource(sharedTextures[ringIdx], src);
+                                copied = true;
+                                qpc = info.QpcPresent;
+                            }
+                            lastId = info.FrameId;
+                        }
+                        finally { ridd.Release(); }
+                    }
+                }
+                finally { km.ReleaseSync(copied ? 1 : key); }
+                if (!copied) continue;
+                ctx.Flush();
+
+                if (sent == 0) SendCursorHidden(channel);   // por si el cursor rápido mandó una posición justo antes
+                BinaryPrimitives.WriteInt32LittleEndian(framePayload[0..], ringIdx);
+                BinaryPrimitives.WriteInt64LittleEndian(framePayload[4..], qpc != 0 ? qpc : Stopwatch.GetTimestamp());
+                channel.Send(SeatMsg.Frame, framePayload);
+                ringIdx = (ringIdx + 1) % sharedTextures.Length;
+                sent++;
+            }
+        }
+        finally { timeEndPeriod(1); }
+    }
+
+    /// <summary>Le dice al presentador que no pinte cursor: con RemoteIdd ya va en la imagen.</summary>
+    private static void SendCursorHidden(SeatChannel channel)
+    {
+        Span<byte> payload = stackalloc byte[20];
+        payload.Clear();
+        channel.Send(SeatMsg.CursorPos, payload);
+    }
+
+    /// <summary>
+    /// Toca dejar DDA y leer de RemoteIdd tras <paramref name="failures"/> intentos seguidos (cada
+    /// 250 ms). E_UNEXPECTED es el fallo de Windows 10 en una sesión reconectada, que no vuelve: al
+    /// segundo intento. Los demás (cambio de escritorio, bloqueo, UAC) suelen pasar solos y con DDA
+    /// el cursor va por la vía rápida: se les dan 2 s.
+    /// </summary>
+    internal static bool GiveUpOnDuplication(Exception ex, int failures) =>
+        failures >= (ex.HResult == unchecked((int)0x8000FFFF) ? 2 : 8);
+
+    /// <summary>RemoteIdd de la sesión de este proceso, si la sesión va por RemoteIdd.</summary>
+    private static RemoteIddFrames? OpenRemoteIdd(ID3D11Device dev)
+    {
+        var ridd = RemoteIddFrames.TryOpen((uint)Process.GetCurrentProcess().SessionId, dev);
+        // Tras reconectar, DXGI puede dar DEVICE_REMOVED por la salida vieja: se anota si el
+        // dispositivo (el del adaptador que renderiza, donde se abre la textura) sigue vivo.
+        if (ridd is not null && dev.DeviceRemovedReason is { Failure: true } removed)
+            Logger.Warning($"[SeatAgent] El dispositivo D3D11 del agente no está disponible (0x{removed.Code:X8}): la imagen de RemoteIdd puede no llegar.");
+        return ridd;
+    }
+
+    /// <summary>HRESULT de una excepción de Vortice en una línea (su mensaje ocupa varias).</summary>
+    private static string ShortError(Exception ex) => $"0x{ex.HResult:X8}";
 
     /// <summary>
     /// Manda la posición del cursor en cuanto cambia: se despierta con cada movimiento inyectado
@@ -437,6 +628,7 @@ public static class SeatAgent
                     continue;
                 }
                 Volatile.Write(ref _pollerOkTick, now);
+                if (_riddMode) continue;   // el cursor va en la imagen de RemoteIdd
                 x -= offX; y -= offY;
                 bool visible = _ddaVisible;
                 if (x == lastX && y == lastY && visible == lastVisible) continue;
@@ -451,6 +643,7 @@ public static class SeatAgent
                 BinaryPrimitives.WriteInt32LittleEndian(payload[4..], y);
                 BinaryPrimitives.WriteInt32LittleEndian(payload[8..], visible ? 1 : 0);
                 BinaryPrimitives.WriteInt64LittleEndian(payload[12..], src);
+                if (_riddMode) continue;   // pasó a RemoteIdd mientras tanto: ya no se pinta cursor aparte
                 try { channel.Send(SeatMsg.CursorPos, payload); }
                 catch { break; }   // tubería cerrada: el agente se está apagando
             }
@@ -475,10 +668,17 @@ public static class SeatAgent
         catch (Exception ex) { Logger.Log($"[Seats] Prioridad de GPU del {who} sin cambiar: {ex.Message}"); }
     }
 
-    /// <summary>Rehace la duplicación en el escritorio de entrada actual; null si el agente se está apagando.</summary>
-    private static IDXGIOutputDuplication? Recapture(ID3D11Device dev, IDXGIOutput1 output)
+    /// <summary>
+    /// Rehace la duplicación en el escritorio de entrada actual. null si el agente se está apagando
+    /// o si la captura no vuelve en una sesión de RemoteIdd: entonces <paramref name="ridd"/> trae
+    /// la imagen del driver (Windows 10 tras reconectar la sesión con el puesto encendido).
+    /// </summary>
+    private static IDXGIOutputDuplication? Recapture(ID3D11Device dev, IDXGIOutput1 output, bool riddFallback,
+                                                     out RemoteIddFrames? ridd)
     {
+        ridd = null;
         string? lastError = null;
+        int failures = 0;
         while (!_stopping)
         {
             string desktop = Injector.AttachThreadToInputDesktop();
@@ -493,6 +693,12 @@ public static class SeatAgent
                 string err = $"{desktop}: {ex.Message}";
                 if (err != lastError) Logger.Warning($"[SeatAgent] Sin captura por ahora ({err}); reintentando.");
                 lastError = err;
+                if (riddFallback && GiveUpOnDuplication(ex, ++failures) && OpenRemoteIdd(dev) is { } r)
+                {
+                    Logger.Log($"[SeatAgent] La captura no vuelve ({ShortError(ex)}): la imagen se lee de RemoteIdd (sesión {r.SessionId}).");
+                    ridd = r;
+                    return null;
+                }
                 Thread.Sleep(250);
             }
         }
