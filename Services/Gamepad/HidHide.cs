@@ -21,6 +21,7 @@ internal static class HidHide
     private static uint Ioctl(uint function) => (DeviceType << 16) | (FileReadData << 14) | (function << 2);
 
     private static readonly uint GetWhitelistCode = Ioctl(2048);
+    private static readonly uint SetWhitelistCode = Ioctl(2049);
     private static readonly uint GetBlacklistCode = Ioctl(2050);
     private static readonly uint GetInverseCode   = Ioctl(2054);
     private static readonly uint SetBlacklistCode = Ioctl(2051);
@@ -81,7 +82,12 @@ internal static class HidHide
         return Encoding.Unicode.GetString(buf, 0, needed).Split('\0', StringSplitOptions.RemoveEmptyEntries).ToList();
     }
 
-    public static void SetBlacklist(SafeFileHandle device, IEnumerable<string> entries)
+    public static void SetBlacklist(SafeFileHandle device, IEnumerable<string> entries) => SetMultiSz(device, SetBlacklistCode, entries);
+
+    /// <summary>Cambia la lista blanca. HidHide la guarda en el registro y vacía su caché de procesos.</summary>
+    public static void SetWhitelist(SafeFileHandle device, IEnumerable<string> entries) => SetMultiSz(device, SetWhitelistCode, entries);
+
+    private static void SetMultiSz(SafeFileHandle device, uint code, IEnumerable<string> entries)
     {
         // MULTI_SZ: cada cadena con su NUL y un NUL final
         var sb = new StringBuilder();
@@ -89,8 +95,27 @@ internal static class HidHide
         sb.Append('\0');
         if (sb.Length == 1) sb.Append('\0');
         var buf = Encoding.Unicode.GetBytes(sb.ToString());
-        if (!DeviceIoControl(device, SetBlacklistCode, buf, buf.Length, null, 0, out _, IntPtr.Zero)) throw new Win32Exception();
+        if (!DeviceIoControl(device, code, buf, buf.Length, null, 0, out _, IntPtr.Zero)) throw new Win32Exception();
     }
+
+    /// <summary>
+    /// Ruta de este ejecutable como la compara HidHide en su lista blanca: la imagen del proceso
+    /// con el volumen en forma de dispositivo (<c>\Device\HarddiskVolume3\Program Files\…</c>).
+    /// Null si no se puede traducir.
+    /// </summary>
+    public static string? OwnImageName()
+    {
+        string? path = Environment.ProcessPath;
+        if (path is null || path.Length < 3 || path[1] != ':') return null;
+        var target = new char[1024];
+        int n = QueryDosDeviceW(path[..2], target, target.Length);
+        if (n == 0) return null;
+        string device = new string(target, 0, Array.IndexOf(target, '\0') is int i and >= 0 ? i : n);
+        return device + path[2..];
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern int QueryDosDeviceW(string deviceName, char[] targetPath, int max);
 
     /// <summary>Primera versión del driver con el "jail" de sesión (<c>instancia!N</c>, PR #125 de HidHide).</summary>
     public static readonly Version MinSessionJailVersion = new(1, 4, 181);

@@ -53,6 +53,10 @@ switch (command)
         // Sesiones compuestas: teclado y ratón de su Sunshine en otro miembro (lo lanza el servicio como SYSTEM).
         Environment.Exit(OpenStreamMS.Services.Input.InputRelay.Run());
         break;
+    case "--xbox-bt-relay":
+        // Mando Xbox Bluetooth en un puesto o stream: lo lee por XInput en la consola (lo lanza el servicio como SYSTEM).
+        Environment.Exit(OpenStreamMS.Services.Gamepad.XboxBluetoothRelay.Run(args));
+        break;
     case "--hud":
         // HUD de una sesión de stream o de puesto (lo lanza el servicio dentro de la sesión).
         RunHud();
