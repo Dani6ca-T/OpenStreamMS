@@ -1116,6 +1116,18 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
                                    ? "Apágalo y vuelve a encenderlo con el puesto o stream ya encendido."
                                    : "Desconéctalo y vuelve a conectarlo con el puesto o stream ya encendido."));
             if (!started.Contains(node) || !(moved || otherSessions)) continue;
+            if (DeviceTopology.UsbPortOf(node) is { } port && _xboxBluetooth.ContainsKey(port))
+            {
+                // Explorer, dwm y la Game Bar de la consola tienen abierto por XInput cualquier mando
+                // Xbox: vetan el reinicio, y tras el intento xinputhid deja de atenderlo (ni en la
+                // consola ni al lector del puente) hasta que el mando se reconecta. Visto con un
+                // Series X|S por Bluetooth LE el 2026-12-13.
+                if (moved && previous != NoSession)
+                    Logger.Log($"[Gamepad] {node} no se reinicia (Xbox por Bluetooth: Windows lo veta y xinputhid se queda sin " +
+                               $"servicio hasta reconectarlo). Lo que ya lo tuviera abierto en la sesión {previous} lo sigue leyendo " +
+                               "hasta que el mando se apague o se reconecte.");
+                continue;
+            }
             if (!moved && alreadyJailed.Contains(node))
             {
                 // Reenchufado, despierto o re-enumerado con el jail ya puesto para su sesión: las
@@ -1239,9 +1251,10 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
                             .Select(x => (Port: x.Key, Node: x.Value, Session: SessionForPort(x.Key)))
                             .Where(x => x.Session != _console).ToList()
             : [];
-        // HidHide no deja abrir a este servicio un dispositivo oculto a todas las sesiones si no está
-        // en su lista blanca (solo al proceso System). Sin ella, el mando oculto a todas las sesiones
-        // no le llegaría a nadie: vuelven al jail normal de su sesión (DirectInput y SDL sí lo ven).
+        // HidHide no deja abrir un dispositivo oculto a todas las sesiones a quien no esté en su lista
+        // blanca (solo al proceso System), y el lector de la consola es este mismo ejecutable. Sin
+        // ella, el mando oculto a todas las sesiones no le llegaría a nadie: vuelven al jail normal de
+        // su sesión (DirectInput y SDL sí lo ven).
         if (wanted.Count > 0 && !SetOwnWhitelisted(true))
         {
             Logger.Warning("[Gamepad] Los mandos Xbox Bluetooth irán a su sesión sin mando virtual: XInput no los verá allí.");
@@ -1265,7 +1278,8 @@ public sealed partial class GamepadSessionIsolation : BackgroundService
     /// <summary>
     /// Pone o quita este ejecutable de la lista blanca de HidHide. Solo mientras hay puentes: la
     /// lista blanca vale para cualquier proceso de este ejecutable en cualquier sesión (el icono de
-    /// la bandeja, el agente de los puestos), aunque ninguno de ellos abre mandos.
+    /// la bandeja, el agente de los puestos), aunque solo el lector de la consola de los puentes
+    /// (<c>--xbox-bt-relay</c>) abre mandos.
     /// </summary>
     private bool SetOwnWhitelisted(bool on)
     {
