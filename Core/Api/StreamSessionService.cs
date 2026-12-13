@@ -1065,7 +1065,8 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 Composite: s.Composite,
                 CompositeInput: s.CompositeInput,
                 GamepadType: s.GamepadType,
-                AllowPower: s.AllowPower));
+                AllowPower: s.AllowPower,
+                Gamepads: s.Gamepads.Count > 0 ? s.Gamepads : null));
             var json = JsonSerializer.Serialize(data, JsonOpts);
             // Fichero temporal + cambio de nombre: un corte a mitad de escritura no deja
             // sessions.json truncado (se perderían todas las sesiones). El lock evita que dos
@@ -1163,6 +1164,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                     CompositeInput     = d.CompositeInput,
                     GamepadType        = StreamSession.NormalizeGamepadType(d.GamepadType),
                     AllowPower         = d.AllowPower,
+                    Gamepads           = d.Gamepads?.Where(g => !string.IsNullOrWhiteSpace(g.UsbPort)).ToList() ?? [],
                     State              = SessionState.Stopped,
                 };
 
@@ -2183,7 +2185,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
 
     // ── DTO de persistencia (solo uso interno) ────────────────────────────────
 
-    private record SessionData(
+    internal record SessionData(
         Guid     Id,
         string   Name,
         string   Username,
@@ -2236,5 +2238,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         /// <summary>Mando que emula Sunshine (auto, x360, ds4); null en sesiones de antes del ajuste.</summary>
         string?  GamepadType = null,
         /// <summary>Se puede apagar y reiniciar el PC desde la sesión (HUD y apps de Moonlight).</summary>
-        bool     AllowPower = false);
+        bool     AllowPower = false,
+        /// <summary>Mandos físicos del PC asignados a la sesión. Null = ninguno (también en ficheros anteriores, que no lo guardaban).</summary>
+        List<OpenStreamMS.Services.Seats.SeatDevice>? Gamepads = null);
 }
