@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using OpenStreamMS.Core.Api;
 using OpenStreamMS.Services;
+using OpenStreamMS.Services.Session;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
@@ -132,6 +133,16 @@ namespace OpenStreamMS.Core.Helpers
             return LoopbackHost;
         }
 
+        /// <summary>
+        /// La conexión va a tener la pantalla RemoteIdd. Con el proveedor cargado en RDP-Tcp, toda
+        /// conexión desde el loopback la recibe, se capture con RemoteIdd o no: con wgc o ddx, Sunshine
+        /// captura esa misma pantalla. Su modo (resolución, Hz y escala) se escribe entonces en cada
+        /// conexión; si no, el driver toma el que dejó la última conexión con captura RemoteIdd, o
+        /// la escala 100 % si no hubo ninguna, y la escala elegida para la sesión no se aplica (#129).
+        /// </summary>
+        static bool GetsRemoteIddDisplay(bool remoteIddCapture) =>
+            remoteIddCapture || RdpWrapperManager.IsRemoteIddUsable();
+
         // ── Public API ────────────────────────────────────────────────────────────
 
         /// <summary>
@@ -171,7 +182,7 @@ namespace OpenStreamMS.Core.Helpers
                     return (uint)existing;
                 }
 
-                if (remoteIdd)
+                if (GetsRemoteIddDisplay(remoteIdd))
                     display = display with { RemoteIddHz = ApplyRemoteIddMode(rdpWidth, rdpHeight, rdpFrameRate, display) };
 
                 // Si el usuario ya tiene otra sesión (la de consola), con "una sesión por usuario"
@@ -256,7 +267,7 @@ namespace OpenStreamMS.Core.Helpers
 
             lock (ConnectLock)
             {
-                if (remoteIdd)
+                if (GetsRemoteIddDisplay(remoteIdd))
                     display = display with { RemoteIddHz = ApplyRemoteIddMode(rdpWidth, rdpHeight, rdpFrameRate, display) };
 
                 if (!WTSDisconnectSession(IntPtr.Zero, (int)sessionId, true))
