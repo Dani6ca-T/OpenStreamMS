@@ -1,14 +1,13 @@
 'use strict';
 // ── Novedades de la versión ──────────────────────────────────────────────────
 // Ventana por pasos que presenta lo nuevo de una versión mayor. Se abre sola una vez por
-// versión (WHATS_NEW_VERSION) al entrar en el panel, y luego desde la píldora «2.1» de la barra
+// versión (WHATS_NEW_VERSION) al entrar en el panel, y luego desde la píldora «2.4» de la barra
 // y desde «Más». Mismo lenguaje visual que la guía (guide.js): clases guide-* y ga-*.
-// Depende de app.js (t, esc, uiIcon, show, hide, byId), seats.js (switchTab) y
-// composites.js (openCompositeModal).
+// Depende de app.js (t, esc, uiIcon, show, hide, byId, openSettingsModal) y guide.js (guidePoint).
 
-const WHATS_NEW_VERSION = '2.1';
+const WHATS_NEW_VERSION = '2.4';
 const WHATS_NEW_KEY = 'openstreamms.whatsNewSeen';
-const WN_STEPS = ['intro', 'hud', 'composite', 'more'];
+const WN_STEPS = ['intro', 'pads', 'network', 'more'];
 let wnStep = 0;
 
 function whatsNewSeen() {
@@ -58,7 +57,7 @@ function wnGo(step) {
 // Cierra y lleva a la función: la novedad se prueba al momento.
 function wnTry(action) {
   closeWhatsNew();
-  if (action === 'composite') { switchTab('sessions'); openCompositeModal(); }
+  if (action === 'network') openSettingsModal('network');
 }
 
 function renderWhatsNew(dir) {
@@ -86,39 +85,39 @@ const WN_RENDER = {
   intro: () => `
     <div class="wn-hero">
       ${WN_ART.intro}
-      <div class="wn-hero-num" aria-hidden="true">2.1</div>
+      <div class="wn-hero-num" aria-hidden="true">2.4</div>
     </div>
     <h2 class="guide-title wn-title">${esc(t('wn.intro.title'))}</h2>
     <p class="guide-lead">${esc(t('wn.intro.lead'))}</p>
     <div class="wn-teasers">
       <button type="button" class="guide-choice wn-teaser" style="--i:0" onclick="wnGo(1)">
-        ${uiIcon('screen')}<b>${esc(t('wn.hud.nav'))}</b><span>${esc(t('wn.intro.hud'))}</span></button>
+        ${uiIcon('gamepad')}<b>${esc(t('wn.pads.nav'))}</b><span>${esc(t('wn.intro.pads'))}</span></button>
       <button type="button" class="guide-choice wn-teaser" style="--i:1" onclick="wnGo(2)">
-        ${uiIcon('grid')}<b>${esc(t('wn.composite.nav'))}</b><span>${esc(t('wn.intro.composite'))}</span></button>
+        ${uiIcon('web')}<b>${esc(t('wn.network.nav'))}</b><span>${esc(t('wn.intro.network'))}</span></button>
       <button type="button" class="guide-choice wn-teaser" style="--i:2" onclick="wnGo(3)">
-        ${uiIcon('gamepad')}<b>${esc(t('wn.more.nav'))}</b><span>${esc(t('wn.intro.more'))}</span></button>
+        ${uiIcon('screen')}<b>${esc(t('wn.more.nav'))}</b><span>${esc(t('wn.intro.more'))}</span></button>
     </div>`,
 
-  hud: () => `
-    <div class="guide-hero wn-art-wrap">${WN_ART.hud}</div>
+  pads: () => `
+    <div class="guide-hero wn-art-wrap">${WN_ART.pads}</div>
     <span class="wn-kicker">${esc(t('wn.kicker.star'))}</span>
-    <h2 class="guide-title wn-title">${esc(t('wn.hud.title'))}</h2>
-    <p class="guide-lead">${esc(t('wn.hud.lead'))}</p>
-    ${wnPoints('wn.hud', ['pc', 'users', 'restart', 'power'])}
-    <p class="guide-tip">${uiIcon('gamepad')}<span>${esc(t('wn.hud.note'))}</span></p>`,
+    <h2 class="guide-title wn-title">${esc(t('wn.pads.title'))}</h2>
+    <p class="guide-lead">${esc(t('wn.pads.lead'))}</p>
+    ${wnPoints('wn.pads', ['link', 'gamepad', 'users', 'restart'])}
+    <p class="guide-tip">${uiIcon('gamepad')}<span>${esc(t('wn.pads.note'))}</span></p>`,
 
-  composite: () => `
-    <div class="guide-hero wn-art-wrap">${WN_ART.composite}</div>
-    <h2 class="guide-title wn-title">${esc(t('wn.composite.title'))}</h2>
-    <p class="guide-lead">${esc(t('wn.composite.lead'))}</p>
-    ${wnPoints('wn.composite', ['pc', 'users', 'moon'])}
-    ${wnCta('composite', t('wn.composite.cta'))}`,
+  network: () => `
+    <div class="guide-hero wn-art-wrap">${WN_ART.network}</div>
+    <h2 class="guide-title wn-title">${esc(t('wn.network.title'))}</h2>
+    <p class="guide-lead">${esc(t('wn.network.lead'))}</p>
+    ${wnPoints('wn.network', ['pc', 'users', 'web'])}
+    ${wnCta('network', t('wn.network.cta'))}`,
 
   more: () => `
     <h2 class="guide-title wn-title">${esc(t('wn.more.title'))}</h2>
     <p class="guide-lead">${esc(t('wn.more.lead'))}</p>
     <div class="wn-grid">
-      ${[['gamepad', 'pads'], ['gear', 'type'], ['restart', 'fix']].map(([icon, k], i) => `
+      ${[['screen', 'display'], ['download', 'ext'], ['gear', 'general']].map(([icon, k], i) => `
         <div class="guide-action wn-mini" style="--i:${i}">${uiIcon(icon)}<b>${esc(t(`wn.more.${k}T`))}</b><span>${esc(t(`wn.more.${k}`))}</span></div>`).join('')}
       <a class="guide-action wn-mini wn-discord" style="--i:3" href="https://discord.gg/uAu9WWqzw" target="_blank" rel="noopener">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18.2 18.2 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.7.1 18.2a19.7 19.7 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.6 19.6 0 0 0 6-3c.5-5.2-.9-9.8-3.6-13.8zM8.1 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7.8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>
@@ -138,34 +137,33 @@ const WN_ART = {
       <path class="wn-spark wn-s4" d="M44 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>
     </svg>`,
 
-  // El HUD sobre el juego: el uso del PC, las sesiones y el mando que lo abre.
-  hud: `<svg class="guide-art wn-art" viewBox="0 0 300 170" aria-hidden="true">
-      <rect class="ga-dev wn-tv" x="40" y="8" width="220" height="122" rx="9"/>
-      <path class="ga-line" d="M130 142h40M150 130v12"/>
-      <rect class="wn-q wn-q1" x="48" y="16" width="204" height="106" rx="5"/>
-      <rect class="wn-tile wn-t1" x="62" y="28" width="80" height="18" rx="4"/>
-      <rect class="wn-tile wn-t2" x="62" y="52" width="80" height="18" rx="4"/>
-      <rect class="wn-tile wn-t3" x="62" y="76" width="80" height="18" rx="4"/>
-      <rect class="wn-tile wn-t4" x="152" y="28" width="86" height="66" rx="5"/>
-      <path class="ga-line" d="M70 37h40M70 61h56M70 85h28"/>
-      <path class="ga-flow" d="M150 162 C150 150 150 140 150 132"/>
-      <path class="wn-pad" d="M140 150h20a4 4 0 0 1 4 5l-2 8a2.5 2.5 0 0 1-4.5.5l-2-4h-9l-2 4a2.5 2.5 0 0 1-4.5-.5l-2-8a4 4 0 0 1 4-5z"/>
+  // Un mando Bluetooth que va a una sola de las tres sesiones; las otras no lo ven.
+  pads: `<svg class="guide-art wn-art" viewBox="0 0 300 160" aria-hidden="true">
+      <circle class="ga-ring" style="transform-origin:70px 80px" cx="70" cy="80" r="18"/>
+      <circle class="ga-ring ga-d1" style="transform-origin:70px 80px" cx="70" cy="80" r="18"/>
+      <path class="wn-pad" d="M50 64h40a10 10 0 0 1 10 12l-5 20a6 6 0 0 1-11 1l-5-10h-18l-5 10a6 6 0 0 1-11-1l-5-20a10 10 0 0 1 10-12z"/>
+      <path class="ga-line" d="M56 76h8M60 72v8"/>
+      <circle class="ga-fill" cx="82" cy="73" r="2.2"/><circle class="ga-fill" cx="88" cy="79" r="2.2"/>
+      <path class="ga-flow" d="M106 80 C150 80 160 80 196 80"/>
+      <rect class="ga-win" x="200" y="14" width="84" height="40" rx="4"/>
+      <rect class="ga-dev wn-tv" x="200" y="60" width="84" height="40" rx="4"/>
+      <rect class="wn-tile wn-t2" x="206" y="66" width="72" height="28" rx="3"/>
+      <rect class="ga-win ga-d2" x="200" y="106" width="84" height="40" rx="4"/>
     </svg>`,
 
-  // Varias sesiones que se juntan en un solo stream, en la tele.
-  composite: `<svg class="guide-art wn-art" viewBox="0 0 300 160" aria-hidden="true">
-      <rect class="ga-win ga-d0" x="10" y="14" width="56" height="34" rx="4"/>
-      <rect class="ga-win ga-d1" x="10" y="58" width="56" height="34" rx="4"/>
-      <rect class="ga-win ga-d2" x="10" y="102" width="56" height="34" rx="4"/>
-      <path class="ga-flow" d="M66 31 C110 31 120 60 156 66"/>
-      <path class="ga-flow ga-d1" d="M66 75 C110 75 120 78 156 78"/>
-      <path class="ga-flow ga-d2" d="M66 119 C110 119 120 96 156 90"/>
-      <rect class="ga-dev wn-tv" x="160" y="22" width="130" height="92" rx="7"/>
-      <path class="ga-line" d="M205 132h40M225 114v18"/>
-      <rect class="wn-tile wn-t1" x="168" y="30" width="55" height="36" rx="3"/>
-      <rect class="wn-tile wn-t2" x="227" y="30" width="55" height="36" rx="3"/>
-      <rect class="wn-tile wn-t3" x="168" y="70" width="55" height="36" rx="3"/>
-      <rect class="wn-tile wn-t4" x="227" y="70" width="55" height="36" rx="3"/>
+  // El panel en el PC y en el móvil, conectados por la red de casa.
+  network: `<svg class="guide-art wn-art" viewBox="0 0 300 160" aria-hidden="true">
+      <rect class="ga-dev wn-tv" x="16" y="18" width="150" height="96" rx="8"/>
+      <path class="ga-line" d="M71 136h40M91 114v22"/>
+      <rect class="wn-tile wn-t1" x="26" y="28" width="60" height="34" rx="3"/>
+      <rect class="wn-tile wn-t2" x="92" y="28" width="64" height="34" rx="3"/>
+      <rect class="wn-tile wn-t3" x="26" y="68" width="130" height="36" rx="3"/>
+      <path class="ga-flow" d="M170 66 C196 54 210 62 232 70"/>
+      <circle class="ga-ring" style="transform-origin:254px 82px" cx="254" cy="82" r="20"/>
+      <rect class="ga-dev wn-tv" x="232" y="36" width="44" height="92" rx="8"/>
+      <path class="ga-line" d="M248 120h12"/>
+      <rect class="wn-tile wn-t1" x="238" y="46" width="32" height="18" rx="2"/>
+      <rect class="wn-tile wn-t3" x="238" y="68" width="32" height="40" rx="2"/>
     </svg>`,
 };
 
