@@ -701,13 +701,14 @@ public sealed partial class SeatManager(StreamSessionService sessions) : Backgro
     //
     // Los puestos del monitor principal dejan el resto a la consola. Para que la consola tenga un
     // escritorio de verdad de ese tamaño (barra de tareas, Inicio, notificaciones, pantalla
-    // completa), se le crea una pantalla virtual (SudoVDA) de esa parte y se hace principal; un
+    // completa), se le crea una pantalla virtual (VirtualDisplay) de esa parte y se hace principal; un
     // agente la captura y el presentador la pinta en su parte del monitor físico, igual que un
     // puesto. El cursor de la consola se queda en la pantalla virtual (ConsoleShare).
     // La consola se queda la parte libre más grande (SeatAreas.Cover); si lo libre tiene forma de
     // L, lo que sobra se tapa de negro para que no asome el escritorio físico de detrás.
     // Cada vez que un puesto del principal se enciende o se apaga, se rehace.
-    // Sin SudoVDA, con mitades queda el respaldo de la barra de aplicación (ConsoleShare.Set).
+    // Sin driver de pantalla virtual, con mitades queda el respaldo de la barra de aplicación
+    // (ConsoleShare.Set).
 
     private sealed class ConsoleHalf
     {

@@ -1,0 +1,76 @@
+; OsmsConsoleDisplay.inf — pantalla virtual de la consola de OpenStreamMS (driver IddCx de consola).
+; Cuando un puesto ocupa una parte del monitor principal, la consola se queda con otra parte con
+; esta pantalla, de su mismo tamaño (ver Driver.cpp). Dispositivo raíz ROOT\OsmsConsoleDisplay,
+; sin pantalla hasta que OpenStreamMS la pide. Se quita con uninstall.ps1 o:
+;   ConsoleDisplaySetup.exe remove
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = Display
+ClassGuid   = {4d36e968-e325-11ce-bfc1-08002be10318}
+Provider    = %ManufacturerName%
+CatalogFile = OsmsConsoleDisplay.cat
+DriverVer   = 12/16/2026,0.1.0.0 ; stampinf la sobrescribe al compilar
+PnpLockdown = 1
+
+[Manufacturer]
+%ManufacturerName% = Standard,NT$ARCH$.10.0...19041
+
+[Standard.NT$ARCH$.10.0...19041]
+%DeviceName% = ConsoleDisplay_Install, Root\OsmsConsoleDisplay
+
+[SourceDisksFiles]
+OsmsConsoleDisplay.dll = 1
+
+[SourceDisksNames]
+1 = %DiskName%
+
+[DestinationDirs]
+UMDriverCopy = 13 ; package-relative (Driver Store): nada se copia a System32
+
+; ---- UMDF / IddCx ----
+; Sin Include/Needs de WUDFRD.inf (solo viene en Windows 11): el reflector se declara aquí, como
+; en RemoteIdd.inf.
+[ConsoleDisplay_Install.NT]
+CopyFiles = UMDriverCopy
+
+[ConsoleDisplay_Install.NT.hw]
+AddReg = ConsoleDisplay_HardwareDeviceSettings
+
+; IndirectKmd: el filtro de modo kernel que exige todo IDD.
+; Security: solo SYSTEM (el servicio de OpenStreamMS) y administradores abren el dispositivo.
+[ConsoleDisplay_HardwareDeviceSettings]
+HKR,, "UpperFilters", %REG_MULTI_SZ%, "IndirectKmd"
+HKR,, Security,, "D:P(A;;GA;;;SY)(A;;GA;;;BA)"
+
+[ConsoleDisplay_Install.NT.Services]
+AddService = WUDFRd,0x000001fa,WUDFRd_ServiceInstall
+
+[WUDFRd_ServiceInstall]
+DisplayName   = %WUDFRdDisplayName%
+ServiceType   = 1 ; SERVICE_KERNEL_DRIVER
+StartType     = 3 ; SERVICE_DEMAND_START
+ErrorControl  = 1 ; SERVICE_ERROR_NORMAL
+ServiceBinary = %12%\WUDFRd.sys
+StartName     = \Driver\WudfRd
+
+[ConsoleDisplay_Install.NT.Wdf]
+UmdfService                = OsmsConsoleDisplay, ConsoleDisplay_Service
+UmdfServiceOrder           = OsmsConsoleDisplay
+UmdfKernelModeClientPolicy = AllowKernelModeClients
+
+; UmdfExtensions va en la sección del servicio (en .Wdf se ignora; ver RemoteIdd.inf).
+[ConsoleDisplay_Service]
+UmdfLibraryVersion = $UMDFVERSION$
+ServiceBinary      = %13%\OsmsConsoleDisplay.dll
+UmdfExtensions     = IddCx0102
+
+[UMDriverCopy]
+OsmsConsoleDisplay.dll
+
+[Strings]
+ManufacturerName  = "OpenStreamMS"
+DeviceName        = "OpenStreamMS Console Display"
+DiskName          = "OpenStreamMS Console Display Install Disk"
+WUDFRdDisplayName = "Windows Driver Frameworks - User-mode Driver Framework Reflector"
+REG_MULTI_SZ      = 0x00010000

@@ -6,20 +6,20 @@ using System.Text;
 namespace OpenStreamMS.Services.Seats;
 
 /// <summary>
-/// Pantalla virtual de SudoVDA (driver IddCx de Apollo, protocolo 0.2.x) en la consola. Las
-/// pantallas IddCx de consola siempre aparecen en la sesión de consola, se creen desde donde se
-/// creen (probado el 2026-10-26 desde una sesión RDP): el servicio puede crearla desde la sesión 0.
+/// Pantalla virtual de la consola: la parte del monitor principal que le queda a la consola cuando
+/// un puesto ocupa otra (ver SeatManager, "mitad de la consola"). Las pantallas IddCx de consola
+/// siempre aparecen en la sesión de consola, se creen desde donde se creen (probado el 2026-10-26
+/// desde una sesión RDP): el servicio puede crearla desde la sesión 0.
 /// <para>
-/// El driver la quita solo si deja de recibir pings (watchdog): si el servicio se cae, la consola
-/// vuelve sola a su monitor físico.
+/// La crea el driver propio, OsmsConsoleDisplay (Native\ConsoleDisplay, lo instala OpenStreamMS) y,
+/// si no está, SudoVDA (driver de Apollo, protocolo 0.2.x), como antes. Los dos la quitan solos si
+/// dejan de recibir pings (perro guardián): si el servicio se cae, la consola vuelve sola a su
+/// monitor físico.
 /// </para>
 /// </summary>
 public sealed class VirtualDisplay : IDisposable
 {
-    private static readonly Guid Interface = new("e5bcc234-1e0c-418a-a0d4-ef8b7501414d");
-
-    private readonly SafeFileHandle _dev;
-    private readonly Guid _monitor = Guid.NewGuid();
+    private readonly Backend _backend;
     private readonly CancellationTokenSource _cts = new();
     private readonly Thread _ping;
 
@@ -27,115 +27,196 @@ public sealed class VirtualDisplay : IDisposable
     public uint AdapterLow { get; }
     public uint TargetId { get; }
 
-    private VirtualDisplay(SafeFileHandle dev, int width, int height, int hz)
+    private VirtualDisplay(Backend backend, int width, int height, int hz)
     {
-        _dev = dev;
-        var (timeout, _) = Watchdog();
-        var o = Io<AddParams, AddOut>(0x800, new AddParams
-        {
-            W = (uint)width, H = (uint)height, Hz = (uint)hz, Monitor = _monitor,
-            Name = Fixed("OSMS-Console"), Serial = Fixed("OSMS0001"),
-        });
-        AdapterLow = (uint)(o.Luid & 0xFFFFFFFF);
-        TargetId = o.Target;
-
-        // Ping a un tercio del timeout del watchdog (mínimo 1 s).
-        int interval = (int)Math.Max(1000, timeout * 1000 / 3);
+        _backend = backend;
+        (AdapterLow, TargetId) = backend.Add(width, height, hz);
+        int interval = backend.PingIntervalMs;
         _ping = new Thread(() =>
         {
             while (!_cts.Token.WaitHandle.WaitOne(interval))
-                try { Io<Empty, Empty>(0x888, default); } catch { /* el siguiente lo reintenta */ }
+                try { backend.Ping(); } catch { /* el siguiente lo reintenta */ }
         }) { IsBackground = true, Name = "VirtualDisplay_Ping" };
         _ping.Start();
-        Logger.Log($"[VirtualDisplay] Pantalla virtual {width}x{height}@{hz} creada (target {TargetId}, watchdog {timeout} s).");
+        Logger.Log($"[VirtualDisplay] Pantalla virtual {width}x{height}@{hz} creada con {backend.Name} " +
+                   $"(target {TargetId}, perro guardián {backend.WatchdogDescription}).");
     }
 
-    /// <summary>Crea la pantalla; null si SudoVDA no está instalado o la rechaza.</summary>
+    /// <summary>
+    /// Crea la pantalla con el driver propio o, si no está, con SudoVDA; null si no hay ninguno o
+    /// la rechazan (entonces queda el respaldo de la barra de aplicación, ConsoleShare).
+    /// </summary>
     public static VirtualDisplay? TryCreate(int width, int height, int hz)
     {
-        SafeFileHandle? dev = null;
-        try
+        var failures = new List<string>();
+        foreach (var open in new Func<Backend?>[] { OsmsConsoleDisplay.TryOpen, SudoVda.TryOpen })
         {
-            dev = Open();
-            if (dev is null)
+            Backend? backend = null;
+            try
             {
-                Logger.Warning("[VirtualDisplay] SudoVDA no está instalado: la consola no puede tener su propia mitad.");
-                return null;
+                backend = open();
+                if (backend is null) continue;
+                return new VirtualDisplay(backend, width, height, hz);
             }
-            return new VirtualDisplay(dev, width, height, hz);
+            catch (Exception ex)
+            {
+                failures.Add($"{backend?.Name ?? "?"}: {ex.Message}");
+                backend?.Dispose();
+            }
         }
-        catch (Exception ex)
-        {
-            Logger.Warning($"[VirtualDisplay] No se pudo crear la pantalla virtual: {ex.Message}");
-            dev?.Dispose();
-            return null;
-        }
+        Logger.Warning(failures.Count == 0
+            ? "[VirtualDisplay] El driver de pantalla de la consola de OpenStreamMS no está instalado (ni SudoVDA): " +
+              "la consola no puede tener su propia parte del monitor. Reinstala OpenStreamMS."
+            : $"[VirtualDisplay] No se pudo crear la pantalla virtual ({string.Join("; ", failures)}).");
+        return null;
     }
 
     public void Dispose()
     {
         _cts.Cancel();
-        try { Io<RemoveParams, Empty>(0x801, new RemoveParams { Monitor = _monitor }); }
+        try { _backend.Remove(); }
         catch (Exception ex) { Logger.Warning($"[VirtualDisplay] No se pudo quitar la pantalla virtual: {ex.Message}"); }
-        _dev.Dispose();
+        _backend.Dispose();
         Logger.Log("[VirtualDisplay] Pantalla virtual quitada.");
     }
 
-    private (uint Timeout, uint Countdown) Watchdog()
-    {
-        var d = Io<Empty, Dog>(0x803, default);
-        return (d.Timeout, d.Countdown);
-    }
+    // ── Drivers ────────────────────────────────────────────────────────────────
 
-    private static byte[] Fixed(string s)
+    internal abstract class Backend(SafeFileHandle dev, string name) : IDisposable
     {
-        var b = new byte[14];
-        Encoding.ASCII.GetBytes(s, 0, Math.Min(13, s.Length), b, 0);
-        return b;
-    }
+        protected SafeFileHandle Dev { get; } = dev;
+        public string Name { get; } = name;
+        public abstract int PingIntervalMs { get; }
+        public abstract string WatchdogDescription { get; }
+        public abstract (uint AdapterLow, uint TargetId) Add(int width, int height, int hz);
+        public abstract void Ping();
+        public abstract void Remove();
+        public void Dispose() => Dev.Dispose();
 
-    // ── IOCTL ──────────────────────────────────────────────────────────────────
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct AddParams
-    {
-        public uint W, H, Hz;
-        public Guid Monitor;
-        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 14)] public byte[] Name;
-        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 14)] public byte[] Serial;
+        protected TOut Io<TIn, TOut>(uint code, TIn input) where TIn : struct where TOut : struct
+        {
+            // Empty mide 1 byte en .NET; al driver se le manda 0, como en las herramientas de pruebas.
+            int inSize = typeof(TIn) == typeof(Empty) ? 0 : Marshal.SizeOf<TIn>();
+            int outSize = typeof(TOut) == typeof(Empty) ? 0 : Marshal.SizeOf<TOut>();
+            IntPtr pin = Marshal.AllocHGlobal(Math.Max(1, inSize)), pout = Marshal.AllocHGlobal(Math.Max(1, outSize));
+            try
+            {
+                if (inSize > 0) Marshal.StructureToPtr(input, pin, false);
+                if (!DeviceIoControl(Dev, code, pin, (uint)inSize, pout, (uint)outSize, out _, IntPtr.Zero))
+                    throw new Win32Exception(Marshal.GetLastWin32Error(), $"{Name} IOCTL 0x{code:X}");
+                return outSize > 0 ? Marshal.PtrToStructure<TOut>(pout) : default;
+            }
+            finally
+            {
+                if (inSize > 0) Marshal.DestroyStructure<TIn>(pin);
+                Marshal.FreeHGlobal(pin);
+                Marshal.FreeHGlobal(pout);
+            }
+        }
     }
-    [StructLayout(LayoutKind.Sequential)] private struct AddOut { public long Luid; public uint Target; }
-    [StructLayout(LayoutKind.Sequential)] private struct RemoveParams { public Guid Monitor; }
-    [StructLayout(LayoutKind.Sequential)] private struct Dog { public uint Timeout, Countdown; }
-    [StructLayout(LayoutKind.Sequential)] private struct Empty { }
 
     // FILE_DEVICE_UNKNOWN, METHOD_BUFFERED, FILE_ANY_ACCESS
     private static uint Ctl(uint fn) => (0x22u << 16) | (fn << 2);
 
-    private TOut Io<TIn, TOut>(uint fn, TIn input) where TIn : struct where TOut : struct
+    [StructLayout(LayoutKind.Sequential)] private struct Empty { }
+
+    /// <summary>
+    /// Driver propio (Native\ConsoleDisplay, contrato en ConsoleDisplayIoctl.h): una pantalla con un
+    /// único modo, el pedido; ADD la sustituye si ya había una.
+    /// </summary>
+    internal sealed class OsmsConsoleDisplay : Backend
     {
-        // Empty mide 1 byte en .NET; al driver se le manda 0, como en la herramienta de pruebas.
-        int inSize = typeof(TIn) == typeof(Empty) ? 0 : Marshal.SizeOf<TIn>();
-        int outSize = typeof(TOut) == typeof(Empty) ? 0 : Marshal.SizeOf<TOut>();
-        IntPtr pin = Marshal.AllocHGlobal(Math.Max(1, inSize)), pout = Marshal.AllocHGlobal(Math.Max(1, outSize));
-        try
+        public static readonly Guid Interface = new("8c3f5b6e-2d41-4e7a-9b15-6a0f3c2d9e47");
+        public const uint Version = 1;
+        public const int MinSide = 320, MaxSide = 8192, MinHz = 24, MaxHz = 500;
+        private const uint WatchdogMs = 3000;
+
+        private OsmsConsoleDisplay(SafeFileHandle dev) : base(dev, "OsmsConsoleDisplay") { }
+
+        public static Backend? TryOpen() => Open(Interface) is { } dev ? new OsmsConsoleDisplay(dev) : null;
+
+        public override int PingIntervalMs => (int)WatchdogMs / 3;
+        public override string WatchdogDescription => $"{WatchdogMs / 1000} s";
+
+        public override (uint AdapterLow, uint TargetId) Add(int width, int height, int hz)
         {
-            if (inSize > 0) Marshal.StructureToPtr(input, pin, false);
-            if (!DeviceIoControl(_dev, Ctl(fn), pin, (uint)inSize, pout, (uint)outSize, out _, IntPtr.Zero))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), $"SudoVDA IOCTL 0x{fn:X}");
-            return outSize > 0 ? Marshal.PtrToStructure<TOut>(pout) : default;
+            var o = Io<AddIn, AddOut>(Ctl(0x900), Request(width, height, hz));
+            return (o.AdapterLuidLow, o.TargetId);
         }
-        finally
+
+        public override void Ping() => Io<Empty, Empty>(Ctl(0x902), default);
+        public override void Remove() => Io<Empty, Empty>(Ctl(0x901), default);
+
+        /// <summary>Lo que se pide al driver, dentro de los límites que acepta.</summary>
+        internal static AddIn Request(int width, int height, int hz) => new()
         {
-            if (inSize > 0) Marshal.DestroyStructure<TIn>(pin);
-            Marshal.FreeHGlobal(pin);
-            Marshal.FreeHGlobal(pout);
-        }
+            Version = Version,
+            Width = (uint)Math.Clamp(width, MinSide, MaxSide),
+            Height = (uint)Math.Clamp(height, MinSide, MaxSide),
+            RefreshHz = (uint)Math.Clamp(hz > 0 ? hz : 60, MinHz, MaxHz),
+            WatchdogMs = WatchdogMs,
+        };
+
+        [StructLayout(LayoutKind.Sequential, Pack = 4)]
+        internal struct AddIn { public uint Version, Width, Height, RefreshHz, WatchdogMs; }
+        [StructLayout(LayoutKind.Sequential, Pack = 4)]
+        internal struct AddOut { public uint Version, TargetId, AdapterLuidLow; public int AdapterLuidHigh; }
     }
 
-    private static SafeFileHandle? Open()
+    /// <summary>SudoVDA, el driver de Apollo (protocolo 0.2.x): solo si está instalado.</summary>
+    private sealed class SudoVda : Backend
     {
-        var g = Interface;
+        private static readonly Guid Interface = new("e5bcc234-1e0c-418a-a0d4-ef8b7501414d");
+        private readonly Guid _monitor = Guid.NewGuid();
+        private uint _timeout;
+
+        private SudoVda(SafeFileHandle dev) : base(dev, "SudoVDA") { }
+
+        public static Backend? TryOpen() => Open(Interface) is { } dev ? new SudoVda(dev) : null;
+
+        // Ping a un tercio del timeout del perro guardián (mínimo 1 s).
+        public override int PingIntervalMs => (int)Math.Max(1000, _timeout * 1000 / 3);
+        public override string WatchdogDescription => $"{_timeout} s";
+
+        public override (uint AdapterLow, uint TargetId) Add(int width, int height, int hz)
+        {
+            _timeout = Io<Empty, Dog>(Ctl(0x803), default).Timeout;
+            var o = Io<AddParams, AddOut>(Ctl(0x800), new AddParams
+            {
+                W = (uint)width, H = (uint)height, Hz = (uint)hz, Monitor = _monitor,
+                Name = Fixed("OSMS-Console"), Serial = Fixed("OSMS0001"),
+            });
+            return ((uint)(o.Luid & 0xFFFFFFFF), o.Target);
+        }
+
+        public override void Ping() => Io<Empty, Empty>(Ctl(0x888), default);
+        public override void Remove() => Io<RemoveParams, Empty>(Ctl(0x801), new RemoveParams { Monitor = _monitor });
+
+        private static byte[] Fixed(string s)
+        {
+            var b = new byte[14];
+            Encoding.ASCII.GetBytes(s, 0, Math.Min(13, s.Length), b, 0);
+            return b;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct AddParams
+        {
+            public uint W, H, Hz;
+            public Guid Monitor;
+            [MarshalAs(UnmanagedType.ByValArray, SizeConst = 14)] public byte[] Name;
+            [MarshalAs(UnmanagedType.ByValArray, SizeConst = 14)] public byte[] Serial;
+        }
+        [StructLayout(LayoutKind.Sequential)] private struct AddOut { public long Luid; public uint Target; }
+        [StructLayout(LayoutKind.Sequential)] private struct RemoveParams { public Guid Monitor; }
+        [StructLayout(LayoutKind.Sequential)] private struct Dog { public uint Timeout, Countdown; }
+    }
+
+    // ── Apertura por interfaz de dispositivo ───────────────────────────────────
+
+    private static SafeFileHandle? Open(Guid iface)
+    {
+        var g = iface;
         IntPtr set = SetupDiGetClassDevs(ref g, IntPtr.Zero, IntPtr.Zero, 0x12);   // DIGCF_PRESENT | DIGCF_DEVICEINTERFACE
         if (set == -1) return null;
         try

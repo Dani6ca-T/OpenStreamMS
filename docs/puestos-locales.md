@@ -42,8 +42,10 @@ Hasta cuatro puestos comparten un monitor, que funciona como una cuadrícula de 
 - **Monitor principal** (activo en 0,0): admite puestos solo en una mitad, nunca entero.
   Con un solo puesto, la consola se queda la otra mitad **con un escritorio de ese tamaño**
   (`SeatManager`, "mitad de la consola"):
-  1. Se crea una pantalla virtual SudoVDA (`VirtualDisplay`) del tamaño de la mitad y a la
-     frecuencia del monitor. El servicio la mantiene con pings; si se cae, el driver la quita sola.
+  1. Se crea una pantalla virtual (`VirtualDisplay`) del tamaño de la mitad y a la frecuencia
+     del monitor, con el driver propio OsmsConsoleDisplay (`Native/ConsoleDisplay`, lo instala
+     OpenStreamMS) o, si no está, con SudoVDA. El servicio la mantiene con pings; si se cae, el
+     driver la quita sola.
   2. Se hace principal (`DisplayTopology.MakePrimary`, que desplaza todas las pantallas a la
      vez) y las ventanas de la consola pasan del monitor físico a ella (`ConsoleWindows`).
   3. Un agente como SYSTEM en la consola la captura (`--seat-agent --output \\.\DISPLAYn
@@ -54,7 +56,7 @@ Hasta cuatro puestos comparten un monitor, que funciona como una cuadrícula de 
      Windows devuelve sus ventanas al físico. Si después se enciende un puesto en la otra mitad,
      la consola queda detrás solo como anfitriona; al apagarlo, recupera su mitad.
 
-  Sin SudoVDA queda el respaldo anterior: la mitad del puesto como barra de aplicación
+  Sin ninguno de los dos drivers queda el respaldo anterior: la mitad del puesto como barra de aplicación
   (`SHAppBarMessage`), que solo respetan las ventanas maximizadas (la barra de tareas e Inicio
   siguen ocupando el monitor entero), y el cursor encerrado en la mitad física.
   Limitaciones: la mitad de la consola también se ve a través de captura (~1 fotograma más); con

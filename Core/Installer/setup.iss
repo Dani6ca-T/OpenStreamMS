@@ -120,6 +120,17 @@ Filename: "powershell.exe"; \
   MinVersion: 10.0.19041; \
   StatusMsg: "{cm:StatusInstallOsmsPad}"
 
+; 1d. Pantalla virtual de la consola (OsmsConsoleDisplay, ver Native\ConsoleDisplay): la parte del
+;     monitor principal que le queda a la consola cuando un puesto ocupa otra, para que su
+;     escritorio y su barra de tareas midan lo mismo. Sin pantalla hasta que OpenStreamMS la pide.
+;     Firma de prueba como OsmsPad; install.ps1 quita antes la instalación anterior.
+;     Log en %ProgramData%\OpenStreamMS\console-display-setup.log.
+Filename: "powershell.exe"; \
+  Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\consoledisplay-pkg\install.ps1"""; \
+  Flags: runhidden waituntilterminated; \
+  MinVersion: 10.0.19041; \
+  StatusMsg: "{cm:StatusInstallConsoleDisplay}"
+
 ; 2. Iniciar el servicio (solo si el usuario marcó la tarea)
 Filename: "net.exe"; Parameters: "start ""{#AppService}"""; \
   Flags: runhidden waituntilterminated; \
@@ -144,6 +155,12 @@ Filename: "powershell.exe"; \
   Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\osmspad-pkg\uninstall.ps1"""; \
   Flags: runhidden waituntilterminated; \
   RunOnceId: "UninstallOsmsPad"
+
+; Pantalla virtual de la consola: dispositivo ROOT\OsmsConsoleDisplay, su paquete y su certificado.
+Filename: "powershell.exe"; \
+  Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\consoledisplay-pkg\uninstall.ps1"""; \
+  Flags: runhidden waituntilterminated; \
+  RunOnceId: "UninstallConsoleDisplay"
 
 ; Detener y eliminar el servicio antes de borrar archivos
 Filename: "{app}\{#AppExeName}"; Parameters: "--uninstall --silent"; \
