@@ -212,6 +212,13 @@ catalog. Without them, extensions follow their latest release.
 
 ## Updates
 
-“Check for updates” resolves the same source again (the latest release, the same branch, or what
-the catalog pins now). If the package is different, the user sees the new version, commit and
-hash and has to confirm again.
+Each installed extension's card shows its version and whether a newer one exists, and the
+Extensions tab shows how many have one. That check downloads nothing: an extension installed from
+a catalog that pins `sha256` is compared with that hash, and any other compares its installed
+commit with the one GitHub gives now for the same source. The result is kept for six hours (fifteen
+minutes after a failure, such as GitHub's rate limit); “Check for updates” above the list asks
+again at once (`GET /api/extensions/updates?refresh=true`).
+
+Updating resolves the same source again (the latest release, the same branch, or what the catalog
+pins now). If the package is different, the user sees the new version, commit and hash and has to
+confirm again.

@@ -10,6 +10,8 @@ let extTimer = null;
 let extPreview = null;      // vista previa en el modal de instalación
 let extOpWatch = null;      // sondeo mientras corre una operación
 const EXT_MAX_ZIP_MB = 300; // GitHubSource.MaxPackageBytes
+let extUpdates = new Map(); // id → { currentVersion, latestVersion, updateAvailable, error } (ExtensionUpdateStatus)
+let extUpdatesLoading = false;
 
 // Categorías que entiende el panel, en el orden del backend (ExtensionFormat.KnownCategories).
 const EXT_CATEGORIES = ['remote-desktop', 'streaming', 'display', 'input', 'audio', 'network', 'games', 'monitoring', 'tools'];
@@ -84,7 +86,63 @@ async function loadExtensions() {
   if (!res || !res.ok) return;
   extState = await res.json();
   renderExtensionTabs();
+  renderExtUpdatesBadge();
   if (activeTab === 'extensions') renderExtensions();
+}
+
+// Si hay versión nueva de las instaladas. El servicio lo mira sin descargar nada y lo guarda
+// unas horas, así que se puede pedir cada vez que se abre la pestaña; refresh mira ya en GitHub.
+async function loadExtensionUpdates(refresh = false) {
+  if (extUpdatesLoading) return;
+  extUpdatesLoading = true;
+  const btn = byId('ext-check-updates');
+  if (btn) btn.disabled = true;
+  if (activeTab === 'extensions') renderExtensions();
+  try {
+    const res = await api('GET', `/api/extensions/updates${refresh ? '?refresh=true' : ''}`);
+    if (res && res.ok) {
+      extUpdates = new Map((await res.json()).map(u => [u.id, u]));
+      if (refresh) {
+        const n = [...extUpdates.values()].filter(u => u.updateAvailable).length;
+        toast(n ? t('ext.updatesFound', { count: n }) : t('ext.allUpToDate'));
+      }
+    } else if (res && refresh) {
+      toast(await problemText(res), true);
+    }
+  } finally {
+    extUpdatesLoading = false;
+    if (btn) btn.disabled = false;
+    renderExtUpdatesBadge();
+    if (activeTab === 'extensions') renderExtensions();
+  }
+}
+
+// Número de instaladas con versión nueva, en la pestaña Extensiones.
+function renderExtUpdatesBadge() {
+  const badge = byId('ext-updates-badge');
+  if (!badge) return;
+  const installed = new Set((extState.installed || []).map(x => x.id));
+  const n = [...extUpdates.values()].filter(u => u.updateAvailable && installed.has(u.id)).length;
+  badge.textContent = n ? String(n) : '';
+  badge.title = n ? t('ext.updatesFound', { count: n }) : '';
+  badge.classList.toggle('hidden', !n);
+  moveTabIndicator();
+}
+
+// La versión instalada y, a su lado, si hay otra: lo que antes había que pedir desde el menú.
+function extVersionRow(x) {
+  const u = extUpdates.get(x.id);
+  let status = '';
+  if (u && u.updateAvailable) {
+    status = `<span class="chip chip-update">${esc(t('ext.updateAvailable', { version: u.latestVersion || '?' }))}</span>`;
+  } else if (u && u.updateAvailable === false) {
+    status = `<span class="chip chip-ok">${esc(t('ext.upToDateBadge'))}</span>`;
+  } else if (u && u.error) {
+    status = `<span class="muted" title="${esc(u.error)}">${esc(t('ext.updateUnknown'))}</span>`;
+  } else if (!u && extUpdatesLoading) {
+    status = `<span class="muted">${esc(t('ext.updateChecking'))}</span>`;
+  }
+  return `<div class="ext-version-row"><span class="ext-version">${esc(t('ext.version'))} <strong>${esc(x.version)}</strong></span>${status}</div>`;
 }
 
 async function loadExtensionCatalogs(refresh = false) {
@@ -143,24 +201,42 @@ function extCard(x) {
   const origin = x.fileName
     ? esc(x.fileName)
     : `<a href="${esc(x.repoUrl)}" target="_blank" rel="noopener noreferrer">${esc(x.repo)}</a>`;
+  const update = extUpdates.get(x.id);
   return `<div class="session-card ext-card${x.enabled ? '' : ' is-stopped'}" id="ext-${esc(x.id)}">
     <div class="card-header">
       ${extIcon(extInstalledIcon(x), x.name)}
       <div class="card-title-wrap">
         <div class="card-title">${esc(x.name)}</div>
-        <div class="card-subtitle">${esc(x.version)} · ${origin}${x.author ? ` · ${esc(x.author)}` : ''}</div>
+        <div class="card-subtitle">${origin}${x.author ? ` · ${esc(x.author)}` : ''}</div>
       </div>
       <button class="icon-btn" type="button" onclick="extMenu(event,'${esc(x.id)}')" aria-label="${esc(t('nav.more'))}">${uiIcon('more')}</button>
     </div>
+    ${extVersionRow(x)}
     ${x.description ? `<p class="ext-desc">${esc(x.description)}</p>` : ''}
     <div class="card-chips">${extCategoryChips(extInstalledCategories(x))}${extChips(x.capabilities)}${status.join('')}${
       cat ? `<span class="chip" title="${esc(cat.url)}">${esc(t('ext.fromCatalog', { catalog: cat.name }))}</span>` : ''}${
       x.fileName ? `<span class="chip" title="${esc(t('ext.localWarning'))}">${esc(t('ext.localFile'))}</span>` : ''}</div>
+    ${update && update.updateAvailable ? `<div class="card-actions">
+      <button class="btn btn-primary btn-sm" type="button" onclick="updateExtById('${esc(x.id)}')"${extState.busy ? ' disabled' : ''}>${
+        esc(t('ext.updateTo', { version: update.latestVersion || '?' }))}</button>
+    </div>` : ''}
   </div>`;
 }
 
+// Botones de las tarjetas: van por id, la instalada se busca al pulsar.
+function updateExtById(id) {
+  const x = (extState.installed || []).find(i => i.id === id);
+  if (x) checkExtUpdate(x);
+}
+
 function extCatalogCard(c, e) {
-  const installed = e.installedId ? `<span class="chip chip-ok">${esc(t('ext.installedBadge'))}</span>` : '';
+  const mine = e.installedId ? (extState.installed || []).find(x => x.id === e.installedId) : null;
+  const update = mine ? extUpdates.get(mine.id) : null;
+  const canUpdate = !!(update && update.updateAvailable);
+  const installed = e.installedId
+    ? `<span class="chip chip-ok">${esc(mine ? t('ext.installedVersionBadge', { version: mine.version }) : t('ext.installedBadge'))}</span>${
+        canUpdate ? `<span class="chip chip-update">${esc(t('ext.updateAvailable', { version: update.latestVersion || '?' }))}</span>` : ''}`
+    : '';
   const pinned = e.sha256Pinned ? `<span class="chip" title="${esc(t('ext.sha256Pinned'))}">${esc(t('ext.pinned'))}</span>` : '';
   const tags = (e.tags || []).map(tag => `<span class="chip">${esc(tag)}</span>`).join('');
   const args = JSON.stringify({ source: e.repo, path: e.path, catalogUrl: c.url }).replace(/"/g, '&quot;');
@@ -176,7 +252,10 @@ function extCatalogCard(c, e) {
     ${e.description ? `<p class="ext-desc">${esc(e.description)}</p>` : ''}
     <div class="card-chips">${extCategoryChips(e.categories)}${installed}${pinned}${tags}</div>
     <div class="card-actions">
-      <button class="btn btn-primary btn-sm" type="button" onclick="openExtInstall(${args})">${esc(e.installedId ? t('ext.reinstall') : t('ext.install'))}</button>
+      ${canUpdate
+        ? `<button class="btn btn-primary btn-sm" type="button" onclick="updateExtById('${esc(mine.id)}')"${extState.busy ? ' disabled' : ''}>${
+            esc(t('ext.updateTo', { version: update.latestVersion || '?' }))}</button>`
+        : `<button class="btn btn-primary btn-sm" type="button" onclick="openExtInstall(${args})">${esc(e.installedId ? t('ext.reinstall') : t('ext.install'))}</button>`}
     </div>
   </div>`;
 }
@@ -364,6 +443,8 @@ function watchExtOperation(inModal) {
              op.kind !== 'uninstall' ? t('ext.restartSessions') : ''].filter(Boolean).join(' '));
       if (inModal) closeExtInstall();
       loadExtensionCatalogs();
+      // La actualizada cambió de SHA-256: el servicio vuelve a mirarla (solo esa).
+      loadExtensionUpdates();
     } else if (op.state === 'error') {
       if (inModal) extInstallError(t('ext.opError', { msg: op.message || '' }));
       else toast(t('ext.opError', { msg: op.message || '' }), true);
@@ -523,6 +604,7 @@ function enterExtensionsTab() {
   renderExtensions();
   loadExtensions();
   loadExtensionCatalogs();
+  loadExtensionUpdates();
   if (!extTimer) extTimer = setInterval(whenVisible(loadExtensions), 5000);
 }
 
@@ -555,7 +637,12 @@ document.addEventListener('DOMContentLoaded', () => {
 document.addEventListener('DOMContentLoaded', async () => {
   if (!await I18n.ready) return;
   await loadExtensions();
+  // Para el número de la pestaña: se sabe que hay versión nueva sin entrar en Extensiones.
+  loadExtensionUpdates();
   if (location.hash === '#extensions') switchTab('extensions');
   else if (location.hash.startsWith('#ext:')) switchTab(location.hash.slice(1));
 });
-window.addEventListener('langchange', () => { if (activeTab === 'extensions') renderExtensions(); });
+window.addEventListener('langchange', () => {
+  renderExtUpdatesBadge();
+  if (activeTab === 'extensions') renderExtensions();
+});

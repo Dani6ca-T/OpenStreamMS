@@ -21,6 +21,14 @@ public static class ExtensionEndpoints
         g.MapGet("/operation/log", (ExtensionManager m) => TypedResults.Ok(new ExtensionLogResponse(m.GetOperationLog())))
          .WithSummary("Salida de la última instalación o desinstalación");
 
+        g.MapGet("/updates", (bool? refresh, ExtensionManager m, CancellationToken ct) =>
+                Guard(async () => Results.Ok(await m.GetUpdateStatusAsync(refresh == true, ct))))
+         .WithSummary("Si cada instalada tiene versión nueva, sin descargar nada")
+         .WithDescription("""
+            Compara el SHA-256 que fija su catálogo o el commit que da GitHub con lo instalado.
+            Lo comprobado se guarda seis horas (quince minutos tras un fallo); refresh=true mira ya.
+            """);
+
         g.MapPost("/preview", (PreviewRequest req, ExtensionManager m, CancellationToken ct) =>
                 Guard(async () => Results.Ok(await m.PreviewAsync(req, ct))))
          .WithSummary("Descargar y comprobar una extensión sin instalarla")

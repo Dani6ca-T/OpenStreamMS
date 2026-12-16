@@ -2272,6 +2272,20 @@ input[type="password"]:focus-visible, input[type="search"]:focus-visible {
 .ext-section-title { font-size: .95rem; font-weight: 600; color: var(--muted-h); margin: 1.2rem 0 .6rem; }
 .ext-available-bar { margin-top: 1.4rem; }
 .ext-available-bar .ext-section-title { margin: 0; }
+.ext-installed-bar { margin-top: .6rem; }
+.ext-installed-bar .ext-section-title { margin: 0; }
+/* Versión instalada y si hay otra, a la vista en cada tarjeta. */
+.ext-version-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .1rem 0 .6rem; font-size: .88rem; }
+.ext-version-row .ext-version { color: var(--muted-h); }
+.ext-version-row .ext-version strong { color: var(--text); font-weight: 600; }
+.ext-version-row .muted[title] { cursor: help; }
+.chip.chip-update { color: var(--text); border-color: rgba(var(--c-accent),.55); background: rgba(var(--c-accent),.16); font-weight: 600; }
+/* Número de extensiones con versión nueva, en la pestaña. */
+.tab .tab-count {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 1.15rem; height: 1.15rem;
+  margin-left: .4rem; padding: 0 .3rem; border-radius: 999px; font-size: .7rem; font-weight: 700; line-height: 1;
+  color: #fff; background: var(--accent); vertical-align: middle;
+}
 .ext-card .ext-desc { color: var(--muted-h); font-size: .88rem; margin: .2rem 0 .6rem; }
 .ext-card .card-header { justify-content: flex-start; }
 .ext-card .card-title-wrap { flex: 1; min-width: 0; }

@@ -244,6 +244,7 @@ public class ExtensionManagerTests : IDisposable
     sealed class FakeGitHub(Dictionary<string, (HttpStatusCode, byte[])> routes) : HttpMessageHandler
     {
         public readonly List<string> Requests = [];
+        public Dictionary<string, (HttpStatusCode, byte[])> Routes => routes;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
         {
             var key = req.RequestUri!.GetLeftPart(UriPartial.Path);
@@ -340,6 +341,79 @@ public class ExtensionManagerTests : IDisposable
         Assert.Empty(m.GetAll().Installed);
         Assert.False(Directory.Exists(Path.Combine(_root, "demo")));
         Assert.All(gh.Requests, u => Assert.StartsWith("https://api.github.com/", u));
+    }
+
+    async Task Install(ExtensionManager m, PreviewRequest req)
+    {
+        var p = await m.PreviewAsync(req);
+        m.StartInstall(p.Token, p.Sha256, false);
+        await WaitIdle(m);
+        Assert.True(m.GetAll().Operation!.State == "ok", m.GetAll().Operation!.Message);
+    }
+
+    static bool Downloads(string url) => url.Contains("/zipball/", StringComparison.Ordinal);
+
+    [Fact]
+    public async Task UpdateStatus_ComparesTheCommitWithoutDownloading()
+    {
+        var (m, gh, _) = Create();
+        await Install(m, new PreviewRequest("https://github.com/owner/demo"));
+        int seen = gh.Requests.Count;
+
+        var status = Assert.Single(await m.GetUpdateStatusAsync());
+        Assert.Equal(("demo", false, null), (status.Id, status.UpdateAvailable, status.Error));
+        Assert.Equal($"main@{Commit[..7]}", status.CurrentVersion);
+
+        // Un commit nuevo en la rama: lo guardado vale unas horas, refresh mira ya.
+        const string next = "fedcba9876543210fedcba9876543210fedcba98";
+        gh.Routes["https://api.github.com/repos/owner/demo/commits/main"] = (HttpStatusCode.OK, Json($$"""{ "sha": "{{next}}" }"""));
+        Assert.False(Assert.Single(await m.GetUpdateStatusAsync()).UpdateAvailable);
+        status = Assert.Single(await m.GetUpdateStatusAsync(refresh: true));
+        Assert.True(status.UpdateAvailable);
+        Assert.Equal($"main@{next[..7]}", status.LatestVersion);
+
+        Assert.DoesNotContain(gh.Requests.Skip(seen), Downloads);
+    }
+
+    [Fact]
+    public async Task UpdateStatus_FromACatalogFollowsItsPinnedHash()
+    {
+        var (m, gh, sha) = Create();
+        const string catalogUrl = "https://github.com/owner/catalog";
+        await m.AddCatalogAsync(catalogUrl);
+        await Install(m, new PreviewRequest("owner/demo", CatalogUrl: catalogUrl));
+        int seen = gh.Requests.Count;
+
+        var status = Assert.Single(await m.GetUpdateStatusAsync());
+        Assert.False(status.UpdateAvailable);
+
+        // El catálogo pasa a fijar otro paquete.
+        var catalog = $$"""{ "name": "Test catalog", "extensions": [ { "repo": "owner/demo", "id": "demo", "sha256": "{{new string('a', 64)}}" } ] }""";
+        gh.Routes["https://api.github.com/repos/owner/catalog/contents/osms-catalog.json"] =
+            (HttpStatusCode.OK, Json($$"""{ "type": "file", "content": "{{Convert.ToBase64String(Encoding.UTF8.GetBytes(catalog))}}" }"""));
+        status = Assert.Single(await m.GetUpdateStatusAsync(refresh: true));
+        Assert.True(status.UpdateAvailable);
+        Assert.Null(status.Error);
+
+        Assert.DoesNotContain(gh.Requests.Skip(seen), Downloads);
+        Assert.NotEqual(new string('a', 64), sha);
+    }
+
+    [Fact]
+    public async Task UpdateStatus_SaysWhenGitHubCouldNotBeAsked()
+    {
+        var (m, gh, _) = Create();
+        await Install(m, new PreviewRequest("https://github.com/owner/demo"));
+        gh.Routes["https://api.github.com/repos/owner/demo/commits/main"] = (HttpStatusCode.Forbidden, "{}"u8.ToArray());
+
+        var status = Assert.Single(await m.GetUpdateStatusAsync(refresh: true));
+        Assert.Null(status.UpdateAvailable);
+        Assert.NotNull(status.Error);
+
+        // Desinstalada, deja de aparecer.
+        m.StartUninstall("demo");
+        await WaitIdle(m);
+        Assert.Empty(await m.GetUpdateStatusAsync());
     }
 
     [Fact]
@@ -500,6 +574,8 @@ public class ExtensionManagerTests : IDisposable
         var again = await PreviewZip(m, LocalZip(top), "demo-2.zip");
         Assert.False(again.ReplacesOtherSource);
         Assert.Equal(sha[..7], again.InstalledVersion);
+        var status = Assert.Single(await m.GetUpdateStatusAsync(refresh: true));
+        Assert.Equal(((bool?)null, (string?)null), (status.UpdateAvailable, status.Error));
 
         Assert.Empty(gh.Requests);   // nada sale a GitHub
     }
