@@ -39,6 +39,9 @@ public static class SeatAgent
 
     [DllImport("winmm.dll")] private static extern uint timeBeginPeriod(uint period);
     [DllImport("winmm.dll")] private static extern uint timeEndPeriod(uint period);
+    [DllImport("user32.dll")] private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
+    private static readonly IntPtr PerMonitorAwareV2 = new(-4);   // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+    private static int _duplicate1Logged;
 
     /// <param name="outputName">Salida a capturar (<c>\\.\DISPLAYn</c>); null = la primera del escritorio
     /// (la única que tiene una sesión RDP). La mitad de la consola captura su pantalla virtual.</param>
@@ -120,7 +123,7 @@ public static class SeatAgent
                 string desktop = Injector.AttachThreadToInputDesktop();
                 try
                 {
-                    dupl = o1.DuplicateOutput(dev!);
+                    dupl = Duplicate(o1, dev!);
                     Logger.Log($"[SeatAgent] Captura en el escritorio '{desktop}'.");
                 }
                 catch (Exception ex)
@@ -187,7 +190,8 @@ public static class SeatAgent
             using var audioCapture = audio ? StartAudio(channel) : null;
 
             // 6. Iniciar hilo de captura de pantalla y cursor
-            var captureThread = new Thread(() => CaptureLoop(channel, dev!, ctx!, o1, dupl, ridd, riddFallback, exclusive,
+            string gdi = od.DeviceName;
+            var captureThread = new Thread(() => CaptureLoop(channel, dev!, ctx!, o1, gdi, dupl, ridd, riddFallback, exclusive,
                                                              sharedTextures, keyedMutexes))
             {
                 IsBackground = true,
@@ -285,6 +289,7 @@ public static class SeatAgent
         ID3D11Device dev,
         ID3D11DeviceContext ctx,
         IDXGIOutput1 output,
+        string gdi,
         IDXGIOutputDuplication? dupl,
         RemoteIddFrames? ridd,
         bool riddFallback,
@@ -293,16 +298,31 @@ public static class SeatAgent
         IDXGIKeyedMutex[] keyedMutexes)
     {
         int ringIdx = 0;
+        // Solo si la sesión está en HDR: el anillo es SDR (ver HdrToSdr).
+        var hdr = new Lazy<HdrToSdr>(() => new HdrToSdr(dev, () => DisplayTopology.SdrWhiteNits(gdi)),
+                                     LazyThreadSafetyMode.None);
         try
         {
             if (dupl is not null)
-                ridd = DdaLoop(channel, dev, ctx, output, dupl, riddFallback, sharedTextures, keyedMutexes, ref ringIdx);
+                ridd = DdaLoop(channel, dev, ctx, output, dupl, riddFallback, hdr, sharedTextures, keyedMutexes, ref ringIdx);
             if (ridd is not null && !_stopping)
-                RiddLoop(channel, ctx, ridd, exclusive, sharedTextures, keyedMutexes, ref ringIdx);
+                RiddLoop(channel, ctx, ridd, exclusive, hdr, sharedTextures, keyedMutexes, ref ringIdx);
         }
         catch (Exception ex) when (!_stopping) { Logger.Error($"[SeatAgent] La captura se detuvo: {ex.Message}"); }
         catch (Exception) { /* apagando: el canal ya se cerró */ }
-        finally { ridd?.Dispose(); }
+        finally
+        {
+            ridd?.Dispose();
+            if (hdr.IsValueCreated) hdr.Value.Dispose();
+        }
+    }
+
+    /// <summary>Avisa (una vez por bucle) de que la sesión está en HDR y la imagen se pasa a SDR.</summary>
+    private static void LogHdr(ref bool logged, HdrToSdr hdr)
+    {
+        if (logged) return;
+        logged = true;
+        Logger.Log($"[SeatAgent] La sesión está en HDR: la imagen del puesto se pasa a SDR (blanco SDR {hdr.WhiteNits:0} nits).");
     }
 
     /// <summary>Captura con DDA. Devuelve RemoteIdd si la captura no vuelve y la sesión lo tiene; si no, null.</summary>
@@ -313,11 +333,13 @@ public static class SeatAgent
         IDXGIOutput1 output,
         IDXGIOutputDuplication dupl,
         bool riddFallback,
+        Lazy<HdrToSdr> hdr,
         ID3D11Texture2D[] sharedTextures,
         IDXGIKeyedMutex[] keyedMutexes,
         ref int ringIdx)
     {
         RemoteIddFrames? ridd = null;
+        bool hdrLogged = false;
         int lastFailure = 0, acquireFailures = 0;
         byte[]? shapeBuffer = null;
         int lastPointerX = -1, lastPointerY = -1;
@@ -431,6 +453,8 @@ public static class SeatAgent
                 if (info.LastPresentTime != 0 && dres is not null)
                 {
                     using var frameTex = dres.QueryInterface<ID3D11Texture2D>();
+                    // Con la sesión en HDR, DuplicateOutput1 entrega FP16 scRGB: se pasa a SDR.
+                    bool hdrFrame = frameTex.Description.Format == HdrToSdr.HdrFormat;
                     var km = keyedMutexes[ringIdx];
                     // Clave 0 = el presentador ya la consumió. Clave 1 = fotograma viejo que se saltó
                     // porque llegó otro más nuevo: también se puede reescribir. Sin esta segunda vía
@@ -439,13 +463,15 @@ public static class SeatAgent
                     {
                         try
                         {
-                            ctx.CopyResource(sharedTextures[ringIdx], frameTex);
+                            if (hdrFrame) hdr.Value.Convert(ctx, frameTex, sharedTextures[ringIdx]);
+                            else ctx.CopyResource(sharedTextures[ringIdx], frameTex);
                         }
                         finally
                         {
                             km.ReleaseSync(1);
                         }
                         ctx.Flush();
+                        if (hdrFrame) LogHdr(ref hdrLogged, hdr.Value);
 
                         // Cuándo compuso DWM ese fotograma (QPC): el presentador mide desde ahí.
                         long qpc = info.LastPresentTime != 0 ? info.LastPresentTime : Stopwatch.GetTimestamp();
@@ -486,6 +512,7 @@ public static class SeatAgent
         ID3D11DeviceContext ctx,
         RemoteIddFrames ridd,
         bool useEvent,
+        Lazy<HdrToSdr> hdr,
         ID3D11Texture2D[] sharedTextures,
         IDXGIKeyedMutex[] keyedMutexes,
         ref int ringIdx)
@@ -497,8 +524,11 @@ public static class SeatAgent
         Span<byte> framePayload = stackalloc byte[12];
         ulong lastId = 0, firstSeen = 0, newest = 0;   // publicados por el driver = newest - firstSeen
         int sent = 0, ringBusy = 0, discarded = 0;
-        bool warned = false;
+        bool warned = false, hdrLogged = false;
         long nextStats = Environment.TickCount64 + 10_000;
+        // Con la sesión en HDR, RemoteIdd entrega FP16 scRGB y el anillo es SDR: se convierte.
+        bool CanShow(uint dxgiFormat) => dxgiFormat == format ||
+            (dxgiFormat == (uint)HdrToSdr.HdrFormat && format == (uint)Format.B8G8R8A8_UNorm);
 
         timeBeginPeriod(1);
         try
@@ -518,9 +548,9 @@ public static class SeatAgent
                 if (firstSeen == 0) firstSeen = latest.FrameId;
                 newest = latest.FrameId;
                 if (latest.FrameId == lastId) continue;
-                if (latest.Width != desc.Width || latest.Height != desc.Height || latest.DxgiFormat != format)
+                if (latest.Width != desc.Width || latest.Height != desc.Height || !CanShow(latest.DxgiFormat))
                 {
-                    // Otro modo (o HDR): el anillo y el presentador tienen el tamaño del arranque.
+                    // Otro modo: el anillo y el presentador tienen el tamaño del arranque.
                     lastId = latest.FrameId;
                     discarded++;
                     if (!warned)
@@ -548,9 +578,10 @@ public static class SeatAgent
                     {
                         try
                         {
-                            if (info.Width == desc.Width && info.Height == desc.Height && info.DxgiFormat == format)
+                            if (info.Width == desc.Width && info.Height == desc.Height && CanShow(info.DxgiFormat))
                             {
-                                ctx.CopyResource(sharedTextures[ringIdx], src);
+                                if (info.DxgiFormat == format) ctx.CopyResource(sharedTextures[ringIdx], src);
+                                else hdr.Value.Convert(ctx, src, sharedTextures[ringIdx]);
                                 copied = true;
                                 qpc = info.QpcPresent;
                             }
@@ -562,6 +593,7 @@ public static class SeatAgent
                 finally { km.ReleaseSync(copied ? 1 : key); }
                 if (!copied) continue;
                 ctx.Flush();
+                if (hdr.IsValueCreated) LogHdr(ref hdrLogged, hdr.Value);
 
                 if (sent == 0) SendCursorHidden(channel);   // por si el cursor rápido mandó una posición justo antes
                 BinaryPrimitives.WriteInt32LittleEndian(framePayload[0..], ringIdx);
@@ -706,7 +738,7 @@ public static class SeatAgent
             string desktop = Injector.AttachThreadToInputDesktop();
             try
             {
-                var dupl = output.DuplicateOutput(dev);
+                var dupl = Duplicate(output, dev);
                 Logger.Log($"[SeatAgent] Captura rehecha en el escritorio '{desktop}'.");
                 return dupl;
             }
@@ -725,6 +757,35 @@ public static class SeatAgent
             }
         }
         return null;
+    }
+
+    /// <summary>
+    /// Duplica la salida pidiendo también FP16 (DuplicateOutput1). Con la sesión en HDR,
+    /// DuplicateOutput a secas entrega 8 bits recortando el scRGB sin el blanco SDR y el puesto sale
+    /// quemado; así llega FP16 y se pasa a SDR (HdrToSdr). Sin HDR llega B8G8R8A8, como antes.
+    /// Si DuplicateOutput1 no está o falla por otra cosa, DuplicateOutput como siempre (los fallos
+    /// del escritorio, como el UAC o el bloqueo, los vuelve a dar y los trata quien llama).
+    /// </summary>
+    private static IDXGIOutputDuplication Duplicate(IDXGIOutput1 output, ID3D11Device dev)
+    {
+        Exception? duplicate1Error = null;
+        using (var o5 = output.QueryInterfaceOrNull<IDXGIOutput5>())
+        {
+            if (o5 is not null)
+            {
+                // Por si DuplicateOutput1 pide conciencia de PPP por monitor (el proceso no la
+                // declara): solo en este hilo y mientras se llama.
+                IntPtr previous = SetThreadDpiAwarenessContext(PerMonitorAwareV2);
+                try { return o5.DuplicateOutput1(dev, [HdrToSdr.HdrFormat, Format.B8G8R8A8_UNorm]); }
+                catch (Exception ex) { duplicate1Error = ex; }
+                finally { if (previous != IntPtr.Zero) SetThreadDpiAwarenessContext(previous); }
+            }
+        }
+        var dupl = output.DuplicateOutput(dev);
+        // Solo si el que falla es DuplicateOutput1 (si falla el escritorio, fallan los dos).
+        if (duplicate1Error is not null && Interlocked.Exchange(ref _duplicate1Logged, 1) == 0)
+            Logger.Log($"[SeatAgent] DuplicateOutput1 no disponible ({ShortError(duplicate1Error)}): se captura en 8 bits.");
+        return dupl;
     }
 
     private static IDisposable? StartAudio(SeatChannel channel)
