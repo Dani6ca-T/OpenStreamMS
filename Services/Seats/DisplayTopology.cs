@@ -38,10 +38,41 @@ public static class DisplayTopology
     [DllImport("user32")] static extern int SetDisplayConfig(uint np, [In] PATH[]? p, uint nm, IntPtr modes, uint flags);
     [DllImport("user32")] static extern int DisplayConfigGetDeviceInfo(ref SOURCE_NAME p);
     [DllImport("user32")] static extern int DisplayConfigGetDeviceInfo(ref TARGET_NAME p);
+    [StructLayout(LayoutKind.Sequential)] struct SDR_WHITE_LEVEL { public HEADER h; public uint level; }
+    [DllImport("user32")] static extern int DisplayConfigGetDeviceInfo(ref SDR_WHITE_LEVEL p);
 
     const uint QDC_ALL_PATHS = 1, QDC_ONLY_ACTIVE_PATHS = 2;
     const uint SDC_APPLY = 0x80, SDC_USE_SUPPLIED_DISPLAY_CONFIG = 0x20, SDC_ALLOW_CHANGES = 0x400, SDC_SAVE_TO_DATABASE = 0x200;
     const uint DISPLAYCONFIG_PATH_ACTIVE = 1;
+
+    /// <summary>
+    /// Blanco SDR (nits) de la pantalla activa con ese nombre GDI (<c>\\.\DISPLAYn</c>), en la sesión
+    /// que llama: el brillo al que Windows pinta el contenido SDR cuando la pantalla está en HDR.
+    /// null si no se puede leer.
+    /// </summary>
+    public static float? SdrWhiteNits(string gdi)
+    {
+        GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, out var np, out var nm);
+        var paths = new PATH[np];
+        var modes = Marshal.AllocHGlobal((int)Math.Max(1, nm) * 64);
+        try
+        {
+            if (QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS, ref np, paths, ref nm, modes, IntPtr.Zero) != 0) return null;
+            foreach (var p in paths.Take((int)np))
+            {
+                var sn = new SOURCE_NAME { h = new HEADER { type = 1, size = (uint)Marshal.SizeOf<SOURCE_NAME>(), lo = p.sLo, hi = p.sHi, id = p.sId } };
+                if (DisplayConfigGetDeviceInfo(ref sn) != 0 || !string.Equals(sn.gdi, gdi, StringComparison.OrdinalIgnoreCase)) continue;
+                // DISPLAYCONFIG_DEVICE_INFO_GET_SDR_WHITE_LEVEL (11), del destino.
+                var wl = new SDR_WHITE_LEVEL { h = new HEADER { type = 11, size = (uint)Marshal.SizeOf<SDR_WHITE_LEVEL>(), lo = p.tLo, hi = p.tHi, id = p.tId } };
+                return DisplayConfigGetDeviceInfo(ref wl) == 0 && wl.level > 0 ? SdrWhiteFromLevel(wl.level) : null;
+            }
+            return null;
+        }
+        finally { Marshal.FreeHGlobal(modes); }
+    }
+
+    /// <summary>SDRWhiteLevel de DISPLAYCONFIG_SDR_WHITE_LEVEL: milésimas de 80 nits (1000 = 80 nits).</summary>
+    internal static float SdrWhiteFromLevel(uint level) => level * 80f / 1000f;
 
     /// <summary>Todos los monitores conectados, activos (en el escritorio) o no.</summary>
     public static List<DisplayInfo> Enumerate()
