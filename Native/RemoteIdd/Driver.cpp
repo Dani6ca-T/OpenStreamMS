@@ -158,17 +158,48 @@ static SRWLOCK g_modeLock = SRWLOCK_INIT;
 static ModeDef g_seatMode = kDefaultConfig;
 // Escala de la pantalla en % (OsmsScalePercent): la que Windows aplica a la sesión.
 static UINT g_seatScale = 100;
+// HDR del puesto (OsmsHdr = 1 en RDP-Tcp; OpenStreamMS lo escribe por sesión, como los Hz).
+// g_hdr = lo pide la sesión Y este Windows tiene IddCx 1.10. Se decide en EvtDeviceAdd, antes
+// de registrar los callbacks, y no cambia mientras vive el dispositivo (uno por sesión).
+static bool g_seatHdr = false;
+static bool g_hdr = false;
 static IDDCX_ADAPTER g_adapter = nullptr;
 static IDDCX_MONITOR g_monitor = nullptr;
 // Si el último IddCxAdapterDisplayConfigUpdate salió bien. En Windows 10 falla con 0xD0000001
 // mientras la sesión no tiene lista su pantalla: lo reintentan ScheduleModeRetry y el IOCTL.
 static std::atomic<bool> g_modeApplied{ false };
+// Con HDR (IddCxAdapterDisplayConfigUpdate2): el tamaño físico solo se puede mandar en la primera
+// llamada que sale bien para cada monitor, y luego ya no. g_hdrConfigured = monitor que ya la
+// tuvo. g_hdrApplyLock ordena las llamadas (el IOCTL y AdapterInitFinished pueden coincidir).
+static SRWLOCK g_hdrApplyLock = SRWLOCK_INIT;
+static IDDCX_MONITOR g_hdrConfigured = nullptr;
+// Blanco SDR en nits del puesto en HDR (IddCx acepta 80-480). Fijo de momento.
+constexpr UINT kHdrSdrWhiteNits = 200;
 // Protege g_monitor mientras se usa en IddCx: EvtMonitorCleanup espera a que acabe un
 // ApplySeatMode en curso (lo puede estar haciendo el hilo de reintento).
 static SRWLOCK g_monitorLock = SRWLOCK_INIT;
 // Reintento del modo en segundo plano (ver ScheduleModeRetry).
 static HANDLE g_retryStop = nullptr;
 static std::atomic<bool> g_retryRunning{ false };
+
+// Valor DWORD de RDP-Tcp que OpenStreamMS deja antes de cada conexión; 0 si no está.
+static DWORD ReadSeatValue(LPCWSTR name)
+{
+    DWORD value = 0, size = sizeof(value);
+    return RegGetValueW(HKEY_LOCAL_MACHINE,
+                        L"SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp",
+                        name, RRF_RT_REG_DWORD, nullptr, &value, &size) == ERROR_SUCCESS ? value : 0;
+}
+
+// Lo de IddCx 1.10 que hace falta para HDR. En Windows 10 y en Windows 11 anteriores no está:
+// el puesto sigue en SDR aunque la sesión lo pida.
+static bool HdrApiAvailable()
+{
+    return IDD_IS_FIELD_AVAILABLE(IDD_CX_CLIENT_CONFIG, EvtIddCxAdapterQueryTargetInfo)
+        && IDD_IS_FUNCTION_AVAILABLE(IddCxSwapChainReleaseAndAcquireBuffer2)
+        && IDD_IS_FUNCTION_AVAILABLE(IddCxMonitorUpdateModes2)
+        && IDD_IS_FUNCTION_AVAILABLE(IddCxAdapterDisplayConfigUpdate2);
+}
 
 // Sesión y modo sin depender de OnDriverLoad: sesión del id de instancia; Hz, resolución y
 // escala de RDP-Tcp. OpenStreamMS los escribe antes de cada conexión (RdpSessionCreator.
@@ -199,15 +230,9 @@ static void SeatFromDevice(WDFDEVICE device)
     }
     if (memory) WdfObjectDelete(memory);
 
-    auto read = [](LPCWSTR name) -> DWORD {
-        DWORD value = 0, size = sizeof(value);
-        return RegGetValueW(HKEY_LOCAL_MACHINE,
-                            L"SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp",
-                            name, RRF_RT_REG_DWORD, nullptr, &value, &size) == ERROR_SUCCESS ? value : 0;
-    };
-    DWORD hz = read(L"OsmsRefreshHz");
-    DWORD width = read(L"OsmsSeatWidth"), height = read(L"OsmsSeatHeight");
-    DWORD scale = read(L"OsmsScalePercent");
+    DWORD hz = ReadSeatValue(L"OsmsRefreshHz");
+    DWORD width = ReadSeatValue(L"OsmsSeatWidth"), height = ReadSeatValue(L"OsmsSeatHeight");
+    DWORD scale = ReadSeatValue(L"OsmsScalePercent");
 
     AcquireSRWLockExclusive(&g_modeLock);
     if (hz >= kMinHz && hz <= kMaxHz)
@@ -222,7 +247,8 @@ static void SeatFromDevice(WDFDEVICE device)
     ModeDef seat = g_seatMode;
     UINT seatScale = g_seatScale;
     ReleaseSRWLockExclusive(&g_modeLock);
-    Log(L"RemoteIdd: modo inicial %lux%lu@%lu, escala %u %%\n", seat.Width, seat.Height, seat.VSync, seatScale);
+    Log(L"RemoteIdd: modo inicial %lux%lu@%lu, escala %u %%, %ls\n", seat.Width, seat.Height, seat.VSync,
+        seatScale, g_hdr ? L"HDR" : g_seatHdr ? L"SDR (HDR pedido, pero este Windows no tiene IddCx 1.10)" : L"SDR");
 }
 
 // Lista de modos (AllModes + el del puesto si falta). Devuelve cuántos y cuál es el preferido.
@@ -278,6 +304,120 @@ static IDDCX_TARGET_MODE TargetMode(const ModeDef& m)
     return mode;
 }
 
+// HDR: Windows solo deja activarlo con 10 bits por componente (o tramado); 8 queda para SDR.
+static IDDCX_WIRE_BITS_PER_COMPONENT HdrBits()
+{
+    IDDCX_WIRE_BITS_PER_COMPONENT bits = {};
+    bits.Rgb = IDDCX_BITS_PER_COMPONENT_8 | IDDCX_BITS_PER_COMPONENT_10;
+    return bits;
+}
+
+static IDDCX_MONITOR_MODE2 MonitorMode2(const ModeDef& m, IDDCX_MONITOR_MODE_ORIGIN origin)
+{
+    IDDCX_MONITOR_MODE2 mode = {};
+    mode.Size = sizeof(mode);
+    mode.Origin = origin;
+    FillSignalInfo(mode.MonitorVideoSignalInfo, m, true);
+    mode.BitsPerComponent = HdrBits();
+    return mode;
+}
+
+static IDDCX_TARGET_MODE2 TargetMode2(const ModeDef& m)
+{
+    IDDCX_TARGET_MODE2 mode = {};
+    mode.Size = sizeof(mode);
+    FillSignalInfo(mode.TargetVideoSignalInfo.targetVideoSignalInfo, m, false);
+    mode.BitsPerComponent = HdrBits();
+    return mode;
+}
+
+// Con HDR, las versiones 2 de IddCx. El driver remoto fija él mismo la colorimetría del
+// monitor (BT.2020, PQ, 10 bits) y el modo de color HDR10: el puesto arranca en HDR sin que
+// nadie active "Usar HDR" en la Configuración de la sesión.
+static NTSTATUS ApplySeatModeHdr(IDDCX_ADAPTER adapter, IDDCX_MONITOR monitor, const ModeDef& seat, UINT scale)
+{
+    ModeDef modes[kModeCount + 1];
+    UINT preferred = 0;
+    UINT n = BuildModes(modes, &preferred);
+    IDDCX_TARGET_MODE2 targets[kModeCount + 1];
+    for (UINT i = 0; i < n; ++i) targets[i] = TargetMode2(modes[i]);
+
+    IDARG_IN_UPDATEMODES2 um = {};
+    um.Reason = IDDCX_UPDATE_REASON_OTHER;
+    um.TargetModeCount = n;
+    um.pTargetModes = targets;
+    NTSTATUS st = IddCxMonitorUpdateModes2(monitor, &um);
+    if (!NT_SUCCESS(st))
+    {
+        Log(L"RemoteIdd: IddCxMonitorUpdateModes2 0x%08X\n", st);
+        return st;
+    }
+
+    // HDR10 y, si Windows no lo acepta, el puesto en SDR (con pantalla siempre). Lo que pide
+    // IddCx (su traza WPP lo dice): en la primera llamada que sale bien, modo + escala + tamaño
+    // físico (0x7; 0x0 = sin cambiar el tamaño), y en las siguientes el tamaño ya no; HDR10
+    // exige además colorimetría y blanco SDR (0x18); el modo de color tiene que ser explícito.
+    struct Attempt { const wchar_t* Name; bool Hdr; IDDCX_DISPLAYCONFIG_MONITOR_COLORMODE Color; };
+    static const Attempt kAttempts[] = {
+        { L"HDR10", true,  IDDCX_DISPLAYCONFIG_MONITOR_COLORMODE_HDR10 },
+        { L"SDR",   false, IDDCX_DISPLAYCONFIG_MONITOR_COLORMODE_SDR },
+    };
+    AcquireSRWLockExclusive(&g_hdrApplyLock);
+    const bool first = g_hdrConfigured != monitor;
+    HRESULT hr = E_FAIL;
+    for (const auto& a : kAttempts)
+    {
+        IDDCX_DISPLAYCONFIGPATH2 path = {};
+        path.Size = sizeof(path);
+        path.Flags = IDDCX_DISPLAYCONFIGPATH2_FLAGS_MODE_VALID
+                   | IDDCX_DISPLAYCONFIGPATH2_FLAGS_MONITOR_SCALE_FACTOR_VALID;
+        if (first) path.Flags |= IDDCX_DISPLAYCONFIGPATH2_FLAGS_MONITOR_PHYSICAL_SIZE_VALID;
+        path.MonitorObject = monitor;
+        path.Mode.Position = { 0, 0 };
+        path.Mode.Resolution = { seat.Width, seat.Height };
+        path.Mode.Rotation = DISPLAYCONFIG_ROTATION_IDENTITY;
+        path.Mode.RefreshRate = { seat.VSync, 1 };
+        path.Mode.VSyncFreqDivider = 1;
+        path.Mode.MonitorColorMode = a.Color;
+        path.MonitorScaleFactor = scale;
+        path.MonitorPhysicalSize = { 0, 0 };
+
+        if (a.Hdr)
+        {
+            path.Flags |= IDDCX_DISPLAYCONFIGPATH2_FLAGS_MONITOR_COLORIMETRY_VALID
+                        | IDDCX_DISPLAYCONFIGPATH2_FLAGS_MONITOR_SDRWHITELEVEL_VALID;
+            path.MonitorSdrWhiteLevel = kHdrSdrWhiteNits;
+            // Primarios BT.2020 y blanco D65 en 10 bits (coordenada x 1024), como en un EDID.
+            auto& color = path.MonitorColorimetry;
+            color.RedPoint = { 725, 299 };
+            color.GreenPoint = { 174, 816 };
+            color.BluePoint = { 134, 47 };
+            color.WhitePoint = { 320, 337 };
+            // En diezmilésimas de nit: 1000 nits de pico, 600 a pantalla completa y 0,005 de negro.
+            color.MaxLuminance = 1000u * 10000u;
+            color.MaxFullFrameLuminance = 600u * 10000u;
+            color.MinLuminance = 50;
+            color.BitsPerComponent = HdrBits();
+            color.Flags = IDDCX_DISPLAYCONFIG_MONITOR_COLORIMETRY_FLAGS_BT2020RGB
+                        | IDDCX_DISPLAYCONFIG_MONITOR_COLORIMETRY_FLAGS_ST2084;
+        }
+
+        IDARG_IN_ADAPTERDISPLAYCONFIGUPDATE2 upd = {};
+        upd.PathCount = 1;
+        upd.pPaths = &path;
+        hr = IddCxAdapterDisplayConfigUpdate2(adapter, &upd);
+        Log(L"RemoteIdd: modo %lux%lu@%lu, escala %u %%, %ls, flags 0x%X (0x%08X)\n",
+            seat.Width, seat.Height, seat.VSync, scale, a.Name, static_cast<UINT>(path.Flags), hr);
+        if (SUCCEEDED(hr)) break;
+    }
+    if (SUCCEEDED(hr)) g_hdrConfigured = monitor;
+    ReleaseSRWLockExclusive(&g_hdrApplyLock);
+    // Con CAN_PROCESS_FP16 IddCx no deja volver a IddCxAdapterDisplayConfigUpdate (versión 1):
+    // devuelve STATUS_NOT_SUPPORTED, así que no hay más recurso que el intento SDR de arriba.
+    g_modeApplied.store(SUCCEEDED(hr), std::memory_order_relaxed);
+    return SUCCEEDED(hr) ? STATUS_SUCCESS : static_cast<NTSTATUS>(hr);
+}
+
 // Lleva el modo del puesto a Windows: actualiza la lista de modos del monitor y fija la
 // resolución de la sesión. Sin monitor todavía no hace nada (lo hará EvtAdapterInitFinished).
 static NTSTATUS ApplySeatModeLocked();
@@ -298,6 +438,7 @@ static NTSTATUS ApplySeatModeLocked()
     UINT scale = g_seatScale;
     ReleaseSRWLockShared(&g_modeLock);
     if (!adapter || !monitor) return STATUS_SUCCESS;
+    if (g_hdr) return ApplySeatModeHdr(adapter, monitor, seat, scale);
 
     ModeDef modes[kModeCount + 1];
     UINT preferred = 0;
@@ -371,6 +512,11 @@ SwapChainProcessor::SwapChainProcessor(IDDCX_SWAPCHAIN swapChain, ComPtr<ID3D11D
       m_publisher(device, std::move(context), 0)
 {
     m_terminate = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+    // Alta resolución desde Windows 10 1803; si no se puede, uno normal (~15,6 ms de
+    // resolución: el frame guardado tarda más en salir, pero sale).
+    m_graceTimer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                          TIMER_ALL_ACCESS);
+    if (!m_graceTimer) m_graceTimer = CreateWaitableTimerW(nullptr, FALSE, nullptr);
     m_thread = CreateThread(nullptr, 0, ThreadProc, this, 0, nullptr);
 }
 
@@ -379,6 +525,7 @@ SwapChainProcessor::~SwapChainProcessor()
     if (m_terminate) SetEvent(m_terminate);
     if (m_thread) { WaitForSingleObject(m_thread, INFINITE); CloseHandle(m_thread); }
     if (m_terminate) CloseHandle(m_terminate);
+    if (m_graceTimer) CloseHandle(m_graceTimer);
 }
 
 DWORD CALLBACK SwapChainProcessor::ThreadProc(LPVOID ctx)
@@ -421,47 +568,198 @@ SwapChainProcessor::Exit SwapChainProcessor::RunCore()
     if (FAILED(IddCxSwapChainSetDevice(m_swapChain, &setDevice)))
         return Exit::SwapChainLost;
 
-    HANDLE waits[] = { m_newFrameEvent, m_terminate };
+    // Un frame que encontró la textura ocupada se publica si en 1,5 intervalos de refresco no
+    // llega otro: con la pantalla quieta así no se pierde el último, y con frames seguidos el
+    // consumidor recibe siempre el más nuevo (publicarlo enseguida le daba frames viejos y subía
+    // la latencia cuando el consumidor va justo).
+    AcquireSRWLockShared(&g_modeLock);
+    DWORD hz = g_seatMode.VSync;
+    ReleaseSRWLockShared(&g_modeLock);
+    const double pendingGraceMs = hz ? 1500.0 / hz : 25.0;
+
+    m_statsStart = GetTickCount64();
+    m_statsWindows = 0;
     for (;;)
     {
-        IDARG_OUT_RELEASEANDACQUIREBUFFER buffer = {};
-        HRESULT hr = IddCxSwapChainReleaseAndAcquireBuffer(m_swapChain, &buffer);
+        // Con HDR, la versión 2: trae además el espacio de color y el blanco SDR del frame.
+        IDXGIResource* surface = nullptr;
+        BOOL hwProtected = FALSE;
+        UINT64 presentQpc = 0;
+        UINT frameNumber = 0;
+        LARGE_INTEGER acquireQpc = {};
+        HRESULT hr;
+        if (g_hdr)
+        {
+            IDARG_IN_RELEASEANDACQUIREBUFFER2 in2 = {};
+            in2.Size = sizeof(in2);
+            IDARG_OUT_RELEASEANDACQUIREBUFFER2 out2 = {};
+            hr = IddCxSwapChainReleaseAndAcquireBuffer2(m_swapChain, &in2, &out2);
+            if (SUCCEEDED(hr))
+            {
+                QueryPerformanceCounter(&acquireQpc);
+                const auto& md = out2.MetaData;
+                surface = md.pSurface;
+                hwProtected = md.HwProtectedSurface;
+                presentQpc = md.PresentDisplayQPCTime;
+                frameNumber = md.PresentationFrameNumber;
+                if (surface) NoteSurface(surface, static_cast<UINT>(md.SurfaceColorSpace), md.SdrWhiteLevel);
+            }
+        }
+        else
+        {
+            IDARG_OUT_RELEASEANDACQUIREBUFFER buffer = {};
+            hr = IddCxSwapChainReleaseAndAcquireBuffer(m_swapChain, &buffer);
+            if (SUCCEEDED(hr))
+            {
+                surface = buffer.MetaData.pSurface;
+                hwProtected = buffer.MetaData.HwProtectedSurface;
+                presentQpc = buffer.MetaData.PresentDisplayQPCTime;
+            }
+        }
 
         if (hr == E_PENDING)
         {
-            // Sin frame nuevo: espera al evento o a terminar. Timeout defensivo 16 ms.
-            DWORD w = WaitForMultipleObjects(ARRAYSIZE(waits), waits, FALSE, 16);
+            LogStatsIfDue();
+            // Sin frame nuevo: espera al evento o a terminar (16 ms de margen). Con un frame
+            // guardado, también al temporizador de la espera mínima y, cumplida, a que el
+            // consumidor suelte la textura (FrameDone). Los timeouts de Wait* van a la resolución
+            // del sistema (~15,6 ms): para la espera mínima se usa un temporizador de alta
+            // resolución. Al despertar se vuelve arriba: si llegó un frame nuevo, sustituye al
+            // guardado.
+            HANDLE waits[] = { m_newFrameEvent, m_terminate, nullptr };
+            DWORD count = 2;
+            if (m_publisher.HasPending())
+            {
+                double left = pendingGraceMs - m_publisher.PendingAgeMs();
+                if (left <= 0)
+                {
+                    if (m_publisher.FlushPending() == FramePublisher::Result::Published) continue;
+                    waits[2] = m_publisher.DoneEvent();
+                }
+                else if (m_graceTimer)
+                {
+                    LARGE_INTEGER due;
+                    due.QuadPart = -static_cast<LONGLONG>(left * 10000.0) - 1;   // relativo, 100 ns
+                    if (SetWaitableTimer(m_graceTimer, &due, 0, nullptr, nullptr, FALSE))
+                        waits[2] = m_graceTimer;
+                }
+                if (waits[2]) count = 3;
+            }
+            DWORD w = WaitForMultipleObjects(count, waits, FALSE, 16);
             if (w == WAIT_OBJECT_0 + 1) return Exit::Terminate;
-            if (w != WAIT_OBJECT_0 && w != WAIT_TIMEOUT) return Exit::SwapChainLost;
+            if (w == WAIT_FAILED || (w >= WAIT_ABANDONED_0 && w < WAIT_ABANDONED_0 + count))
+                return Exit::SwapChainLost;
             continue;
         }
         if (FAILED(hr))
             return Exit::SwapChainLost;     // DXGI_ERROR_ACCESS_LOST incluido
 
-        // ---- Hay un frame nuevo en buffer.MetaData.pSurface ----
-        const auto& md = buffer.MetaData;
-        if (md.pSurface && !md.HwProtectedSurface)    // contenido protegido: no se copia
-        {
-            // Sin sesión no se publica: con nombres OsmsRidd0* dos puestos se pisarían.
-            UINT32 session = g_seatSession.load(std::memory_order_relaxed);
-            ComPtr<ID3D11Texture2D> src;
-            if (session && SUCCEEDED(md.pSurface->QueryInterface(IID_PPV_ARGS(&src))))
-            {
-                m_publisher.SetSession(session);
-                auto r = m_publisher.Publish(src.Get(), md.PresentDisplayQPCTime);
-                // Una vez por swapchain: tras un cambio de escritorio (UAC) se ve si volvió.
-                if (r == FramePublisher::Result::Published && m_publisher.LastFrameId() == 1)
-                    Log(L"RemoteIdd: primer frame publicado (sesión %lu)\n", session);
-            }
-        }
+        // ---- Hay un frame nuevo; el contenido protegido no se copia ----
+        LARGE_INTEGER sendStart = {}, sendStop = {};
+        QueryPerformanceCounter(&sendStart);
+        if (surface && !hwProtected)
+            PublishSurface(surface, presentQpc);
+        QueryPerformanceCounter(&sendStop);
 
         // Limitador por llegada: NO esperamos a que Sunshine termine; soltamos el buffer
         // de vuelta a IddCx de inmediato para no frenar la composición de la sesión.
         hr = IddCxSwapChainFinishedProcessingFrame(m_swapChain);
         if (FAILED(hr)) return Exit::SwapChainLost;
 
+        // IddCx 1.10 pide las estadísticas de cada frame ("must have frame statistics reported
+        // within 100 frames"). Para nosotros el frame acaba al publicarlo (la copia al puesto).
+        if (g_hdr) ReportFrame(frameNumber, acquireQpc.QuadPart, sendStart.QuadPart, sendStop.QuadPart);
+
         if (WaitForSingleObject(m_terminate, 0) == WAIT_OBJECT_0) return Exit::Terminate;
+        LogStatsIfDue();
     }
+}
+
+void SwapChainProcessor::PublishSurface(IDXGIResource* surface, UINT64 presentQpc)
+{
+    // Sin sesión no se publica: con nombres OsmsRidd0* dos puestos se pisarían.
+    UINT32 session = g_seatSession.load(std::memory_order_relaxed);
+    ComPtr<ID3D11Texture2D> src;
+    if (!session || FAILED(surface->QueryInterface(IID_PPV_ARGS(&src)))) return;
+    m_publisher.SetSession(session);
+    auto r = m_publisher.Publish(src.Get(), presentQpc);
+    // Una vez por swapchain: tras un cambio de escritorio (UAC) se ve si volvió.
+    if (r == FramePublisher::Result::Published && m_publisher.LastFrameId() == 1)
+        Log(L"RemoteIdd: primer frame publicado (sesión %lu)\n", session);
+}
+
+void SwapChainProcessor::ReportFrame(UINT frameNumber, UINT64 acquireQpc, UINT64 sendStart, UINT64 sendStop)
+{
+    // IddCx exige al menos un paso. El nuestro es la copia al puesto (intervalo propio 1).
+    IDDCX_FRAME_STATISTICS_STEP steps[2] = {};
+    steps[0].Size = sizeof(steps[0]);
+    steps[0].Type = IDDCX_FRAME_STATISTICS_STEP_TYPE_DRIVER_DEFINED_START_INTERVAL_1;
+    steps[0].QpcTime = sendStart;
+    steps[1].Size = sizeof(steps[1]);
+    steps[1].Type = IDDCX_FRAME_STATISTICS_STEP_TYPE_DRIVER_DEFINED_END_INTERVAL_1;
+    steps[1].QpcTime = sendStop;
+
+    IDARG_IN_REPORTFRAMESTATISTICS in = {};
+    auto& fs = in.FrameStatistics;
+    fs.FrameProcessingStepsCount = ARRAYSIZE(steps);
+    fs.pFrameProcessingStep = steps;
+    fs.Size = sizeof(fs);
+    fs.PresentationFrameNumber = frameNumber;
+    fs.FrameStatus = IDDCX_FRAME_STATUS_COMPLETED;
+    fs.FrameSliceTotal = 1;
+    fs.CurrentSlice = 0;
+    fs.FrameAcquireQpcTime = acquireQpc;
+    fs.SendStartQpcTime = sendStart;
+    fs.SendStopQpcTime = sendStop;
+    fs.ProcessedPixelCount = m_framePixels;
+    fs.FrameSizeInBytes = m_frameBytes ? m_frameBytes : 1;
+    NTSTATUS st = IddCxSwapChainReportFrameStatistics(m_swapChain, &in);
+    if (!NT_SUCCESS(st) && !m_reportFailed)
+    {
+        m_reportFailed = true;          // una vez por swapchain: no llenar el log a 60 fps
+        Log(L"RemoteIdd: IddCxSwapChainReportFrameStatistics 0x%08X\n", st);
+    }
+}
+
+// Formato DXGI (10 = FP16, 24 = 10 bits, 87 = BGRA de 8) y espacio de color (0 = sRGB,
+// 1 = scRGB lineal, 12 = HDR10 PQ) de los frames: se registra al empezar y cuando cambia.
+void SwapChainProcessor::NoteSurface(IDXGIResource* surface, UINT colorSpace, UINT sdrWhiteLevel)
+{
+    ComPtr<ID3D11Texture2D> tex;
+    D3D11_TEXTURE2D_DESC desc = {};
+    if (SUCCEEDED(surface->QueryInterface(IID_PPV_ARGS(&tex)))) tex->GetDesc(&desc);
+    UINT format = static_cast<UINT>(desc.Format);
+    // Para las estadísticas del frame (IddCx exige tamaño en bytes distinto de cero): lo que se
+    // copia al puesto, 8 bytes por píxel en FP16 y 4 en los formatos de 8 y 10 bits.
+    m_framePixels = desc.Width * desc.Height;
+    m_frameBytes = m_framePixels * (desc.Format == DXGI_FORMAT_R16G16B16A16_FLOAT ? 8u : 4u);
+    if (format == m_lastFormat && colorSpace == m_lastColorSpace) return;
+    m_lastFormat = format;
+    m_lastColorSpace = colorSpace;
+    Log(L"RemoteIdd: frames en formato DXGI %u, espacio de color %u, blanco SDR %u nits\n",
+        format, colorSpace, sdrWhiteLevel);
+}
+
+// Cada 5 s, cuántos frames se publicaron y cuántos encontraron la textura ocupada por el
+// consumidor (Sunshine): los que salieron tras una espera corta y los que hubo que apartar. Se
+// escribe durante los primeros 30 s de cada swapchain (para ver el arranque) y después solo si
+// alguno la encontró ocupada: con todo bien, el log no crece.
+void SwapChainProcessor::LogStatsIfDue()
+{
+    constexpr ULONGLONG kWindowMs = 5000;
+    constexpr UINT kStartupWindows = 6;
+    ULONGLONG now = GetTickCount64();
+    if (now - m_statsStart < kWindowMs) return;
+    m_statsStart = now;
+    ++m_statsWindows;
+
+    auto s = m_publisher.TakeStats();
+    if (s.Published == 0 && s.Deferred == 0) return;
+    if (m_statsWindows > kStartupWindows && s.Deferred == 0 && s.Waited == 0) return;
+    Log(L"RemoteIdd: 5 s: %llu publicados (%llu tras esperar a la textura, máx %.2f ms), "
+        L"%llu apartados con la textura ocupada (%llu publicados después, %llu sustituidos por otro; "
+        L"espera máx %.1f ms)\n",
+        s.Published, s.Waited, s.MaxWaitMs, s.Deferred, s.Recovered, s.Superseded, s.MaxDeferMs);
 }
 
 // ============================================================ IddCx: adaptador
@@ -571,6 +869,77 @@ NTSTATUS EvtMonitorQueryTargetModes(IDDCX_MONITOR, const IDARG_IN_QUERYTARGETMOD
     return STATUS_SUCCESS;
 }
 
+// ============================================================ IddCx 1.10: HDR
+// Solo se registran si g_hdr. Windows deduce qué modos admiten HDR de lo que dice
+// EvtAdapterQueryTargetInfo; la colorimetría del monitor la fija ApplySeatModeHdr.
+NTSTATUS EvtAdapterQueryTargetInfo(IDDCX_ADAPTER, IDARG_IN_QUERYTARGET_INFO*, IDARG_OUT_QUERYTARGET_INFO* out)
+{
+    // El "monitor" es Sunshine: recibe el frame tal cual (FP16 incluido) y convierte él.
+    out->TargetCaps = IDDCX_TARGET_CAPS_WIDE_COLOR_SPACE | IDDCX_TARGET_CAPS_HIGH_COLOR_SPACE;
+    out->DitheringSupport = {};
+    out->DitheringSupport.Rgb = IDDCX_BITS_PER_COMPONENT_10;
+    return STATUS_SUCCESS;
+}
+
+NTSTATUS EvtAdapterCommitModes2(IDDCX_ADAPTER, const IDARG_IN_COMMITMODES2* in)
+{
+    // Se acepta lo que propone Windows; se registra para ver si el puesto quedó en HDR.
+    for (UINT i = 0; i < in->PathCount; ++i)
+    {
+        const auto& p = in->pPaths[i];
+        if (!(p.Flags & IDDCX_PATH_FLAGS_ACTIVE)) continue;
+        Log(L"RemoteIdd: modo confirmado %ux%u, color %u (1 SDR, 2 HDR10, 3 SDR WCG), bits RGB 0x%X\n",
+            p.TargetVideoSignalInfo.activeSize.cx, p.TargetVideoSignalInfo.activeSize.cy,
+            static_cast<unsigned>(p.WireFormatInfo.ColorSpace),
+            static_cast<unsigned>(p.WireFormatInfo.BitsPerComponent.Rgb));
+    }
+    return STATUS_SUCCESS;
+}
+
+NTSTATUS EvtParseMonitorDescription2(const IDARG_IN_PARSEMONITORDESCRIPTION2* in,
+                                     IDARG_OUT_PARSEMONITORDESCRIPTION* out)
+{
+    ModeDef modes[kModeCount + 1];
+    UINT preferred = 0;
+    UINT n = BuildModes(modes, &preferred);
+    out->MonitorModeBufferOutputCount = n;
+    out->PreferredMonitorModeIdx = preferred;
+    if (in->MonitorModeBufferInputCount < n)
+        return in->MonitorModeBufferInputCount > 0 ? STATUS_BUFFER_TOO_SMALL : STATUS_SUCCESS;
+
+    for (UINT i = 0; i < n; ++i)
+        in->pMonitorModes[i] = MonitorMode2(modes[i], IDDCX_MONITOR_MODE_ORIGIN_MONITORDESCRIPTOR);
+    return STATUS_SUCCESS;
+}
+
+NTSTATUS EvtMonitorQueryTargetModes2(IDDCX_MONITOR, const IDARG_IN_QUERYTARGETMODES2* in,
+                                     IDARG_OUT_QUERYTARGETMODES* out)
+{
+    ModeDef modes[kModeCount + 1];
+    UINT preferred = 0;
+    UINT n = BuildModes(modes, &preferred);
+    out->TargetModeBufferOutputCount = n;
+    if (in->TargetModeBufferInputCount < n)
+        return in->TargetModeBufferInputCount > 0 ? STATUS_BUFFER_TOO_SMALL : STATUS_SUCCESS;
+
+    for (UINT i = 0; i < n; ++i)
+        in->pTargetModes[i] = TargetMode2(modes[i]);
+    return STATUS_SUCCESS;
+}
+
+NTSTATUS EvtMonitorSetGammaRamp(IDDCX_MONITOR, const IDARG_IN_SET_GAMMARAMP*)
+{
+    // No hay pantalla física que ajustar: la gamma la aplica el cliente.
+    return STATUS_SUCCESS;
+}
+
+NTSTATUS EvtMonitorSetDefaultHdrMetaData(IDDCX_MONITOR, const IDARG_IN_MONITOR_SET_DEFAULT_HDR_METADATA* in)
+{
+    // Según iddcx.h, a los drivers remotos no les llegan: se usan los metadatos del cliente.
+    Log(L"RemoteIdd: metadatos HDR por defecto (tipo %u)\n", static_cast<unsigned>(in->Type));
+    return STATUS_SUCCESS;
+}
+
 NTSTATUS EvtMonitorAssignSwapChain(IDDCX_MONITOR monitor, const IDARG_IN_SETSWAPCHAIN* in)
 {
     auto* mc = WdfObjectGet_MonitorContext(monitor);
@@ -637,6 +1006,7 @@ void EvtMonitorCleanup(WDFOBJECT object)
     AcquireSRWLockExclusive(&g_monitorLock);
     AcquireSRWLockExclusive(&g_modeLock);
     if (g_monitor == mc->Monitor) g_monitor = nullptr;
+    if (g_hdrConfigured == mc->Monitor) g_hdrConfigured = nullptr;   // nadie lo usa: monitorLock exclusivo
     ReleaseSRWLockExclusive(&g_modeLock);
     ReleaseSRWLockExclusive(&g_monitorLock);
 }
@@ -645,6 +1015,11 @@ void EvtMonitorCleanup(WDFOBJECT object)
 NTSTATUS EvtDeviceAdd(WDFDRIVER, PWDFDEVICE_INIT deviceInit)
 {
     // A2: IddCxCheckOsFeatureSupport no existe hasta IddCx 1.11; con la base 1.4 no aplica.
+
+    // HDR de la sesión: hay que saberlo antes de configurar IddCx (SeatFromDevice va después,
+    // porque necesita el dispositivo para leer el id de instancia).
+    g_seatHdr = ReadSeatValue(L"OsmsHdr") == 1;
+    g_hdr = g_seatHdr && HdrApiAvailable();
 
     // --- Inicializar el device para IddCx ---
     IDD_CX_CLIENT_CONFIG cfg;
@@ -657,6 +1032,16 @@ NTSTATUS EvtDeviceAdd(WDFDRIVER, PWDFDEVICE_INIT deviceInit)
     cfg.EvtIddCxMonitorAssignSwapChain           = EvtMonitorAssignSwapChain;
     cfg.EvtIddCxMonitorUnassignSwapChain         = EvtMonitorUnassignSwapChain;
     cfg.EvtIddCxDeviceIoControl                  = EvtDeviceIoControl;
+    if (g_hdr)
+    {
+        // Con CAN_PROCESS_FP16 (ver EvtDeviceD0Entry) IddCx exige todos estos.
+        cfg.EvtIddCxAdapterQueryTargetInfo        = EvtAdapterQueryTargetInfo;
+        cfg.EvtIddCxAdapterCommitModes2           = EvtAdapterCommitModes2;
+        cfg.EvtIddCxParseMonitorDescription2      = EvtParseMonitorDescription2;
+        cfg.EvtIddCxMonitorQueryTargetModes2      = EvtMonitorQueryTargetModes2;
+        cfg.EvtIddCxMonitorSetGammaRamp           = EvtMonitorSetGammaRamp;
+        cfg.EvtIddCxMonitorSetDefaultHdrMetaData  = EvtMonitorSetDefaultHdrMetaData;
+    }
 
     NTSTATUS st = IddCxDeviceInitConfig(deviceInit, &cfg);
     if (!NT_SUCCESS(st)) { Log(L"RemoteIdd: IddCxDeviceInitConfig 0x%08X\n", st); return st; }
@@ -770,6 +1155,15 @@ NTSTATUS EvtDeviceD0Entry(WDFDEVICE device, WDF_POWER_DEVICE_STATE)
     caps.Flags = static_cast<IDDCX_ADAPTER_FLAGS>(
                  IDDCX_ADAPTER_FLAGS_REMOTE_SESSION_DRIVER   // es un driver de sesión remota
                | IDDCX_ADAPTER_FLAGS_USE_SMALLEST_MODE);     // obligatorio en IDD remotos
+    // HDR: el swapchain puede llegar en FP16 (scRGB). Solo en las sesiones que lo piden, para
+    // que las demás sigan exactamente igual que antes.
+    // Sin EDID, IddCx sacaba los modos del monitor de EvtMonitorGetDefaultModes (versión 1, que
+    // equivale a 8 bits) y Windows dejaba el puesto en SDR aunque se pidiera HDR10: HDR exige
+    // 10 bits (o tramado) también en el monitor. Con REMOTE_ALL_TARGET_MODES_MONITOR_COMPATIBLE
+    // (solo drivers remotos) los modos del monitor son los de destino, que ya dicen 8 y 10 bits.
+    if (g_hdr)
+        caps.Flags |= IDDCX_ADAPTER_FLAGS_CAN_PROCESS_FP16
+                    | IDDCX_ADAPTER_FLAGS_REMOTE_ALL_TARGET_MODES_MONITOR_COMPATIBLE;
 
     caps.MaxMonitorsSupported = 1;
     caps.EndPointDiagnostics.Size = sizeof(caps.EndPointDiagnostics);

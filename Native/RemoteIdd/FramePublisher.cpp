@@ -111,7 +111,9 @@ bool FramePublisher::EnsureSharedTexture(const D3D11_TEXTURE2D_DESC& src)
             return true;
     }
 
-    // Cambio de tamaño/formato (o primer frame): se recrea y sube TextureGeneration.
+    // Cambio de tamaño/formato (o primer frame): se recrea y sube TextureGeneration. Un frame
+    // guardado del tamaño anterior ya no sirve.
+    m_hasPending = false;
     m_sharedMutex.Reset();
     m_shared.Reset();
     if (m_sharedHandle) { CloseHandle(m_sharedHandle); m_sharedHandle = nullptr; }
@@ -149,21 +151,86 @@ bool FramePublisher::EnsureSharedTexture(const D3D11_TEXTURE2D_DESC& src)
     return true;
 }
 
-FramePublisher::Result FramePublisher::Publish(ID3D11Texture2D* src, UINT64 qpcPresent)
+bool FramePublisher::EnsurePendingTexture(const D3D11_TEXTURE2D_DESC& src)
 {
-    if (!src || !EnsureSharedObjects()) return Result::Failed;
+    if (m_pending)
+    {
+        D3D11_TEXTURE2D_DESC cur;
+        m_pending->GetDesc(&cur);
+        if (cur.Width == src.Width && cur.Height == src.Height && cur.Format == src.Format)
+            return true;
+        m_pending.Reset();
+    }
 
-    D3D11_TEXTURE2D_DESC desc;
-    src->GetDesc(&desc);
-    if (!EnsureSharedTexture(desc)) return Result::Failed;
+    D3D11_TEXTURE2D_DESC desc = {};
+    desc.Width = src.Width;
+    desc.Height = src.Height;
+    desc.MipLevels = 1;
+    desc.ArraySize = 1;
+    desc.Format = src.Format;
+    desc.SampleDesc.Count = 1;
+    desc.Usage = D3D11_USAGE_DEFAULT;
+    if (FAILED(m_device->CreateTexture2D(&desc, nullptr, &m_pending)))
+    {
+        Log(L"RemoteIdd: no se pudo crear la textura de espera %ux%u fmt %u\n",
+            src.Width, src.Height, static_cast<unsigned>(src.Format));
+        return false;
+    }
+    return true;
+}
 
-    // Limitador por llegada también en la GPU: si el consumidor aún tiene la textura
-    // (keyed mutex ocupado), este frame se pierde. AcquireSync con timeout 0 nunca bloquea.
-    HRESULT hr = m_sharedMutex->AcquireSync(0, 0);
-    if (hr != S_OK && hr != static_cast<HRESULT>(WAIT_ABANDONED)) return Result::Dropped;
+static bool MutexTaken(HRESULT hr)
+{
+    return hr == S_OK || hr == static_cast<HRESULT>(WAIT_ABANDONED);
+}
+
+static LONGLONG QpcNow()
+{
+    LARGE_INTEGER t;
+    QueryPerformanceCounter(&t);
+    return t.QuadPart;
+}
+
+static LONGLONG QpcFreq()
+{
+    static const LONGLONG f = [] { LARGE_INTEGER x; QueryPerformanceFrequency(&x); return x.QuadPart; }();
+    return f;
+}
+
+bool FramePublisher::AcquireBriefly()
+{
+    // Sunshine coge la textura justo después de FrameReady y la suelta en cuanto encola su copia
+    // (decenas o cientos de µs). Si llega un frame en ese rato, esperar a que la suelte cuesta
+    // menos que apartarlo: apartado, o lo sustituye el siguiente (el stream se salta uno) o sale
+    // tarde. Sondeo y no AcquireSync con timeout: los timeouts del kernel van a ~15,6 ms.
+    LONGLONG start = QpcNow();
+    if (start < m_noWaitUntil) return false;
+    const LONGLONG deadline = start + static_cast<LONGLONG>(kBusyWaitMs * static_cast<double>(QpcFreq()) / 1000.0);
+    for (;;)
+    {
+        for (int i = 0; i < 64; ++i) YieldProcessor();
+        LONGLONG now = QpcNow();
+        if (MutexTaken(m_sharedMutex->AcquireSync(0, 0)))
+        {
+            double waited = static_cast<double>(now - start) * 1000.0 / static_cast<double>(QpcFreq());
+            if (waited > m_stats.MaxWaitMs) m_stats.MaxWaitMs = waited;
+            return true;
+        }
+        if (now >= deadline)
+        {
+            m_noWaitUntil = now + static_cast<LONGLONG>(kBusyBackoffMs * static_cast<double>(QpcFreq()) / 1000.0);
+            return false;
+        }
+    }
+}
+
+void FramePublisher::CopyAndPublish(ID3D11Texture2D* src, UINT64 qpcPresent)
+{
     m_context->CopyResource(m_shared.Get(), src);
     m_sharedMutex->ReleaseSync(0);
 
+    D3D11_TEXTURE2D_DESC desc;
+    m_shared->GetDesc(&desc);
     m_info.Width = desc.Width;
     m_info.Height = desc.Height;
     m_info.DxgiFormat = static_cast<uint32_t>(desc.Format);
@@ -175,6 +242,69 @@ FramePublisher::Result FramePublisher::Publish(ID3D11Texture2D* src, UINT64 qpcP
 
     RemoteIddSlotPublish(m_slot, m_info);
     SetEvent(m_evReady);
+}
+
+FramePublisher::Result FramePublisher::Publish(ID3D11Texture2D* src, UINT64 qpcPresent)
+{
+    if (!src || !EnsureSharedObjects()) return Result::Failed;
+
+    D3D11_TEXTURE2D_DESC desc;
+    src->GetDesc(&desc);
+    if (!EnsureSharedTexture(desc)) return Result::Failed;
+
+    // Llega uno más nuevo: el guardado ya no hace falta.
+    if (m_hasPending)
+    {
+        m_hasPending = false;
+        ++m_stats.Superseded;
+    }
+
+    // Limitador por llegada también en la GPU: AcquireSync con timeout 0 nunca bloquea, y si el
+    // consumidor tiene la textura se le espera como mucho kBusyWaitMs.
+    bool taken = MutexTaken(m_sharedMutex->AcquireSync(0, 0));
+    bool waited = !taken && AcquireBriefly();
+    if (taken || waited)
+    {
+        CopyAndPublish(src, qpcPresent);
+        ++m_stats.Published;
+        if (waited) ++m_stats.Waited;
+        return Result::Published;
+    }
+
+    // El consumidor sigue con la textura. Antes este frame se perdía, y si era el último (la
+    // pantalla se queda quieta) el cliente seguía viendo el anterior hasta el siguiente cambio.
+    // Se guarda una copia (en la GPU) y FlushPending la publica en cuanto la suelte. Flush: la
+    // lectura de `src` tiene que salir antes de devolver el buffer a IddCx.
+    if (!EnsurePendingTexture(desc)) return Result::Failed;
+    m_context->CopyResource(m_pending.Get(), src);
+    m_context->Flush();
+    m_hasPending = true;
+    m_pendingQpcPresent = qpcPresent;
+    QueryPerformanceCounter(&m_pendingSince);
+    ++m_stats.Deferred;
+    return Result::Deferred;
+}
+
+double FramePublisher::PendingAgeMs() const
+{
+    if (!m_hasPending) return 0;
+    LARGE_INTEGER now, freq;
+    QueryPerformanceCounter(&now);
+    QueryPerformanceFrequency(&freq);
+    return static_cast<double>(now.QuadPart - m_pendingSince.QuadPart) * 1000.0 / static_cast<double>(freq.QuadPart);
+}
+
+FramePublisher::Result FramePublisher::FlushPending(double minAgeMs)
+{
+    if (!m_hasPending || !m_sharedMutex || !m_slot) return Result::Failed;
+    double age = PendingAgeMs();
+    if (age < minAgeMs) return Result::Deferred;
+    if (!MutexTaken(m_sharedMutex->AcquireSync(0, 0))) return Result::Deferred;
+
+    CopyAndPublish(m_pending.Get(), m_pendingQpcPresent);
+    m_hasPending = false;
+    ++m_stats.Recovered;
+    if (age > m_stats.MaxDeferMs) m_stats.MaxDeferMs = age;
     return Result::Published;
 }
 
