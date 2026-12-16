@@ -44,7 +44,7 @@ Qué aporta igualmente este spike:
 | `test/SharedFrameTest.cpp` | Test del contrato de `SharedFrame.h` (seqlock, limitador por llegada). |
 | `test/PerfTest.cpp` | `RemoteIddPerf.exe`: rendimiento entre dos procesos en la GPU real. |
 
-## Diferencias clave frente a un IddCx de consola (p. ej. SudoVDA)
+## Diferencias clave frente a un IddCx de consola (p. ej. `Native/ConsoleDisplay` o SudoVDA)
 1. `IDDCX_ADAPTER_FLAGS_REMOTE_SESSION_DRIVER` **+** `IDDCX_ADAPTER_FLAGS_USE_SMALLEST_MODE`
    en `IDDCX_ADAPTER_CAPS.Flags` (ambos obligatorios; si falta el segundo, InitAsync falla).
 2. `UmdfHostProcessSharing = ProcessSharingDisabled` en el INF (un host por sesión, lo

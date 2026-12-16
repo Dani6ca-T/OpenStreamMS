@@ -752,7 +752,7 @@ internal sealed class ActiveSeatHost
     /// </summary>
     private void ShareWithConsole((int X, int Y, int W, int H) region)
     {
-        // Respaldo sin SudoVDA: la barra de aplicación se ancla a un borde, así que solo con mitades.
+        // Respaldo sin pantalla virtual: la barra de aplicación se ancla a un borde, así que solo con mitades.
         if (_monitor is not { Area: SeatScreenArea.Left or SeatScreenArea.Right or SeatScreenArea.Top or SeatScreenArea.Bottom } mon) return;
         var live = DisplayTopology.Enumerate().FirstOrDefault(d => d.DevicePath == mon.DevicePath && d.Active);
         if (live is { PosX: 0, PosY: 0, Width: > 0, Height: > 0 })

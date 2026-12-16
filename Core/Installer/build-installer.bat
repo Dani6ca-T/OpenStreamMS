@@ -91,6 +91,20 @@ if errorlevel 1 (
     exit /b 1
 )
 
+:: Pantalla virtual de la consola (OsmsConsoleDisplay): la parte del monitor principal que le
+:: queda a la consola cuando un puesto ocupa otra. Igual que OsmsPad: compilado y firmado aquí.
+echo [2f/3] Compilando y firmando OsmsConsoleDisplay...
+call "%~dp0..\..\Native\ConsoleDisplay\build.cmd"
+if errorlevel 1 (
+    echo ERROR: no se pudo compilar Native\ConsoleDisplay.
+    exit /b 1
+)
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0..\..\Native\ConsoleDisplay\package.ps1" -Bin "%~dp0..\..\Native\ConsoleDisplay\bin" -OutDir "%PUBLISH_DIR%\consoledisplay-pkg"
+if errorlevel 1 (
+    echo ERROR: no se pudo preparar el paquete de OsmsConsoleDisplay.
+    exit /b 1
+)
+
 echo [3/3] Compilando instalador con Inno Setup...
 if not exist %ISCC% (
     echo ERROR: No se encontro Inno Setup en %ISCC%
