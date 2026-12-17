@@ -22,7 +22,7 @@ internal sealed class HudWindow : Form
 {
     private const int HotkeyId = 0x4F53;                 // "OS"
     private const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_NOREPEAT = 0x4000;
-    private const int WM_HOTKEY = 0x0312;
+    private const int WM_HOTKEY = 0x0312, WM_DEVICECHANGE = 0x0219;
     private const ushort XINPUT_GUIDE = 0x0400, XINPUT_BACK = 0x0020, XINPUT_START = 0x0010;
     private const ushort XINPUT_UP = 0x0001, XINPUT_DOWN = 0x0002, XINPUT_LEFT = 0x0004, XINPUT_RIGHT = 0x0008;
     private const ushort XINPUT_A = 0x1000, XINPUT_B = 0x2000;
@@ -38,6 +38,9 @@ internal sealed class HudWindow : Form
     private readonly System.Windows.Forms.Timer _release;
     private readonly Dictionary<string, PadCombo> _combos = new();
     private readonly HidPads _hidPads = new();
+    private readonly XInputSlotSchedule _slots = new();
+    /// <summary>Llegó WM_DEVICECHANGE: el hilo de los mandos mira los puertos vacíos en su próxima vuelta.</summary>
+    private volatile bool _devicesChanged;
 
     /// <summary>Estado de las combinaciones de un mando entre una lectura y la siguiente.</summary>
     private sealed class PadCombo
@@ -93,6 +96,8 @@ internal sealed class HudWindow : Form
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == WM_HOTKEY && (int)m.WParam == HotkeyId) Toggle();
+        // Windows lo difunde a las ventanas de primer nivel, también a esta, que está oculta.
+        else if (m.Msg == WM_DEVICECHANGE) _devicesChanged = true;
         base.WndProc(ref m);
     }
 
@@ -246,6 +251,17 @@ internal sealed class HudWindow : Form
     /// </summary>
     private void PollPads()
     {
+        // El temporizador no espera a que acabe la vuelta anterior: una que se alarga no se solapa
+        // con la siguiente (_combos y _slots son de un solo hilo).
+        if (Interlocked.Exchange(ref _polling, 1) == 1) return;
+        try { PollPadsOnce(); }
+        finally { Volatile.Write(ref _polling, 0); }
+    }
+
+    private int _polling;
+
+    private void PollPadsOnce()
+    {
         bool toggle = false, closeHud = false;
         var nav = new List<string>();
         long now = Environment.TickCount64;
@@ -272,9 +288,17 @@ internal sealed class HudWindow : Form
             else { c.BackStartSince = 0; c.BackStartFired = false; }
         }
 
-        for (uint i = 0; i < 4; i++)
+        if (_devicesChanged)
         {
-            if (XInputGetStateEx(i, out var st) != 0) continue;
+            _devicesChanged = false;
+            _slots.ProbeAllNow();
+        }
+        for (int i = 0; i < XInputSlotSchedule.Slots; i++)
+        {
+            if (!_slots.ShouldRead(i, now)) continue;
+            bool connected = XInputGetStateEx((uint)i, out var st) == 0;
+            _slots.Report(i, connected, now);
+            if (!connected) continue;
             ushort b = st.Gamepad.wButtons;
             var g = st.Gamepad;
             var buttons = HidPads.Buttons.None;
