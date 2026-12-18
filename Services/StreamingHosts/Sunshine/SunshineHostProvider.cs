@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using OpenStreamMS.Core.Api;
+using OpenStreamMS.Core.Helpers;
 using OpenStreamMS.Services.Sunshine;
 
 namespace OpenStreamMS.Services.StreamingHosts.Sunshine;
@@ -57,10 +58,16 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     /// <summary>Un turno por sesión: dos StartAsync a la vez no pueden crear dos managers.</summary>
     private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _startGates = new();
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(3) };
+    /// <summary>Solo pruebas: sustituye la consulta real del estado de la sesión de Windows.</summary>
+    private readonly Func<uint, bool>? _sessionSignedIn;
     private volatile bool _initialized;
     private volatile bool _disposed;
     /// <summary>Solo pruebas: managers construidos (debe ser 1 por sesión, también con carreras).</summary>
     private int _createdInstances;
+
+    public SunshineHostProvider() : this(null) { }
+
+    internal SunshineHostProvider(Func<uint, bool>? sessionSignedIn) => _sessionSignedIn = sessionSignedIn;
 
     public StreamingHostProviderInfo Info { get; } = new()
     {
@@ -100,7 +107,8 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
             PerInstanceStatePersistence = true,
             ReportsReadyState = true,
             // Sunshine cierra con 1115 cuando el usuario lo apaga desde su panel y con 0 al pedir
-            // reinicio; SunshineManager ya los separa de una caída (ver SunshineRunStatus).
+            // reinicio o al terminar Windows la sesión; SunshineManager solo cuenta el 0 como
+            // reinicio si la sesión del puesto sigue viva con usuario (ver SunshineRunStatus).
             DistinguishesExitKinds = true,
             StructuredEvents = false,
             VirtualDisplayToggle = true,
@@ -211,7 +219,7 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
 
             // EnsureRunning es idempotente y barato cuando el host vive: el monitor del Core lo
             // llama cada pocos segundos (ver SunshineManager.EnsureRunning).
-            var result = host.Manager.EnsureRunning(instance.WindowsSessionId);
+            var result = host.Manager.EnsureRunning(ResolveWindowsSessionId(instance.WindowsSessionId));
 
             if (_disposed)
             {
@@ -320,9 +328,11 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
             host.Reachable = false;
             if (host.ExitKind == StreamingHostExitKind.None)
             {
+                var exitCode = host.Manager.LastExitCode ?? host.Manager.TryReadExitCode();
                 host.ExitKind = ClassifyExitKind(
-                    host.Manager.LastExitCode ?? host.Manager.TryReadExitCode(),
-                    DateTimeOffset.UtcNow - identity.StartedAt);
+                    exitCode,
+                    DateTimeOffset.UtcNow - identity.StartedAt,
+                    IsSeatSessionSignedIn(host.Context.WindowsSessionId));
                 host.LastFault = host.ExitKind switch
                 {
                     StreamingHostExitKind.UserQuit => "Sunshine se cerro desde su panel (exit 1115); no se relanza.",
@@ -761,7 +771,8 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
             // ve todas (StreamSessionService.UniqueIdTakenByOther). Este contrato aun no puede
             // transportar esa comprobacion (y un callback no cruza un limite de proceso), asi que
             // NO se puede retirar la del Core hasta que el contexto lleve los ids reservados.
-            uniqueIdTaken: null);
+            uniqueIdTaken: null,
+            sessionSignedIn: _sessionSignedIn);
 
         var instance = new Instance
         {
@@ -868,13 +879,28 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     /// Traduce el código de salida real al tipo de cierre del contrato. Sin código (proceso
     /// adoptado tras reiniciar el servicio) o con uno anómalo sigue contando como caída.
     /// </summary>
-    internal static StreamingHostExitKind ClassifyExitKind(int? exitCode, TimeSpan uptime) =>
-        SunshineManager.ClassifyExit(exitCode, uptime) switch
+    internal static StreamingHostExitKind ClassifyExitKind(
+        int? exitCode, TimeSpan uptime, bool sessionStillSignedIn) =>
+        SunshineManager.ClassifyExit(exitCode, uptime, sessionStillSignedIn) switch
         {
             SunshineRunStatus.StoppedByUser => StreamingHostExitKind.UserQuit,
             SunshineRunStatus.RestartRequested => StreamingHostExitKind.UserRestart,
             _ => StreamingHostExitKind.Crash,
         };
+
+    /// <summary>
+    /// 0 en el contexto significa "la sesión de consola": se resuelve a la sesión activa real
+    /// para lanzar y para comprobar si sigue con usuario, igual que en el Core.
+    /// </summary>
+    private static uint ResolveWindowsSessionId(uint windowsSessionId) =>
+        windowsSessionId != 0 ? windowsSessionId : ConsoleSession.GetActiveSessionId();
+
+    private bool IsSeatSessionSignedIn(uint windowsSessionId)
+    {
+        uint sessionId = ResolveWindowsSessionId(windowsSessionId);
+        try { return (_sessionSignedIn ?? WindowsSessionProbe.IsUserSignedIn)(sessionId); }
+        catch { return false; }
+    }
 
     /// <summary>Un cierre limpio nunca debe bloquear el apagado del servicio más que esto.</summary>
     private static readonly TimeSpan MaxStopTimeout = TimeSpan.FromSeconds(30);

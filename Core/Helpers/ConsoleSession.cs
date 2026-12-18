@@ -23,6 +23,15 @@ namespace OpenStreamMS.Core.Helpers
         const int WTSDomainName = 7;
 
         /// <summary>
+        /// Id de la sesión activa de la consola física; 0 si Windows no informa de ninguna.
+        /// </summary>
+        public static uint GetActiveSessionId()
+        {
+            uint sessionId = WTSGetActiveConsoleSessionId();
+            return sessionId == uint.MaxValue ? 0 : sessionId;
+        }
+
+        /// <summary>
         /// Sesión de la consola y su usuario. false si nadie tiene sesión iniciada en el PC
         /// (pantalla de inicio de sesión o cambio de usuario en curso).
         /// </summary>

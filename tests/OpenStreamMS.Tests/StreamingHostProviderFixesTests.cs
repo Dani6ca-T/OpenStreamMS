@@ -258,15 +258,16 @@ public sealed class StreamingHostProviderFixesTests
     // ------------------------------------------------------------ código de salida
 
     [Theory]
-    [InlineData(1115, 5, StreamingHostExitKind.UserQuit)]
-    [InlineData(0, 300, StreamingHostExitKind.UserRestart)]
-    [InlineData(0, 2, StreamingHostExitKind.Crash)]
-    [InlineData(null, 60, StreamingHostExitKind.Crash)]
-    [InlineData(-1, 60, StreamingHostExitKind.Crash)]
+    [InlineData(1115, 5, false, StreamingHostExitKind.UserQuit)]
+    [InlineData(0, 300, true, StreamingHostExitKind.UserRestart)]
+    [InlineData(0, 300, false, StreamingHostExitKind.Crash)]
+    [InlineData(0, 2, true, StreamingHostExitKind.Crash)]
+    [InlineData(null, 60, true, StreamingHostExitKind.Crash)]
+    [InlineData(-1, 60, true, StreamingHostExitKind.Crash)]
     public void DeadProcessIsClassifiedByItsRealExitCode(
-        int? exitCode, int uptimeSeconds, StreamingHostExitKind expected) =>
+        int? exitCode, int uptimeSeconds, bool sessionStillSignedIn, StreamingHostExitKind expected) =>
         Assert.Equal(expected,
-            SunshineHostProvider.ClassifyExitKind(exitCode, TimeSpan.FromSeconds(uptimeSeconds)));
+            SunshineHostProvider.ClassifyExitKind(exitCode, TimeSpan.FromSeconds(uptimeSeconds), sessionStillSignedIn));
 
     [Fact]
     public async Task StatusOfADeadProcessIsCrashedInsteadOfRunning()
@@ -320,6 +321,45 @@ public sealed class StreamingHostProviderFixesTests
         Assert.Equal(StreamingHostRuntimeState.Stopped, status.Value!.State);
         Assert.Equal(StreamingHostExitKind.UserQuit, status.Value.ExitKind);
         Assert.Contains("1115", status.Value.Detail);
+        await provider.DisposeAsync();
+    }
+
+    [Theory]
+    [InlineData(true, StreamingHostRuntimeState.Stopped, StreamingHostExitKind.UserRestart)]
+    [InlineData(false, StreamingHostRuntimeState.Crashed, StreamingHostExitKind.Crash)]
+    public async Task CleanExitIsARestartOnlyWhileTheSeatSessionStillHasAUser(
+        bool sessionSignedIn, StreamingHostRuntimeState expectedState, StreamingHostExitKind expectedExit)
+    {
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 7);
+        uint? probedSession = null;
+        var provider = new SunshineHostProvider(sessionId =>
+        {
+            probedSession = sessionId;
+            return sessionSignedIn;
+        });
+        var instance = provider.RegisterInstanceForTests(ctx);
+
+        using var dead = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 0")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        })!;
+        int pid = dead.Id;
+        var startedAt = new DateTimeOffset(dead.StartTime.ToUniversalTime(), TimeSpan.Zero);
+        dead.WaitForExit();
+
+        // Murió hace más de la ventana de arranque: con la sesión viva el 0 sería reinicio.
+        instance.Process = new ProcessIdentity(pid, startedAt - TimeSpan.FromMinutes(5));
+        instance.Manager.SetLastExitCodeForTests(0);
+
+        var status = await provider.GetStatusAsync(ctx.SessionId);
+
+        Assert.True(status.IsSuccess);
+        Assert.Equal(expectedState, status.Value!.State);
+        Assert.Equal(expectedExit, status.Value.ExitKind);
+        Assert.Equal(7u, probedSession);
+        if (sessionSignedIn) Assert.Contains("exit 0", status.Value.Detail);
         await provider.DisposeAsync();
     }
 

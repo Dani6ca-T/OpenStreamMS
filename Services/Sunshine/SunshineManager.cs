@@ -61,6 +61,11 @@ namespace OpenStreamMS.Services.Sunshine
         private Process? _trackedProcess;
         /// <summary>Último código de salida conocido del host (null si no se pudo leer).</summary>
         public int? LastExitCode { get; private set; }
+        /// <summary>
+        /// Dice si la sesión de Windows del puesto sigue viva con su usuario iniciado. Se inyecta
+        /// en pruebas; en producción consulta WTS.
+        /// </summary>
+        private readonly Func<uint, bool> _sessionSignedIn;
         private bool _configured  = false;
         private DateTime _lastStartLocal = DateTime.MinValue;
 
@@ -72,10 +77,12 @@ namespace OpenStreamMS.Services.Sunshine
                                string? statePersistPath = null,
                                string? stateAliasPath = null,
                                bool runAsSystem = false,
-                               Func<string, bool>? uniqueIdTaken = null)
+                               Func<string, bool>? uniqueIdTaken = null,
+                               Func<uint, bool>? sessionSignedIn = null)
         {
             _runAsSystem           = runAsSystem;
             _uniqueIdTaken         = uniqueIdTaken;
+            _sessionSignedIn       = sessionSignedIn ?? WindowsSessionProbe.IsUserSignedIn;
             _sunshineExe           = sunshineExePath;
             _vddEnabled            = vddEnabled;
             _cfg                   = cfg;
@@ -123,8 +130,16 @@ namespace OpenStreamMS.Services.Sunshine
 
                 // El panel de Sunshine cierra con ERROR_SHUTDOWN_IN_PROGRESS (1115) y reinicia con
                 // salida 0. Sin esto, cualquier salida se trataba como caída y el monitor relanzaba
-                // Sunshine que el usuario acababa de cerrar.
-                switch (ClassifyExit(exitCode, uptime))
+                // Sunshine que el usuario acababa de cerrar. Pero Windows también mata Sunshine
+                // con salida 0 al cerrar la sesión (WM_ENDSESSION): solo es un reinicio del host
+                // si la sesión del puesto sigue viva con su usuario; si no, se recupera la sesión.
+                bool sessionSignedIn = false;
+                if (exitCode == CleanExitCode && uptime > StartupWindow)
+                {
+                    try { sessionSignedIn = _sessionSignedIn(sessionId); }
+                    catch { sessionSignedIn = false; }
+                }
+                switch (ClassifyExit(exitCode, uptime, sessionSignedIn))
                 {
                     case SunshineRunStatus.StoppedByUser:
                     {
@@ -598,18 +613,38 @@ namespace OpenStreamMS.Services.Sunshine
             }
         }
 
-        private static bool WaitForProcessExit(int pid, TimeSpan timeout)
+        internal static bool WaitForProcessExit(int pid, TimeSpan timeout)
         {
+            Process process;
             try
             {
-                using var process = Process.GetProcessById(pid);
-                return process.WaitForExit(timeout);
+                process = Process.GetProcessById(pid);
+            }
+            catch (ArgumentException)
+            {
+                // GetProcessById lanza ArgumentException cuando el proceso ya no existe: terminó
+                // antes de abrir el handle de espera, así que la salida limpia ya ocurrió.
+                return true;
             }
             catch
             {
                 // Sin poder abrir el proceso no hay prueba de que haya volcado el estado: se
                 // informa que no salió limpio y el llamante mata igualmente.
                 return false;
+            }
+
+            using (process)
+            {
+                try
+                {
+                    return process.WaitForExit(timeout);
+                }
+                catch
+                {
+                    // Acceso denegado u otro estado que Windows no deja consultar: no se puede
+                    // confirmar que el proceso haya salido.
+                    return false;
+                }
             }
         }
 
@@ -625,13 +660,14 @@ namespace OpenStreamMS.Services.Sunshine
 
         /// <summary>
         /// Interpreta el código de salida del host. Salida 0 solo cuenta como reinicio si el
-        /// proceso llegó a arrancar del todo: uno que sale con 0 al segundo es un bucle de fallo,
-        /// no una orden del usuario.
+        /// proceso llegó a arrancar del todo y la sesión de Windows del puesto sigue viva con su
+        /// usuario iniciado: uno que sale con 0 al segundo es un bucle de fallo, y salir con 0
+        /// porque Windows cerró la sesión (WM_ENDSESSION) no es una orden del panel.
         /// </summary>
-        internal static SunshineRunStatus ClassifyExit(int? exitCode, TimeSpan uptime) => exitCode switch
+        internal static SunshineRunStatus ClassifyExit(int? exitCode, TimeSpan uptime, bool sessionStillSignedIn) => exitCode switch
         {
             QuitExitCode  => SunshineRunStatus.StoppedByUser,
-            CleanExitCode when uptime > StartupWindow => SunshineRunStatus.RestartRequested,
+            CleanExitCode when uptime > StartupWindow && sessionStillSignedIn => SunshineRunStatus.RestartRequested,
             _ => SunshineRunStatus.UnexpectedExit,
         };
 
