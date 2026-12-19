@@ -66,6 +66,11 @@ namespace OpenStreamMS.Services.Sunshine
         /// en pruebas; en producción consulta WTS.
         /// </summary>
         private readonly Func<uint, bool> _sessionSignedIn;
+        /// <summary>
+        /// PID de una salida 0 observada con la sesión aún iniciada. El siguiente EnsureRunning
+        /// vuelve a consultar WTS antes de relanzar; se limpia al arrancar o parar.
+        /// </summary>
+        private int? _cleanExitRecheckPid;
         private bool _configured  = false;
         private DateTime _lastStartLocal = DateTime.MinValue;
 
@@ -119,6 +124,16 @@ namespace OpenStreamMS.Services.Sunshine
             if (_sunshinePid > 0 && IsProcessAlive(_sunshinePid))
                 return new SunshineRunResult(SunshineRunStatus.Running, _sunshinePid);
 
+            if (_sunshinePid == 0 && _cleanExitRecheckPid is { } recheckPid)
+            {
+                _cleanExitRecheckPid = null;
+                bool stillSignedIn = false;
+                try { stillSignedIn = _sessionSignedIn(sessionId); }
+                catch { stillSignedIn = false; }
+                if (!stillSignedIn)
+                    return UnexpectedExit(recheckPid, CleanExitCode);
+            }
+
             if (_sunshinePid > 0)
             {
                 var deadPid = _sunshinePid;
@@ -138,6 +153,8 @@ namespace OpenStreamMS.Services.Sunshine
                 {
                     try { sessionSignedIn = _sessionSignedIn(sessionId); }
                     catch { sessionSignedIn = false; }
+                    if (sessionSignedIn)
+                        _cleanExitRecheckPid = deadPid;
                 }
                 switch (ClassifyExit(exitCode, uptime, sessionSignedIn))
                 {
@@ -155,12 +172,7 @@ namespace OpenStreamMS.Services.Sunshine
                     }
                 }
 
-                var crash = SunshineCrashDetector.TryFindRecentFault(_sunshineExe, deadPid, _lastStartLocal);
-                var message = crash ??
-                    $"Sunshine exited unexpectedly (PID={deadPid}, exit={exitCode?.ToString() ?? "?"}); no recent Application Error event found.";
-
-                Logger.Log($"[Sunshine] {message}");
-                return new SunshineRunResult(SunshineRunStatus.UnexpectedExit, 0, message, exitCode);
+                return UnexpectedExit(deadPid, exitCode);
             }
 
             if (!File.Exists(_sunshineExe))
@@ -281,6 +293,16 @@ namespace OpenStreamMS.Services.Sunshine
             return result;
         }
 
+        private SunshineRunResult UnexpectedExit(int deadPid, int? exitCode)
+        {
+            var crash = SunshineCrashDetector.TryFindRecentFault(_sunshineExe, deadPid, _lastStartLocal);
+            var message = crash ??
+                $"Sunshine exited unexpectedly (PID={deadPid}, exit={exitCode?.ToString() ?? "?"}); no recent Application Error event found.";
+
+            Logger.Log($"[Sunshine] {message}");
+            return new SunshineRunResult(SunshineRunStatus.UnexpectedExit, 0, message, exitCode);
+        }
+
         private string SunshineLogPath =>
             Path.Combine(Path.GetDirectoryName(_sunshineExe)!, "config", "sunshine.log");
 
@@ -328,6 +350,7 @@ namespace OpenStreamMS.Services.Sunshine
             try
             {
                 _lastStartLocal = DateTime.Now;
+                _cleanExitRecheckPid = null;
                 // El código de la ejecución anterior no dice nada del proceso que estamos lanzando:
                 // si éste muere, leerlo aquí evitaría atribuirle una salida ajena (p.ej. 1115).
                 LastExitCode = null;
@@ -495,6 +518,7 @@ namespace OpenStreamMS.Services.Sunshine
         public void Stop(bool graceful, TimeSpan timeout)
         {
             if (timeout < TimeSpan.Zero) timeout = TimeSpan.Zero;
+            _cleanExitRecheckPid = null;
 
             if (graceful && timeout > TimeSpan.Zero && _sunshinePid > 0 && IsProcessAlive(_sunshinePid))
                 RequestGracefulStateFlushAndExit(_sunshinePid, timeout);
@@ -613,12 +637,15 @@ namespace OpenStreamMS.Services.Sunshine
             }
         }
 
-        internal static bool WaitForProcessExit(int pid, TimeSpan timeout)
+        internal static bool WaitForProcessExit(
+            int pid, TimeSpan timeout, Func<int, Process>? openProcess = null)
         {
+            openProcess ??= Process.GetProcessById;
+
             Process process;
             try
             {
-                process = Process.GetProcessById(pid);
+                process = openProcess(pid);
             }
             catch (ArgumentException)
             {

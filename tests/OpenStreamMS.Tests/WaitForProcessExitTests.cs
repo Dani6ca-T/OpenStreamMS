@@ -88,4 +88,19 @@ public sealed class WaitForProcessExitTests
         // (Win32Exception ERROR_ACCESS_DENIED). Es el caso de estado que no se puede determinar.
         Assert.False(SunshineManager.WaitForProcessExit(0, TimeSpan.FromMilliseconds(100)));
     }
+
+    [Fact]
+    public void AccessDeniedOrUnreadableProcessIsNotReportedAsExited()
+    {
+        // Si no se puede abrir el proceso (acceso denegado u otro estado que Windows no deja
+        // consultar) no hay prueba de que Sunshine haya volcado el estado: la espera devuelve
+        // false y el llamante mantiene el kill de respaldo.
+        Assert.False(SunshineManager.WaitForProcessExit(
+            1234, TimeSpan.FromMilliseconds(50),
+            _ => throw new System.ComponentModel.Win32Exception(5)));
+
+        Assert.False(SunshineManager.WaitForProcessExit(
+            1234, TimeSpan.FromMilliseconds(50),
+            _ => throw new InvalidOperationException("process cannot be queried")));
+    }
 }

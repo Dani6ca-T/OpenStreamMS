@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
+using OpenStreamMS.Core.Helpers;
 using OpenStreamMS.Services.StreamingHosts;
 using OpenStreamMS.Services.StreamingHosts.Sunshine;
 using OpenStreamMS.Services.Sunshine;
@@ -333,9 +334,11 @@ public sealed class StreamingHostProviderFixesTests
         using var dir = new TempDir();
         var ctx = Context(dir, windowsSession: 7);
         uint? probedSession = null;
+        int probes = 0;
         var provider = new SunshineHostProvider(sessionId =>
         {
             probedSession = sessionId;
+            probes++;
             return sessionSignedIn;
         });
         var instance = provider.RegisterInstanceForTests(ctx);
@@ -359,7 +362,45 @@ public sealed class StreamingHostProviderFixesTests
         Assert.Equal(expectedState, status.Value!.State);
         Assert.Equal(expectedExit, status.Value.ExitKind);
         Assert.Equal(7u, probedSession);
+        // GetStatusAsync consulta WTS una sola vez y no bloquea esperando un cierre de sesión.
+        Assert.Equal(1, probes);
         if (sessionSignedIn) Assert.Contains("exit 0", status.Value.Detail);
+        await provider.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task ALocalSeatProbesTheCurrentConsoleSessionAndNotAStaleId()
+    {
+        // Puesto local (WindowsSessionId = 0): tras un cambio de usuario en la consola el id
+        // guardado puede estar viejo, así que la clasificación debe preguntar por la sesión
+        // activa actual. Con la sesión sin usuario, una salida 0 es caída, no reinicio.
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 0);
+        uint? probed = null;
+        var provider = new SunshineHostProvider(id =>
+        {
+            probed = id;
+            return false;
+        });
+        var instance = provider.RegisterInstanceForTests(ctx);
+
+        using var dead = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 0")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+        })!;
+        int pid = dead.Id;
+        var startedAt = new DateTimeOffset(dead.StartTime.ToUniversalTime(), TimeSpan.Zero);
+        dead.WaitForExit();
+
+        instance.Process = new ProcessIdentity(pid, startedAt - TimeSpan.FromMinutes(5));
+        instance.Manager.SetLastExitCodeForTests(0);
+
+        var status = await provider.GetStatusAsync(ctx.SessionId);
+
+        Assert.True(status.IsSuccess);
+        Assert.Equal(ConsoleSession.GetActiveSessionId(), probed);
+        Assert.Equal(StreamingHostExitKind.Crash, status.Value!.ExitKind);
         await provider.DisposeAsync();
     }
 

@@ -3,9 +3,10 @@ using System.Runtime.InteropServices;
 namespace OpenStreamMS.Core.Helpers;
 
 /// <summary>
-/// Estado real de una sesión de Windows según WTS. Que exista un id de sesión no prueba que
-/// haya un usuario dentro: la pantalla de inicio de sesión, una sesión en cierre o un listener
-/// también tienen id. Solo una sesión viva con usuario cuenta como puesto en marcha.
+/// Estado de una sesión de Windows según WTS. Que exista un id de sesión no prueba que haya un
+/// usuario dentro: la pantalla de inicio de sesión, una sesión en cierre o un listener también
+/// tienen id. Según lo reportado, Sunshine sale con 0 al recibir WM_ENDSESSION; el momento
+/// exacto en que WTS deja de ver al usuario durante el logoff es NOT VERIFIED.
 /// </summary>
 internal static class WindowsSessionProbe
 {
@@ -29,8 +30,9 @@ internal static class WindowsSessionProbe
     private static extern void WTSFreeMemory(IntPtr pMemory);
 
     /// <summary>
-    /// true solo si la sesión existe, no está cerrándose y tiene un usuario iniciado. Una
-    /// sesión desconectada sigue teniendo usuario iniciado; la de inicio de sesión o logoff no.
+    /// true si WTS informa de un usuario iniciado en una sesión viva. Una sesión desconectada
+    /// sigue teniendo usuario iniciado. Durante un cierre de sesión el instante en que WTS deja
+    /// de ver al usuario es NO VERIFICADO. Solo se consulta una vez, sin esperas.
     /// </summary>
     public static bool IsUserSignedIn(uint sessionId)
     {
