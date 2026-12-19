@@ -1,0 +1,72 @@
+using System.Runtime.InteropServices;
+
+namespace OpenStreamMS.Core.Helpers;
+
+/// <summary>
+/// Estado real de una sesión de Windows según WTS. Que exista un id de sesión no prueba que
+/// haya un usuario dentro: la pantalla de inicio de sesión, una sesión en cierre o un listener
+/// también tienen id. Solo una sesión viva con usuario cuenta como puesto en marcha.
+/// </summary>
+internal static class WindowsSessionProbe
+{
+    private const int WtsUserName = 5;
+    private const int WtsConnectState = 8;
+
+    // WTS_CONNECTSTATE_CLASS
+    private const int WtsActive = 0;
+    private const int WtsConnected = 1;
+    private const int WtsConnectQuery = 2;
+    private const int WtsShadow = 3;
+    private const int WtsDisconnected = 4;
+
+    [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode, SetLastError = true,
+        EntryPoint = "WTSQuerySessionInformationW")]
+    private static extern bool WTSQuerySessionInformation(
+        IntPtr hServer, uint sessionId, int wtsInfoClass,
+        out IntPtr ppBuffer, out int pBytesReturned);
+
+    [DllImport("wtsapi32.dll")]
+    private static extern void WTSFreeMemory(IntPtr pMemory);
+
+    /// <summary>
+    /// true solo si la sesión existe, no está cerrándose y tiene un usuario iniciado. Una
+    /// sesión desconectada sigue teniendo usuario iniciado; la de inicio de sesión o logoff no.
+    /// </summary>
+    public static bool IsUserSignedIn(uint sessionId)
+    {
+        if (sessionId == 0) return false;
+        try
+        {
+            if (!TryQueryConnectState(sessionId, out int state)) return false;
+            return IsUserSignedInState(state, QueryString(sessionId, WtsUserName));
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    internal static bool IsUserSignedInState(int connectState, string? userName) =>
+        !string.IsNullOrWhiteSpace(userName) &&
+        connectState is WtsActive or WtsConnected or WtsConnectQuery or WtsShadow or WtsDisconnected;
+
+    private static bool TryQueryConnectState(uint sessionId, out int state)
+    {
+        state = -1;
+        if (!WTSQuerySessionInformation(IntPtr.Zero, sessionId, WtsConnectState,
+                out IntPtr buffer, out int bytes) || bytes < sizeof(int))
+            return false;
+
+        try { state = Marshal.ReadInt32(buffer); return true; }
+        finally { WTSFreeMemory(buffer); }
+    }
+
+    private static string QueryString(uint sessionId, int infoClass)
+    {
+        if (!WTSQuerySessionInformation(IntPtr.Zero, sessionId, infoClass,
+                out IntPtr buffer, out _))
+            return "";
+        try { return Marshal.PtrToStringUni(buffer) ?? ""; }
+        finally { WTSFreeMemory(buffer); }
+    }
+}

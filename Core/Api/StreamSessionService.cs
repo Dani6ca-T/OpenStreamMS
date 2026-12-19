@@ -988,7 +988,12 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
             try
             {
                 var mgr = GetOrCreateSunshineManager(session);
-                var result = mgr.EnsureRunning(session.RdpSessionId);
+                // En un puesto local la sesión de consola activa es la fuente de verdad: el id
+                // guardado en RdpSessionId puede quedar viejo si cambia el usuario de la consola.
+                var windowsSessionId = session.Local
+                    ? ConsoleSession.GetActiveSessionId()
+                    : session.RdpSessionId;
+                var result = mgr.EnsureRunning(windowsSessionId);
                 session.SunshinePid = result.Pid;
 
                 if (result.Status == SunshineRunStatus.UnexpectedExit)
