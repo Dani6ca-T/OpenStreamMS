@@ -14,13 +14,18 @@ namespace OpenStreamMS.Services.Sunshine
         Running,
         Started,
         UnexpectedExit,
+        /// <summary>El usuario lo cerró desde el panel de Sunshine: no hay que relanzarlo.</summary>
+        StoppedByUser,
+        /// <summary>Reinicio pedido desde el panel: Sunshine espera que su supervisor lo relance.</summary>
+        RestartRequested,
         LaunchFailed
     }
 
     public sealed record SunshineRunResult(
         SunshineRunStatus Status,
         int Pid = 0,
-        string? Message = null);
+        string? Message = null,
+        int? ExitCode = null);
 
     public class SunshineManager
     {
@@ -43,6 +48,13 @@ namespace OpenStreamMS.Services.Sunshine
         private DateTime _lastMirrorUtc = DateTime.MinValue;
         private readonly object _mirrorLock = new();
         private int  _sunshinePid = 0;
+        /// <summary>
+        /// Handle del proceso lanzado. Sin él no se puede leer el código de salida después de que
+        /// muera, y con él se distingue un cierre pedido desde el panel de Sunshine de una caída.
+        /// </summary>
+        private Process? _trackedProcess;
+        /// <summary>Último código de salida conocido del host (null si no se pudo leer).</summary>
+        public int? LastExitCode { get; private set; }
         private bool _configured  = false;
         private DateTime _lastStartLocal = DateTime.MinValue;
 
@@ -98,12 +110,35 @@ namespace OpenStreamMS.Services.Sunshine
                 var deadPid = _sunshinePid;
                 _sunshinePid = 0;
 
+                var exitCode = ReadExitCodeAndDetach();
+                LastExitCode = exitCode;
+                var uptime = _lastStartLocal == DateTime.MinValue ? TimeSpan.Zero : DateTime.Now - _lastStartLocal;
+
+                // El panel de Sunshine cierra con ERROR_SHUTDOWN_IN_PROGRESS (1115) y reinicia con
+                // salida 0. Sin esto, cualquier salida se trataba como caída y el monitor relanzaba
+                // Sunshine que el usuario acababa de cerrar.
+                switch (ClassifyExit(exitCode, uptime))
+                {
+                    case SunshineRunStatus.StoppedByUser:
+                    {
+                        const string quit = "Sunshine se cerró desde su panel (exit 1115); no se relanza.";
+                        Logger.Log($"[Sunshine] {quit} PID={deadPid}.");
+                        return new SunshineRunResult(SunshineRunStatus.StoppedByUser, 0, quit, exitCode);
+                    }
+                    case SunshineRunStatus.RestartRequested:
+                    {
+                        const string restart = "Sunshine pidió reiniciarse desde su panel (exit 0).";
+                        Logger.Log($"[Sunshine] {restart} PID={deadPid}.");
+                        return new SunshineRunResult(SunshineRunStatus.RestartRequested, 0, restart, exitCode);
+                    }
+                }
+
                 var crash = SunshineCrashDetector.TryFindRecentFault(_sunshineExe, deadPid, _lastStartLocal);
                 var message = crash ??
-                    $"Sunshine exited unexpectedly (PID={deadPid}); no recent Application Error event found.";
+                    $"Sunshine exited unexpectedly (PID={deadPid}, exit={exitCode?.ToString() ?? "?"}); no recent Application Error event found.";
 
                 Logger.Log($"[Sunshine] {message}");
-                return new SunshineRunResult(SunshineRunStatus.UnexpectedExit, 0, message);
+                return new SunshineRunResult(SunshineRunStatus.UnexpectedExit, 0, message, exitCode);
             }
 
             if (!File.Exists(_sunshineExe))
@@ -299,6 +334,9 @@ namespace OpenStreamMS.Services.Sunshine
                     _sunshinePid = p?.Id ?? 0;
                 }
 
+                // Se abre el handle ahora: después de morir ya no se podría leer su código de salida.
+                TrackProcess(_sunshinePid);
+
                 if (_sunshinePid > 0)
                     Logger.Info($"[Sunshine] Started with PID {_sunshinePid}");
                 else
@@ -343,6 +381,7 @@ namespace OpenStreamMS.Services.Sunshine
             Logger.Warning("[Sunshine] El sondeo cayó a encode SOFTWARE (libx264 → 4K diente de sierra). " +
                            "Relanzando una vez con la sesión ya desbloqueada para forzar GPU...");
             try { if (_sunshinePid > 0) KillProcessTree(_sunshinePid); } catch { }
+            DetachTrackedProcess();
             _sunshinePid = 0;
 
             var retryMark = CaptureLogMark();
@@ -435,6 +474,8 @@ namespace OpenStreamMS.Services.Sunshine
                 }
             }
             catch { /* ya terminó */ }
+            DetachTrackedProcess();
+            LastExitCode = null;   // lo paramos nosotros: no es una salida que haya que clasificar
             _sunshinePid = 0;
             _lastStartLocal = DateTime.MinValue;
         }
@@ -495,6 +536,58 @@ namespace OpenStreamMS.Services.Sunshine
             {
                 return true;
             }
+        }
+
+        /// <summary>Código de salida de <c>sunshine.exe</c> cuando el cierre lo pidió el usuario.</summary>
+        private const int QuitExitCode = 1115;   // ERROR_SHUTDOWN_IN_PROGRESS
+        private const int CleanExitCode = 0;
+
+        /// <summary>
+        /// Un reinicio pedido dentro de los primeros segundos es un bucle de fallo, no una orden:
+        /// se clasifica como caída para que el límite de reintentos lo pare.
+        /// </summary>
+        private static readonly TimeSpan StartupWindow = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// Interpreta el código de salida del host. Salida 0 solo cuenta como reinicio si el
+        /// proceso llegó a arrancar del todo: uno que sale con 0 al segundo es un bucle de fallo,
+        /// no una orden del usuario.
+        /// </summary>
+        internal static SunshineRunStatus ClassifyExit(int? exitCode, TimeSpan uptime) => exitCode switch
+        {
+            QuitExitCode  => SunshineRunStatus.StoppedByUser,
+            CleanExitCode when uptime > StartupWindow => SunshineRunStatus.RestartRequested,
+            _ => SunshineRunStatus.UnexpectedExit,
+        };
+
+        private void TrackProcess(int pid)
+        {
+            DetachTrackedProcess();
+            if (pid <= 0) return;
+            try { _trackedProcess = Process.GetProcessById(pid); } catch { _trackedProcess = null; }
+        }
+
+        private void DetachTrackedProcess()
+        {
+            try { _trackedProcess?.Dispose(); } catch { }
+            _trackedProcess = null;
+        }
+
+        /// <summary>
+        /// Lee el código de salida del proceso seguido y suelta el handle. Null cuando no hay
+        /// handle (proceso adoptado tras un reinicio del servicio) o el sistema no lo da.
+        /// </summary>
+        private int? ReadExitCodeAndDetach()
+        {
+            int? code = null;
+            try
+            {
+                if (_trackedProcess is not null && _trackedProcess.HasExited)
+                    code = _trackedProcess.ExitCode;
+            }
+            catch { }
+            finally { DetachTrackedProcess(); }
+            return code;
         }
 
         static bool IsProcessAlive(int pid)
