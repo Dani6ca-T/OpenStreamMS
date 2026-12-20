@@ -124,14 +124,38 @@ static LSTATUS WINAPI h_RegQueryValueExW(HKEY k, LPCWSTR n, LPDWORD r, LPDWORD t
     return o_RegQueryValueExW(Redirect(k, IsRedirectedNameW(n)), n, r, t, d, cb);
 }
 
+// SteamPID también lo lee el servicio de Steam (SteamService.dll, como SYSTEM y sin este gancho)
+// para reconocer al cliente que se le conecta. Si en HKLM quedaba el PID de un Steam ya cerrado,
+// este Steam no llegaba a hablar con el servicio y se cerraba a los ~20 s ("stalled cross-thread
+// pipe"); solo iba bien si había otro Steam vivo sin gancho. Por eso el PID propio se escribe
+// también en HKLM, y el valor de salida (0) solo si HKLM todavía apunta a este Steam.
+static void MirrorSteamPid(HKEY machineKey, DWORD type, const BYTE* data, DWORD cb)
+{
+    if (type != REG_DWORD || cb != sizeof(DWORD) || !data) return;
+    DWORD value, self = GetCurrentProcessId();
+    memcpy(&value, data, sizeof value);
+    if (value != self)
+    {
+        DWORD current = 0, size = sizeof current, kind = 0;
+        if (RegQueryValueExW(machineKey, L"SteamPID", NULL, &kind, (LPBYTE)&current, &size) != ERROR_SUCCESS
+            || kind != REG_DWORD || current != self)
+            return;
+    }
+    RegSetValueExW(machineKey, L"SteamPID", 0, REG_DWORD, data, cb);
+}
+
 static LSTATUS WINAPI h_RegSetValueExA(HKEY k, LPCSTR n, DWORD r, DWORD t, const BYTE* d, DWORD cb)
 {
-    return o_RegSetValueExA(Redirect(k, IsRedirectedNameA(n)), n, r, t, d, cb);
+    HKEY target = Redirect(k, IsRedirectedNameA(n));
+    if (target != k && _stricmp(n, "SteamPID") == 0) MirrorSteamPid(k, t, d, cb);
+    return o_RegSetValueExA(target, n, r, t, d, cb);
 }
 
 static LSTATUS WINAPI h_RegSetValueExW(HKEY k, LPCWSTR n, DWORD r, DWORD t, const BYTE* d, DWORD cb)
 {
-    return o_RegSetValueExW(Redirect(k, IsRedirectedNameW(n)), n, r, t, d, cb);
+    HKEY target = Redirect(k, IsRedirectedNameW(n));
+    if (target != k && _wcsicmp(n, L"SteamPID") == 0) MirrorSteamPid(k, t, d, cb);
+    return o_RegSetValueExW(target, n, r, t, d, cb);
 }
 
 static LSTATUS WINAPI h_RegDeleteValueA(HKEY k, LPCSTR n)
