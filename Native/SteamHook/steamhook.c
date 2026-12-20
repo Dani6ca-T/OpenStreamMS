@@ -254,6 +254,30 @@ static BOOL WINAPI h_CreateProcessW(LPCWSTR app, LPWSTR cmd, LPSECURITY_ATTRIBUT
 // ── Parcheo de la IAT de steam.exe ────────────────────────────────────────────
 typedef struct { const char* name; void* hook; void** original; } Hook;
 
+// Cada LoadLibrary* de cualquier hilo de Steam vuelve a recorrer las IAT (PatchAllModules), así que
+// dos hilos pueden parchear la misma página a la vez. Sin candado, uno devolvía la página a solo
+// lectura entre el VirtualProtect y la escritura del otro, y steam.exe moría con una violación de
+// acceso al escribir la IAT de steamclient64.dll. El candado solo cubre VirtualProtect y la
+// escritura: nada que tome el candado del cargador, así que no puede interbloquearse con él.
+static SRWLOCK g_iatLock = SRWLOCK_INIT;
+
+static void PatchEntry(IMAGE_THUNK_DATA* iat, const Hook* hook)
+{
+    void* current = (void*)iat->u1.Function;
+    if (current == hook->hook) return;   // ya enganchada: ni VirtualProtect ni escritura
+    InterlockedCompareExchangePointer((PVOID volatile*)hook->original, current, NULL);
+
+    AcquireSRWLockExclusive(&g_iatLock);
+    DWORD old;
+    if ((void*)iat->u1.Function != hook->hook
+        && VirtualProtect(&iat->u1.Function, sizeof(void*), PAGE_READWRITE, &old))
+    {
+        InterlockedExchangePointer((PVOID volatile*)&iat->u1.Function, hook->hook);
+        VirtualProtect(&iat->u1.Function, sizeof(void*), old, &old);
+    }
+    ReleaseSRWLockExclusive(&g_iatLock);
+}
+
 static void PatchImports(HMODULE module, Hook* hooks, int count)
 {
     BYTE* base = (BYTE*)module;
@@ -272,14 +296,7 @@ static void PatchImports(HMODULE module, Hook* hooks, int count)
             const char* fn = (const char*)((IMAGE_IMPORT_BY_NAME*)(base + names->u1.AddressOfData))->Name;
             for (int i = 0; i < count; i++)
             {
-                if (strcmp(fn, hooks[i].name) != 0) continue;
-                if (!*hooks[i].original) *hooks[i].original = (void*)iat->u1.Function;
-                DWORD old;
-                if (VirtualProtect(&iat->u1.Function, sizeof(void*), PAGE_READWRITE, &old))
-                {
-                    iat->u1.Function = (ULONG_PTR)hooks[i].hook;
-                    VirtualProtect(&iat->u1.Function, sizeof(void*), old, &old);
-                }
+                if (strcmp(fn, hooks[i].name) == 0) PatchEntry(iat, &hooks[i]);
             }
         }
     }
@@ -300,10 +317,20 @@ static LoadLibraryExA_t o_LoadLibraryExA;
 
 static void PatchAllModules(void);
 
-static HMODULE WINAPI h_LoadLibraryW(LPCWSTR name)                    { HMODULE m = o_LoadLibraryW(name);          PatchAllModules(); return m; }
-static HMODULE WINAPI h_LoadLibraryA(LPCSTR name)                     { HMODULE m = o_LoadLibraryA(name);          PatchAllModules(); return m; }
-static HMODULE WINAPI h_LoadLibraryExW(LPCWSTR name, HANDLE f, DWORD fl) { HMODULE m = o_LoadLibraryExW(name, f, fl); PatchAllModules(); return m; }
-static HMODULE WINAPI h_LoadLibraryExA(LPCSTR name, HANDLE f, DWORD fl)  { HMODULE m = o_LoadLibraryExA(name, f, fl); PatchAllModules(); return m; }
+// Quien llama a LoadLibrary* mira GetLastError si devuelve NULL (p. ej. ERROR_MOD_NOT_FOUND para
+// probar otra DLL): el recorrido de los módulos no debe pisarlo.
+static HMODULE AfterLoad(HMODULE m)
+{
+    DWORD err = GetLastError();
+    PatchAllModules();
+    SetLastError(err);
+    return m;
+}
+
+static HMODULE WINAPI h_LoadLibraryW(LPCWSTR name)                       { return AfterLoad(o_LoadLibraryW(name)); }
+static HMODULE WINAPI h_LoadLibraryA(LPCSTR name)                        { return AfterLoad(o_LoadLibraryA(name)); }
+static HMODULE WINAPI h_LoadLibraryExW(LPCWSTR name, HANDLE f, DWORD fl) { return AfterLoad(o_LoadLibraryExW(name, f, fl)); }
+static HMODULE WINAPI h_LoadLibraryExA(LPCSTR name, HANDLE f, DWORD fl)  { return AfterLoad(o_LoadLibraryExA(name, f, fl)); }
 
 static void PatchAllModules(void)
 {
