@@ -1,0 +1,83 @@
+name: Bug report
+description: Something doesn't work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting it! Known limits are listed in [Compatibility](https://github.com/OpenstreamCo/OpenStreamMultiSeat/blob/master/docs/COMPATIBILITY.md).
+        You can write in your own language.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start session …
+        2. Connect from …
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: OpenStreamMS version
+      description: Shown in the dashboard, under About.
+      placeholder: 2.4.1
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows edition and build
+      description: Press Win+R and run winver.
+      placeholder: Windows 11 Pro 25H2 (26200.xxxx)
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU
+      description: All of them, if the PC has more than one.
+      placeholder: NVIDIA RTX 3060 + Intel integrated
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      multiple: true
+      options:
+        - Streaming session (isolated user)
+        - Streaming session (my own Windows account)
+        - Local desktop session
+        - Local seat
+        - Composite session
+        - Dashboard, tray icon or installer
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client and controller
+      description: If you are streaming or using a gamepad.
+      placeholder: Moonlight on Android TV, Xbox controller over Bluetooth
+  - type: input
+    id: multirdp
+    attributes:
+      label: Multi-session tool
+      description: If you installed something to allow several sessions at once, which one and which version?
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic bundle
+      description: |
+        Settings → Diagnostics → Download diagnostic bundle, and drag the .zip here.
+        If you can, set the log level to Info and reproduce the problem first.
+        The PC name, accounts and e-mail addresses are hidden, but this issue is public: review the file before attaching it.

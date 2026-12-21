@@ -2,6 +2,13 @@
 
 Planned work for OpenStreamMS. Items move to the README once they ship.
 
+What we hold ourselves to:
+
+- Nothing is announced as stable, compatible or tested unless it was checked on a specific setup. Results
+  and known limits are in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
+- Experimental features are labelled as such.
+- Comparisons with other solutions are dated and link to their official documentation.
+
 ## Planned
 
 Grouped by priority, highest first.
@@ -35,15 +42,18 @@ Grouped by priority, highest first.
 
 ### 3. Maintenance and trust
 
-- **Diagnostics page.** Hardware errors from the Windows event log (WHEA machine checks, unexpected
-  restarts), devices left on the WinUSB driver, and per-seat stats (audio underruns, dropped frames).
-- **Update from the dashboard.** The panel already shows the installed version and notices a newer
-  GitHub release (About, #96). Still to do: download and install it in one click, and a beta/nightly
+- **Tests on every pull request.** The .NET tests exist but the build workflow doesn't run them yet.
+  Then add the missing ones: the HID report descriptor parser and the seat rules (conflicts, password,
+  auto-start, shutdown right).
+- **Code signing.** Sign the installer and executables, and get attestation signing for the drivers, which
+  use a test certificate today. See [SECURITY.md](SECURITY.md).
+- **Diagnostics page.** The dashboard already exports a diagnostic bundle. Still to do, on screen:
+  hardware errors from the Windows event log (WHEA machine checks, unexpected restarts), devices left on
+  the WinUSB driver, and per-seat stats (audio underruns, dropped frames).
+- **Beta channel.** The dashboard already installs new releases in one click. Still to do: a beta/nightly
   channel to opt into.
 - **Automatic release notes.** Have the release workflow build the notes from the commits since the
   previous tag; GitHub's generated notes are empty when changes don't come from pull requests.
-- **Automated tests.** Unit tests for the HID report descriptor parser and the seat rules (conflicts,
-  password, auto-start, shutdown right), run in CI.
 
 ### 4. Website
 

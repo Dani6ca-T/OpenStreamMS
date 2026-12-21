@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/OpenstreamCo/OpenStreamMultiSeat/security/advisories/new
+    about: Please report it privately, not in a public issue.
+  - name: Questions, ideas and compatibility reports
+    url: https://github.com/OpenstreamCo/OpenStreamMultiSeat/discussions
+    about: Ask for help, or tell us what works on your hardware.
