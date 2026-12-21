@@ -625,6 +625,7 @@ function openEditModal(id) {
   byId('sess-sunshine-name').value = s.sunshineName || '';
   byId('sess-capture').value      = s.capture || '';
   byId('sess-gamepad').value      = s.gamepadType || 'ds4';
+  byId('sess-min-fps').value      = s.minimumFps || '';
   byId('sess-allow-power').checked = !!s.allowPower;
   byId('sess-encoder').value      = s.encoder || '';
   byId('sess-output').value       = s.outputName || '';
@@ -725,6 +726,7 @@ async function submitSession(e) {
       sunshineName:       byId('sess-sunshine-name').value.trim() || null,
       capture:            byId('sess-capture').value || null,
       gamepadType:        byId('sess-gamepad').value || 'ds4',
+      minimumFps:         parseFloat(byId('sess-min-fps').value) || 0,
       allowPower:         !local && byId('sess-allow-power').checked,
       encoder:            byId('sess-encoder').value || null,
       outputName:         byId('sess-output').value.trim() || null,

@@ -67,7 +67,8 @@ public partial class StreamSessionService
                                 RdpCompositionMode rdpComposition = RdpCompositionMode.Smooth,
                                 int rdpRefreshMultiplier = 1,
                                 string? gamepadType = null,
-                                bool allowPower = false)
+                                bool allowPower = false,
+                                double minimumFps = 0)
     {
         name = (StripControlChars(name) ?? "").Trim();
         if (name.Length == 0)
@@ -114,6 +115,7 @@ public partial class StreamSessionService
             SunshineName       = NullIfBlank(sunshineName),
             Capture            = NullIfBlank(capture),
             GamepadType        = StreamSession.NormalizeGamepadType(gamepadType) ?? StreamSession.DefaultGamepadType,
+            MinimumFps         = StreamSession.NormalizeMinimumFps(minimumFps) ?? 0,
             AllowPower         = allowPower && !local,
             Encoder            = NullIfBlank(encoder),
             OutputName         = NullIfBlank(outputName),
@@ -315,7 +317,7 @@ public partial class StreamSessionService
                                       bool restartIfActive = false,
                                       string? reuseIsolatedUser = null,
                                       string? gamepadType = null,
-                                      bool? allowPower = null)
+                                      bool? allowPower = null, double? minimumFps = null)
     {
         var session = RequireSession(id);
 
@@ -406,6 +408,11 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         {
             session.GamepadType = gp;
             WriteGamepadType(session);
+        }
+        if (StreamSession.NormalizeMinimumFps(minimumFps) is { } fps && fps != session.MinimumFps)
+        {
+            session.MinimumFps = fps;
+            WriteMinimumFps(session);
         }
         session.Encoder            = NullIfBlank(encoder);
         session.OutputName         = NullIfBlank(outputName);
@@ -1071,6 +1078,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 CompositeInput: s.CompositeInput,
                 GamepadType: s.GamepadType,
                 AllowPower: s.AllowPower,
+                MinimumFps: s.MinimumFps,
                 Gamepads: s.Gamepads.Count > 0 ? s.Gamepads : null));
             var json = JsonSerializer.Serialize(data, JsonOpts);
             // Fichero temporal + cambio de nombre: un corte a mitad de escritura no deja
@@ -1118,7 +1126,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         {
             var data = JsonSerializer.Deserialize<SessionData[]>(File.ReadAllText(SessionsFile));
             if (data is null) return;
-            var migrated = false;
+            bool migrated = false, adopted = false;
 
             foreach (var d in data)
             {
@@ -1170,6 +1178,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                     CompositeInput     = d.CompositeInput,
                     GamepadType        = StreamSession.NormalizeGamepadType(d.GamepadType),
                     AllowPower         = d.AllowPower,
+                    MinimumFps         = StreamSession.NormalizeMinimumFps(d.MinimumFps) ?? 0,
                     Gamepads           = d.Gamepads?.Where(g => !string.IsNullOrWhiteSpace(g.UsbPort)).ToList() ?? [],
                     State              = SessionState.Stopped,
                 };
@@ -1185,13 +1194,15 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                     migrated = true;
                 }
                 _sessions[session.Id] = session;
+                // Lo que se puso a mano en el panel de Sunshine se ve ya en el nuestro, sin arrancar antes.
+                adopted |= AdoptMinimumFpsFromSunshine(session);
             }
             Logger.Log($"[SessionService] {data.Length} sesión(es) cargadas desde disco.");
             if (migrated)
             {
                 Logger.Log("[SessionService] Puertos WebRTC asignados a sesiones existentes.");
-                SaveSessions();
             }
+            if (migrated || adopted) SaveSessions();
         }
         catch (Exception ex)
         {
@@ -1512,6 +1523,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         {
             AdoptStreamProtocolFromSunshine(session);
             AdoptGamepadTypeFromSunshine(session);
+            if (AdoptMinimumFpsFromSunshine(session)) SaveSessions();
             if (session.WebRtcEnabled && !SupportsWebRtc(session))
                 Logger.Warning($"[{session.Name}] El protocolo incluye WebRTC pero el Sunshine configurado no lo soporta " +
                                "(usa la build de sunshine-webrtc); solo funcionará Moonlight.", session.Id);
@@ -1641,7 +1653,8 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
             WebRtcMediaPortMin:       SupportsWebRtc(s) ? s.WebRtcMediaPortMin : 0,
             WebRtcMediaPortMax:       SupportsWebRtc(s) ? s.WebRtcMediaPortMax : 0,
             MinLogLevel:              SunshineConfigurator.ToSunshineLogLevel(Logger.Threshold),
-            Gamepad:                  s.GamepadType);
+            Gamepad:                  s.GamepadType,
+            MinimumFps:               s.MinimumFps);
 
     /// <summary>
     /// Sesiones con Sunshine arrancando o activo, cuyos puertos están ocupados.
@@ -1749,6 +1762,49 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         catch (Exception ex)
         {
             Logger.Warning($"[{session.Name}] No se pudo escribir el tipo de mando en sunshine.conf: {ex.Message}", session.Id);
+        }
+    }
+
+    /// <summary>
+    /// Los fps mínimos también se cambian desde el panel de Sunshine (hasta la 2.4.0 era la única
+    /// forma): si su sunshine.conf dice otro valor, gana ese. Sin clave es 0, el valor por defecto de
+    /// Sunshine, que su panel borra al guardar. Devuelve true si la sesión cambió.
+    /// </summary>
+    private static bool AdoptMinimumFpsFromSunshine(StreamSession session)
+    {
+        var exe = GetSunshineInstanceExe(session.Id);
+        if (!File.Exists(exe)) return false;   // instancia nueva: se escribe lo de la sesión
+        string? value;
+        try { value = SunshineConfigurator.ReadConfigValue(exe, SunshineConfigurator.MinimumFpsKey); }
+        catch (Exception ex)
+        {
+            Logger.Warning($"[{session.Name}] No se pudo leer minimum_fps_target de sunshine.conf: {ex.Message}", session.Id);
+            return false;
+        }
+
+        var fromConf = SunshineConfigurator.ParseMinimumFps(value);
+        if (fromConf == session.MinimumFps) return false;
+        Logger.Log($"[{session.Name}] Fps mínimos: {SunshineConfigurator.FormatMinimumFps(session.MinimumFps)} → " +
+                   $"{SunshineConfigurator.FormatMinimumFps(fromConf)} (sunshine.conf).", session.Id);
+        session.MinimumFps = fromConf;
+        return true;
+    }
+
+    /// <summary>Escribe al momento los fps mínimos en el sunshine.conf de la sesión, si ya existe.</summary>
+    private static void WriteMinimumFps(StreamSession session)
+    {
+        var exe = GetSunshineInstanceExe(session.Id);
+        if (!File.Exists(exe)) return;
+        try
+        {
+            SunshineConfigurator.SetConfigValues(exe, new Dictionary<string, string>
+            {
+                [SunshineConfigurator.MinimumFpsKey] = SunshineConfigurator.FormatMinimumFps(session.MinimumFps),
+            });
+        }
+        catch (Exception ex)
+        {
+            Logger.Warning($"[{session.Name}] No se pudieron escribir los fps mínimos en sunshine.conf: {ex.Message}", session.Id);
         }
     }
 
@@ -2247,6 +2303,8 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
         string?  GamepadType = null,
         /// <summary>Se puede apagar y reiniciar el PC desde la sesión (HUD y apps de Moonlight).</summary>
         bool     AllowPower = false,
+        /// <summary>Fps con la pantalla quieta; 0 (también en ficheros anteriores) = la mitad de los del stream.</summary>
+        double   MinimumFps = 0,
         /// <summary>Mandos físicos del PC asignados a la sesión. Null = ninguno (también en ficheros anteriores, que no lo guardaban).</summary>
         List<OpenStreamMS.Services.Seats.SeatDevice>? Gamepads = null);
 }
