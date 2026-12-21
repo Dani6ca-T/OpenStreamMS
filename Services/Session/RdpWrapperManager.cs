@@ -42,7 +42,10 @@ public record RdpWrapperStatus(
     /// <c>"rdpTcpNotListening"</c>, <c>"notLoaded"</c> o <c>"singleSession"</c>. Null si no.
     /// </summary>
     string? RemoteIddOffReason,
-    /// <summary>Lo mismo explicado para el usuario, en el idioma de la petición.</summary>
+    /// <summary>
+    /// Lo mismo explicado para el usuario, en el idioma de la petición. También avisa, sin motivo,
+    /// de que RemoteIdd se ha vuelto a poner solo y falta reiniciar el equipo.
+    /// </summary>
     string? RemoteIddOffText);
 
 /// <summary>
@@ -88,7 +91,8 @@ public sealed class RdpWrapperManager
             RemoteIdd:       IsRemoteIddActive(),
             TermsrvVersion:  ReadTermsrvVersion(),
             RemoteIddOffReason: offReason,
-            RemoteIddOffText:   offReason is null ? null : RemoteIddOffText(offReason));
+            RemoteIddOffText:   offReason is not null ? RemoteIddOffText(offReason) :
+                                IsRemoteIddRetryWaitingForRestart() ? RequestCulture.T("rdpwrap.remoteIddRestart") : null);
     }
 
     // ── Arranque: RemoteIdd ──────────────────────────────────────────────────
@@ -121,6 +125,7 @@ public sealed class RdpWrapperManager
     {
         try { EnsureMultiRdpCore(ct); }
         finally { MultiRdpCheckedSource.TrySetResult(); }
+        WatchForMultiRdp(ct);
     }
 
     private static readonly TaskCompletionSource MultiRdpCheckedSource =
@@ -337,6 +342,90 @@ public sealed class RdpWrapperManager
         ApplyTermServiceChange();
     }
 
+    // ── RemoteIdd de vuelta cuando el equipo ya admite varias sesiones ───────
+
+    private static System.Threading.Timer? _multiRdpWatcher;
+    private static int _checkingMultiRdp;
+
+    /// <summary>
+    /// En una instalación limpia OpenStreamMS arranca antes de que haya nada que permita varias
+    /// sesiones: quita RemoteIdd, y si luego se instala (una extensión, o a mano) nadie lo volvía a
+    /// poner hasta actualizar OpenStreamMS. Se mira cada minuto en vez de al instalar la extensión
+    /// porque el cambio puede llegar más tarde (RDPAutoPatch lo pospone con sesiones abiertas) o
+    /// por fuera del panel. Sin remoteidd-off.json solo cuesta mirar si existe el fichero.
+    /// </summary>
+    private void WatchForMultiRdp(CancellationToken ct)
+    {
+        if (_multiRdpWatcher is not null || ct.IsCancellationRequested) return;
+        var every = TimeSpan.FromMinutes(1);
+        _multiRdpWatcher = new System.Threading.Timer(_ =>
+        {
+            if (ct.IsCancellationRequested || Interlocked.Exchange(ref _checkingMultiRdp, 1) == 1) return;
+            try { RetryRemoteIdd(); }
+            catch (Exception ex) { Logger.Warning($"[MultiRdp] No se pudo volver a poner RemoteIdd: {ex.Message}"); }
+            finally { Volatile.Write(ref _checkingMultiRdp, 0); }
+        }, null, every, every);
+    }
+
+    /// <summary>
+    /// Vuelve a poner RemoteIdd en RDP-Tcp si se quitó porque el equipo solo admitía una sesión y
+    /// ya admite varias. No reinicia TermService: cortaría sesiones, y RDPAutoPatch toma un
+    /// reinicio durante su comprobación por un fallo de TermWrap y lo desactiva. Entra en vigor al
+    /// reiniciar el equipo, y ese arranque lo comprueba como siempre.
+    /// </summary>
+    private void RetryRemoteIdd()
+    {
+        if (!File.Exists(RemoteIddOffFile) || RemoteIddOffReason() is not { } reason) return;
+        var st = GetStatus();
+        var setup = MultiRdpSetup(st.Source, ReadServiceDll(), st.TermsrvVersion);
+        if (!ShouldRetryRemoteIdd(reason, st.Allowed, st.Source, setup, ReadRemoteIddRetry(RemoteIddOffFile))) return;
+
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(RdpTcpKey, writable: true);
+        var inner = key?.GetValue("OsmsInnerProtocol_Object") as string;
+        var current = key?.GetValue("LoadableProtocol_Object") as string;
+        // Si otro programa (DuoStream) ha puesto el suyo mientras tanto, no se toca.
+        if (key is null || string.IsNullOrWhiteSpace(current) ||
+            !string.Equals(current, string.IsNullOrWhiteSpace(inner) ? RdpCoreTsClsid : inner, StringComparison.OrdinalIgnoreCase))
+            return;
+        if (!IsRemoteIddProviderRegistered()) return;
+
+        // Primero el intento: si algo falla después, no se repite cada minuto. La fecha de la
+        // instalación marca RemoteIdd como pendiente de reiniciar (IsRemoteIddPendingRestart): sin
+        // eso Sunshine buscaría ya una pantalla que TermService aún no da.
+        WriteRemoteIddOff(RemoteIddOffFile, reason, setup);
+        File.SetLastWriteTimeUtc(ProgramDataFile("remoteidd-install.json"), DateTime.UtcNow);
+        key.SetValue("LoadableProtocol_Object", RemoteIddProviderClsid, Microsoft.Win32.RegistryValueKind.String);
+        Logger.Warning($"[MultiRdp] El equipo ya admite varias sesiones ({st.Source}): RemoteIdd vuelve a RDP-Tcp. " +
+                       "Se usará al reiniciar el equipo.");
+    }
+
+    /// <summary>
+    /// Solo si se quitó por no haber varias sesiones (no por un fallo de RemoteIdd), si ahora las
+    /// hay por algo ya cargado, y una vez por cada combinación de componente y termsrv.dll.
+    /// "observed" no vale: con el termsrv.dll de serie no se carga el proveedor aunque se vean
+    /// varias sesiones.
+    /// </summary>
+    internal static bool ShouldRetryRemoteIdd(string offReason, bool allowed, string? source, string setup, string? retriedWith) =>
+        offReason is "singleSession" or "notLoaded" &&
+        allowed && source is "server" or "multiSessionEdition" or "thirdParty" &&
+        !string.Equals(setup, retriedWith, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Lo que permite varias sesiones ahora: si cambia, merece la pena otro intento.</summary>
+    internal static string MultiRdpSetup(string? source, string? serviceDll, string? termsrvVersion) =>
+        $"{source}|{serviceDll}|{termsrvVersion}";
+
+    /// <summary>true si la clase COM del proveedor está registrada y su DLL existe.</summary>
+    private static bool IsRemoteIddProviderRegistered()
+    {
+        using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+            $@"SOFTWARE\Classes\CLSID\{RemoteIddProviderClsid}\InprocServer32");
+        return key?.GetValue(null) is string dll && File.Exists(Environment.ExpandEnvironmentVariables(dll.Trim('"')));
+    }
+
+    /// <summary>RemoteIdd se ha vuelto a poner solo y falta reiniciar el equipo para usarlo.</summary>
+    private static bool IsRemoteIddRetryWaitingForRestart() =>
+        ReadRemoteIddRetry(RemoteIddOffFile) is not null && IsRemoteIddPendingRestart();
+
     // ── RemoteIdd quitado: motivo para el panel y el diagnóstico ─────────────
 
     private static string ProgramDataFile(string name) =>
@@ -352,8 +441,14 @@ public sealed class RdpWrapperManager
     /// Texto para el usuario y el log: qué pasa, por qué y cuándo se vuelve a probar. En una
     /// petición del panel, en su idioma; en el arranque, en el de Windows.
     /// </summary>
-    public static string RemoteIddOffText(string reason) =>
-        RequestCulture.T("rdpwrap.remoteIddOff", RequestCulture.T("rdpwrap." + reason));
+    public static string RemoteIddOffText(string reason)
+    {
+        var text = RequestCulture.T("rdpwrap.remoteIddOff", RequestCulture.T("rdpwrap." + reason));
+        if (reason is "singleSession" or "notLoaded") text += " " + RequestCulture.T("rdpwrap.remoteIddAuto");
+        // Sunshine corre entonces como el usuario, y Windows no le deja enviar ratón y teclado a
+        // ventanas elevadas (issue #101).
+        return text + " " + RequestCulture.T("rdpwrap.remoteIddElevated");
+    }
 
     /// <summary>
     /// Motivo por el que se quitó RemoteIdd, si sigue instalado y fuera de RDP-Tcp; null si está
@@ -374,16 +469,28 @@ public sealed class RdpWrapperManager
         catch { return null; }
     }
 
-    internal static void WriteRemoteIddOff(string offFile, string reason)
+    /// <summary>Con qué componente se volvió a poner RemoteIdd la última vez; null si no se ha intentado.</summary>
+    internal static string? ReadRemoteIddRetry(string offFile)
+    {
+        if (!File.Exists(offFile)) return null;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(offFile));
+            return doc.RootElement.TryGetProperty("retriedWith", out var r) ? r.GetString() : null;
+        }
+        catch { return null; }
+    }
+
+    internal static void WriteRemoteIddOff(string offFile, string reason, string? retriedWith = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(offFile)!);
         File.WriteAllText(offFile, System.Text.Json.JsonSerializer.Serialize(
-            new { reason, when = DateTimeOffset.Now.ToString("o") }));
+            new { reason, when = DateTimeOffset.Now.ToString("o"), retriedWith }));
     }
 
     private static void SaveRemoteIddOff(string reason)
     {
-        try { WriteRemoteIddOff(RemoteIddOffFile, reason); }
+        try { WriteRemoteIddOff(RemoteIddOffFile, reason, ReadRemoteIddRetry(RemoteIddOffFile)); }
         catch (Exception ex) { Logger.Warning($"[MultiRdp] No se pudo guardar el motivo de quitar RemoteIdd: {ex.Message}"); }
     }
 

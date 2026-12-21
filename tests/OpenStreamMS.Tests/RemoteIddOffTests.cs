@@ -67,7 +67,46 @@ public sealed class RemoteIddOffTests : IDisposable
             var text = RdpWrapperManager.RemoteIddOffText(reason);
             Assert.DoesNotContain("rdpwrap.", text);
             Assert.Contains(reasonText, text);
-            Assert.Equal(BackendText.GetForCulture(lang, "rdpwrap.remoteIddOff", reasonText), text);
+            Assert.StartsWith(BackendText.GetForCulture(lang, "rdpwrap.remoteIddOff", reasonText), text);
+            // Vuelve solo únicamente si lo que faltaba eran varias sesiones; lo de las ventanas
+            // elevadas vale siempre.
+            var auto = BackendText.GetForCulture(lang, "rdpwrap.remoteIddAuto");
+            if (reason == "rdpTcpNotListening") Assert.DoesNotContain(auto, text); else Assert.Contains(auto, text);
+            Assert.EndsWith(BackendText.GetForCulture(lang, "rdpwrap.remoteIddElevated"), text);
         }
+    }
+
+    private const string Setup = "thirdParty|TermWrap.dll|10.0.26100.1";
+
+    [Theory]
+    [InlineData("singleSession", true, "thirdParty", true)]
+    [InlineData("notLoaded", true, "thirdParty", true)]
+    [InlineData("singleSession", true, "server", true)]
+    [InlineData("singleSession", true, "multiSessionEdition", true)]
+    [InlineData("singleSession", false, "thirdParty", false)]        // configurado pero sin cargar
+    [InlineData("singleSession", false, null, false)]
+    [InlineData("singleSession", true, "observed", false)]           // termsrv.dll de serie
+    [InlineData("rdpTcpNotListening", true, "thirdParty", false)]    // ya se probó y falló
+    [InlineData("deviceFailed", true, "thirdParty", false)]
+    public void ComesBackOnlyWhenSeveralSessionsWereMissing(string reason, bool allowed, string? source, bool expected) =>
+        Assert.Equal(expected, RdpWrapperManager.ShouldRetryRemoteIdd(reason, allowed, source, Setup, retriedWith: null));
+
+    [Fact]
+    public void TriesOncePerComponentAndTermsrvVersion()
+    {
+        RdpWrapperManager.WriteRemoteIddOff(Off, "singleSession", Setup);
+        var retried = RdpWrapperManager.ReadRemoteIddRetry(Off);
+        Assert.Equal(Setup, retried);
+        Assert.False(RdpWrapperManager.ShouldRetryRemoteIdd("singleSession", true, "thirdParty", Setup, retried));
+        var afterUpdate = RdpWrapperManager.MultiRdpSetup("thirdParty", "TermWrap.dll", "10.0.26100.2");
+        Assert.True(RdpWrapperManager.ShouldRetryRemoteIdd("singleSession", true, "thirdParty", afterUpdate, retried));
+    }
+
+    [Fact]
+    public void OffFileFromEarlierVersionsHasNoRetry()
+    {
+        File.WriteAllText(Off, """{"reason":"singleSession","when":"2026-12-01T10:00:00+01:00"}""");
+        Assert.Null(RdpWrapperManager.ReadRemoteIddRetry(Off));
+        Assert.Equal("singleSession", RdpWrapperManager.ReadRemoteIddOff(Off, Install, remoteIddActive: false));
     }
 }
