@@ -38,6 +38,8 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     internal sealed class Instance
     {
         public required StreamingHostInstanceContext Context { get; init; }
+        /// <summary>Sesión de Windows donde arrancó el host; en un puesto local, la consola de entonces.</summary>
+        public required uint SeatSessionId { get; set; }
         public required SunshineManager Manager { get; init; }
         public required StreamingHostCredentials Credentials { get; set; }
         public ProcessIdentity? Process { get; set; }
@@ -60,6 +62,8 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(3) };
     /// <summary>Solo pruebas: sustituye la consulta real del estado de la sesión de Windows.</summary>
     private readonly Func<uint, bool>? _sessionSignedIn;
+    /// <summary>Solo pruebas: sustituye la consulta real de la sesión activa de la consola.</summary>
+    private readonly Func<uint>? _activeConsoleSessionId;
     private volatile bool _initialized;
     private volatile bool _disposed;
     /// <summary>Solo pruebas: managers construidos (debe ser 1 por sesión, también con carreras).</summary>
@@ -67,7 +71,11 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
 
     public SunshineHostProvider() : this(null) { }
 
-    internal SunshineHostProvider(Func<uint, bool>? sessionSignedIn) => _sessionSignedIn = sessionSignedIn;
+    internal SunshineHostProvider(Func<uint, bool>? sessionSignedIn, Func<uint>? activeConsoleSessionId = null)
+    {
+        _sessionSignedIn = sessionSignedIn;
+        _activeConsoleSessionId = activeConsoleSessionId;
+    }
 
     public StreamingHostProviderInfo Info { get; } = new()
     {
@@ -217,9 +225,15 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
                     StreamingHostErrorCode.Internal, "El proveedor ya se ha liberado."));
             }
 
+            // En un puesto local la consola activa pudo cambiar mientras el host estaba parado:
+            // sin proceso que clasificar, la sesión de arranque se resuelve de nuevo. Con un
+            // proceso seguido NO se toca: clasificar su salida necesita la sesión donde arrancó.
+            if (host.Process is null)
+                host.SeatSessionId = ResolveWindowsSessionId(instance.WindowsSessionId);
+
             // EnsureRunning es idempotente y barato cuando el host vive: el monitor del Core lo
             // llama cada pocos segundos (ver SunshineManager.EnsureRunning).
-            var result = host.Manager.EnsureRunning(ResolveWindowsSessionId(instance.WindowsSessionId));
+            var result = host.Manager.EnsureRunning(host.SeatSessionId);
 
             if (_disposed)
             {
@@ -332,7 +346,7 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
                 host.ExitKind = ClassifyExitKind(
                     exitCode,
                     DateTimeOffset.UtcNow - identity.StartedAt,
-                    IsSeatSessionSignedIn(host.Context.WindowsSessionId));
+                    IsSeatSessionSignedIn(host));
                 host.LastFault = host.ExitKind switch
                 {
                     StreamingHostExitKind.UserQuit => "Sunshine se cerro desde su panel (exit 1115); no se relanza.",
@@ -757,6 +771,8 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     private Instance CreateInstance(StreamingHostInstanceContext context)
     {
         var credentials = ReadCredentials(context);
+        bool isLocalSeat = context.WindowsSessionId == 0;
+        uint seatSessionId = ResolveWindowsSessionId(context.WindowsSessionId);
 
         var manager = new SunshineManager(
             context.HostExecutablePath,
@@ -772,11 +788,12 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
             // transportar esa comprobacion (y un callback no cruza un limite de proceso), asi que
             // NO se puede retirar la del Core hasta que el contexto lleve los ids reservados.
             uniqueIdTaken: null,
-            sessionSignedIn: _sessionSignedIn);
+            sessionSignedIn: id => IsSessionSignedIn(id, isLocalSeat));
 
         var instance = new Instance
         {
             Context = context,
+            SeatSessionId = seatSessionId,
             Manager = manager,
             Credentials = credentials,
         };
@@ -796,6 +813,10 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
     internal int CreatedInstanceCount => Volatile.Read(ref _createdInstances);
 
     internal int RegisteredInstanceCount => _instances.Count;
+
+    /// <summary>Solo pruebas: sesión de arranque registrada para una sesión del Core.</summary>
+    internal uint? SeatSessionIdForTests(Guid sessionId) =>
+        _instances.TryGetValue(sessionId, out var host) ? host.SeatSessionId : null;
 
     private static StreamingHostCredentials ReadCredentials(StreamingHostInstanceContext context)
     {
@@ -890,17 +911,28 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
 
     /// <summary>
     /// 0 en el contexto significa "la sesión de consola": se resuelve a la sesión activa real
-    /// para lanzar y para comprobar si sigue con usuario, igual que en el Core.
+    /// al crear la instancia y otra vez al arrancar cuando no hay ningún proceso seguido, que es
+    /// la sesión donde arranca el puesto local.
     /// </summary>
-    private static uint ResolveWindowsSessionId(uint windowsSessionId) =>
-        windowsSessionId != 0 ? windowsSessionId : ConsoleSession.GetActiveSessionId();
+    private uint ResolveWindowsSessionId(uint windowsSessionId) =>
+        windowsSessionId != 0 ? windowsSessionId : ActiveConsoleSessionId();
 
-    private bool IsSeatSessionSignedIn(uint windowsSessionId)
-    {
-        uint sessionId = ResolveWindowsSessionId(windowsSessionId);
-        try { return (_sessionSignedIn ?? WindowsSessionProbe.IsUserSignedIn)(sessionId); }
-        catch { return false; }
-    }
+    private uint ActiveConsoleSessionId() =>
+        (_activeConsoleSessionId ?? ConsoleSession.GetActiveSessionId)();
+
+    private bool IsSeatSessionSignedIn(Instance host) =>
+        IsSessionSignedIn(host.SeatSessionId, isLocalSeat: host.Context.WindowsSessionId == 0);
+
+    /// <summary>
+    /// Un puesto local solo cuenta como iniciado si su sesión de arranque sigue siendo la consola
+    /// activa; si la consola cambió de usuario, la sesión donde arrancó ya no es el puesto.
+    /// </summary>
+    private bool IsSessionSignedIn(uint startSessionId, bool isLocalSeat) =>
+        WindowsSessionProbe.IsSeatSessionSignedIn(
+            startSessionId,
+            isLocalSeat,
+            _sessionSignedIn ?? WindowsSessionProbe.IsUserSignedIn,
+            ActiveConsoleSessionId);
 
     /// <summary>Un cierre limpio nunca debe bloquear el apagado del servicio más que esto.</summary>
     private static readonly TimeSpan MaxStopTimeout = TimeSpan.FromSeconds(30);

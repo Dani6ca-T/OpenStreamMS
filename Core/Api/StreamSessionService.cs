@@ -988,12 +988,9 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
             try
             {
                 var mgr = GetOrCreateSunshineManager(session);
-                // En un puesto local la sesión de consola activa es la fuente de verdad: el id
-                // guardado en RdpSessionId puede quedar viejo si cambia el usuario de la consola.
-                var windowsSessionId = session.Local
-                    ? ConsoleSession.GetActiveSessionId()
-                    : session.RdpSessionId;
-                var result = mgr.EnsureRunning(windowsSessionId);
+                // En un puesto local RdpSessionId es la sesión de consola donde arrancó; si la
+                // consola cambió de usuario, el sondeo del puesto local ya no cuenta como iniciado.
+                var result = mgr.EnsureRunning(session.RdpSessionId);
                 session.SunshinePid = result.Pid;
 
                 if (result.Status == SunshineRunStatus.UnexpectedExit)
@@ -1583,7 +1580,12 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 GetSunshineStatePersistPath(session.Id),
                 GetSunshineStateAliasPath(session),
                 runAsSystem: UsesRemoteIdd(session),
-                uniqueIdTaken: id => UniqueIdTakenByOther(session.Id, id));
+                uniqueIdTaken: id => UniqueIdTakenByOther(session.Id, id),
+                sessionSignedIn: id => WindowsSessionProbe.IsSeatSessionSignedIn(
+                    id,
+                    session.Local,
+                    WindowsSessionProbe.IsUserSignedIn,
+                    ConsoleSession.GetActiveSessionId));
         });
 
     /// <summary>

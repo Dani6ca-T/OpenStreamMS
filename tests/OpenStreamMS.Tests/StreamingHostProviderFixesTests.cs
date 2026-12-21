@@ -3,7 +3,6 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
-using OpenStreamMS.Core.Helpers;
 using OpenStreamMS.Services.StreamingHosts;
 using OpenStreamMS.Services.StreamingHosts.Sunshine;
 using OpenStreamMS.Services.Sunshine;
@@ -368,23 +367,9 @@ public sealed class StreamingHostProviderFixesTests
         await provider.DisposeAsync();
     }
 
-    [Fact]
-    public async Task ALocalSeatProbesTheCurrentConsoleSessionAndNotAStaleId()
+    private static (Process Dead, ProcessIdentity Identity) DeadCleanExitStartedLongAgo()
     {
-        // Puesto local (WindowsSessionId = 0): tras un cambio de usuario en la consola el id
-        // guardado puede estar viejo, así que la clasificación debe preguntar por la sesión
-        // activa actual. Con la sesión sin usuario, una salida 0 es caída, no reinicio.
-        using var dir = new TempDir();
-        var ctx = Context(dir, windowsSession: 0);
-        uint? probed = null;
-        var provider = new SunshineHostProvider(id =>
-        {
-            probed = id;
-            return false;
-        });
-        var instance = provider.RegisterInstanceForTests(ctx);
-
-        using var dead = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 0")
+        var dead = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 0")
         {
             UseShellExecute = false,
             CreateNoWindow = true,
@@ -392,15 +377,124 @@ public sealed class StreamingHostProviderFixesTests
         int pid = dead.Id;
         var startedAt = new DateTimeOffset(dead.StartTime.ToUniversalTime(), TimeSpan.Zero);
         dead.WaitForExit();
+        // Murió hace más de la ventana de arranque: con la sesión viva el 0 sería reinicio.
+        return (dead, new ProcessIdentity(pid, startedAt - TimeSpan.FromMinutes(5)));
+    }
 
-        instance.Process = new ProcessIdentity(pid, startedAt - TimeSpan.FromMinutes(5));
-        instance.Manager.SetLastExitCodeForTests(0);
+    [Fact]
+    public async Task LocalSeatAfterAFastUserSwitchIsACrashEvenIfTheStartSessionStillHasAUser()
+    {
+        // El puesto local arrancó en la sesión de consola 3; después otro usuario pasó a ser la
+        // consola activa (4). Aunque WTS siga viendo usuario en la 3, el puesto ya no está ahí:
+        // la salida 0 es la caída/sesión terminada, no un reinicio pedido.
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 0);
+        uint activeConsoleSession = 3;
+        uint? probed = null;
+        var provider = new SunshineHostProvider(
+            id => { probed = id; return id == 3; },
+            () => activeConsoleSession);
+        var instance = provider.RegisterInstanceForTests(ctx);
+        activeConsoleSession = 4;
 
-        var status = await provider.GetStatusAsync(ctx.SessionId);
+        var (dead, identity) = DeadCleanExitStartedLongAgo();
+        using (dead)
+        {
+            instance.Process = identity;
+            instance.Manager.SetLastExitCodeForTests(0);
 
-        Assert.True(status.IsSuccess);
-        Assert.Equal(ConsoleSession.GetActiveSessionId(), probed);
-        Assert.Equal(StreamingHostExitKind.Crash, status.Value!.ExitKind);
+            var status = await provider.GetStatusAsync(ctx.SessionId);
+
+            Assert.True(status.IsSuccess);
+            Assert.Equal(3u, probed);
+            Assert.Equal(StreamingHostRuntimeState.Crashed, status.Value!.State);
+            Assert.Equal(StreamingHostExitKind.Crash, status.Value.ExitKind);
+        }
+        await provider.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task LocalSeatStillOnItsStartConsoleSessionWithAUserIsARestartRequest()
+    {
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 0);
+        uint? probed = null;
+        var provider = new SunshineHostProvider(
+            id => { probed = id; return true; },
+            () => 3);
+        var instance = provider.RegisterInstanceForTests(ctx);
+
+        var (dead, identity) = DeadCleanExitStartedLongAgo();
+        using (dead)
+        {
+            instance.Process = identity;
+            instance.Manager.SetLastExitCodeForTests(0);
+
+            var status = await provider.GetStatusAsync(ctx.SessionId);
+
+            Assert.True(status.IsSuccess);
+            Assert.Equal(3u, probed);
+            Assert.Equal(StreamingHostRuntimeState.Stopped, status.Value!.State);
+            Assert.Equal(StreamingHostExitKind.UserRestart, status.Value.ExitKind);
+        }
+        await provider.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task LocalSeatWhoseStartSessionLoggedOffIsACrash()
+    {
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 0);
+        uint? probed = null;
+        var provider = new SunshineHostProvider(
+            id => { probed = id; return false; },
+            () => 3);
+        var instance = provider.RegisterInstanceForTests(ctx);
+
+        var (dead, identity) = DeadCleanExitStartedLongAgo();
+        using (dead)
+        {
+            instance.Process = identity;
+            instance.Manager.SetLastExitCodeForTests(0);
+
+            var status = await provider.GetStatusAsync(ctx.SessionId);
+
+            Assert.True(status.IsSuccess);
+            Assert.Equal(3u, probed);
+            Assert.Equal(StreamingHostRuntimeState.Crashed, status.Value!.State);
+            Assert.Equal(StreamingHostExitKind.Crash, status.Value.ExitKind);
+        }
+        await provider.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task RdpSeatIsNotAffectedByTheConsoleSessionCheck()
+    {
+        // Puesto RDP en la sesión 7: aunque la consola activa sea otra, no se le aplica la
+        // comprobación de consola; con usuario en la 7 la salida 0 sigue siendo reinicio.
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 7);
+        uint? probed = null;
+        int activeConsoleCalls = 0;
+        var provider = new SunshineHostProvider(
+            id => { probed = id; return true; },
+            () => { activeConsoleCalls++; return 4; });
+        var instance = provider.RegisterInstanceForTests(ctx);
+
+        var (dead, identity) = DeadCleanExitStartedLongAgo();
+        using (dead)
+        {
+            instance.Process = identity;
+            instance.Manager.SetLastExitCodeForTests(0);
+
+            var status = await provider.GetStatusAsync(ctx.SessionId);
+
+            Assert.True(status.IsSuccess);
+            Assert.Equal(7u, probed);
+            Assert.Equal(0, activeConsoleCalls);
+            Assert.Equal(StreamingHostRuntimeState.Stopped, status.Value!.State);
+            Assert.Equal(StreamingHostExitKind.UserRestart, status.Value.ExitKind);
+        }
         await provider.DisposeAsync();
     }
 
@@ -556,6 +650,96 @@ public sealed class StreamingHostProviderFixesTests
         await provider.StartAsync(first with { WindowsSessionId = 4 });
 
         Assert.Equal(2, provider.CreatedInstanceCount);
+        await provider.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task LocalSeatRefreshesTheSeatSessionIdOnTheNextStartAfterStop()
+    {
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 0);
+        File.WriteAllText(ctx.HostExecutablePath, "no es un ejecutable");
+        uint activeConsole = 3;
+        var provider = new SunshineHostProvider(id => id == activeConsole, () => activeConsole);
+        await InitializeAsync(provider, dir);
+
+        // Arranque con la consola activa 3: CreateInstance fija SeatSessionId a 3.
+        var first = await provider.StartAsync(ctx);
+        Assert.False(first.IsSuccess);
+        Assert.Equal(3u, provider.SeatSessionIdForTests(ctx.SessionId));
+
+        // Stop no desregistra la instancia; el siguiente Start la reutiliza.
+        var stop = await provider.StopAsync(
+            ctx.SessionId, new StreamingHostStopOptions { Graceful = false, Timeout = TimeSpan.Zero });
+        Assert.True(stop.IsSuccess);
+        Assert.Equal(1, provider.RegisteredInstanceCount);
+
+        activeConsole = 4;
+        var second = await provider.StartAsync(ctx);
+
+        // El nuevo lanzamiento debe usar la sesión 4, no la 3 que quedó fijada al crear la instancia.
+        Assert.False(second.IsSuccess);
+        Assert.Equal(4u, provider.SeatSessionIdForTests(ctx.SessionId));
+        await provider.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task StartDoesNotRefreshSeatSessionIdWhileAProcessIsTracked()
+    {
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 0);
+        File.WriteAllText(ctx.HostExecutablePath, "no es un ejecutable");
+        uint activeConsole = 3;
+        var provider = new SunshineHostProvider(id => id == 3, () => activeConsole);
+        await InitializeAsync(provider, dir);
+        var instance = provider.RegisterInstanceForTests(ctx);
+        Assert.Equal(3u, instance.SeatSessionId);
+
+        var (dead, identity) = DeadCleanExitStartedLongAgo();
+        using (dead)
+        {
+            instance.Process = identity;
+            activeConsole = 4;
+            await provider.StartAsync(ctx);
+
+            // Con un proceso seguido la sesión de arranque no cambia: clasificar su salida
+            // necesita la sesión en la que arrancó (3), no la consola actual (4).
+            Assert.Equal(3u, instance.SeatSessionId);
+        }
+        await provider.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task StartRefreshesSeatSessionIdAfterGetStatusClassifiesADeadProcessAsCrash()
+    {
+        using var dir = new TempDir();
+        var ctx = Context(dir, windowsSession: 0);
+        File.WriteAllText(ctx.HostExecutablePath, "no es un ejecutable");
+        uint activeConsole = 3;
+        var provider = new SunshineHostProvider(id => id == activeConsole, () => activeConsole);
+        await InitializeAsync(provider, dir);
+        var instance = provider.RegisterInstanceForTests(ctx);
+        Assert.Equal(3u, instance.SeatSessionId);
+
+        var (dead, identity) = DeadCleanExitStartedLongAgo();
+        using (dead)
+        {
+            instance.Process = identity;
+            instance.Manager.SetLastExitCodeForTests(0);
+            activeConsole = 4;
+
+            var status = await provider.GetStatusAsync(ctx.SessionId);
+
+            Assert.True(status.IsSuccess);
+            Assert.Equal(StreamingHostRuntimeState.Crashed, status.Value!.State);
+            Assert.Equal(StreamingHostExitKind.Crash, status.Value.ExitKind);
+
+            // Tras clasificar la muerte, el siguiente arranque debe usar la consola actual (4),
+            // no la sesión de arranque antigua (3).
+            await provider.StartAsync(ctx);
+
+            Assert.Equal(4u, instance.SeatSessionId);
+        }
         await provider.DisposeAsync();
     }
 

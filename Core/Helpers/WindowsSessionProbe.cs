@@ -52,6 +52,28 @@ internal static class WindowsSessionProbe
         !string.IsNullOrWhiteSpace(userName) &&
         connectState is WtsActive or WtsConnected or WtsConnectQuery or WtsShadow or WtsDisconnected;
 
+    /// <summary>
+    /// Un puesto RDP solo exige usuario iniciado en su sesión; uno local exige además que su
+    /// sesión de arranque siga siendo la consola activa, porque tras un cambio de usuario en la
+    /// consola el puesto ya no está en esa sesión. Cualquier sonda que lance cuenta como que no.
+    /// </summary>
+    internal static bool IsSeatSessionSignedIn(
+        uint startSessionId,
+        bool localSeat,
+        Func<uint, bool> userSignedIn,
+        Func<uint> activeConsole)
+    {
+        try
+        {
+            if (!userSignedIn(startSessionId)) return false;
+            return !localSeat || activeConsole() == startSessionId;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static bool TryQueryConnectState(uint sessionId, out int state)
     {
         state = -1;
