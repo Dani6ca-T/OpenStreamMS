@@ -105,7 +105,9 @@ public record CreateSessionRequest(
     /// <summary>Mando que emula Sunshine: "auto" (según el mando del cliente), "x360" o "ds4". Null = ds4.</summary>
     string? GamepadType = null,
     /// <summary>Permitir apagar y reiniciar el PC desde la sesión (HUD y apps Reboot / Power Off de Moonlight).</summary>
-    bool AllowPower = false
+    bool AllowPower = false,
+    /// <summary>Fps que Sunshine sigue enviando con la pantalla quieta (0-1000). 0 = la mitad de los fps del stream.</summary>
+    double MinimumFps = 0
 );
 
 /// <summary>Datos editables de una sesión ya creada (requiere sesión detenida).</summary>
@@ -181,7 +183,9 @@ public record UpdateSessionConfigRequest(
     /// <summary>Mando que emula Sunshine: "auto", "x360" o "ds4". Null = mantener el actual.</summary>
     string? GamepadType = null,
     /// <summary>Permitir apagar y reiniciar el PC desde la sesión. Null = mantener el actual.</summary>
-    bool? AllowPower = null
+    bool? AllowPower = null,
+    /// <summary>Fps con la pantalla quieta (0-1000); 0 = la mitad de los fps del stream. Null = mantener el actual.</summary>
+    double? MinimumFps = null
 );
 
 /// <summary>Cuerpo para cambiar los protocolos de streaming de una sesión.</summary>
@@ -297,7 +301,9 @@ public record SessionResponse(
     /// <summary>Mando que emula Sunshine: "auto", "x360" o "ds4".</summary>
     string       GamepadType = "auto",
     /// <summary>Se puede apagar y reiniciar el PC desde la sesión (HUD y apps de Moonlight).</summary>
-    bool         AllowPower = false
+    bool         AllowPower = false,
+    /// <summary>Fps que Sunshine sigue enviando con la pantalla quieta; 0 = la mitad de los fps del stream.</summary>
+    double       MinimumFps = 0
 );
 
 /// <summary>Usuario dedicado o perfil osms-* que ya no usa ninguna sesión.</summary>
@@ -676,7 +682,8 @@ public static class SessionEndpoints
                                  rdpComposition: req.RdpComposition,
                                  rdpRefreshMultiplier: req.RdpRefreshMultiplier,
                                  gamepadType: req.GamepadType,
-                                 allowPower: req.AllowPower);
+                                 allowPower: req.AllowPower,
+                                 minimumFps: req.MinimumFps);
         }
         catch (InvalidOperationException ex)
         {
@@ -845,7 +852,8 @@ public static class SessionEndpoints
                                            restartIfActive: req.RestartIfActive,
                                            reuseIsolatedUser: req.ReuseIsolatedUser,
                                            gamepadType: req.GamepadType,
-                                           allowPower: req.AllowPower);
+                                           allowPower: req.AllowPower,
+                                           minimumFps: req.MinimumFps);
             return TypedResults.Ok(ToResponse(session));
         }
         catch (KeyNotFoundException)
@@ -1113,5 +1121,5 @@ public static class SessionEndpoints
         OpenStreamMS.Services.Gamepad.GamepadSessionIsolation.SessionJailSupported,
         s.Composite, s.CompositeInput, s.CompositeOf,
         StreamSession.NormalizeGamepadType(s.GamepadType) ?? "auto",
-        s.AllowPower);
+        s.AllowPower, s.MinimumFps);
 }

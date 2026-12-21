@@ -237,6 +237,18 @@ public class StreamSession
     /// </summary>
     public bool         AllowPower          { get; set; }
 
+    /// <summary>
+    /// Fps que Sunshine sigue enviando con la pantalla quieta (<c>minimum_fps_target</c>). 0 = lo que
+    /// decide Sunshine: la mitad de los fps del stream. No limita los fps cuando hay movimiento.
+    /// </summary>
+    public double       MinimumFps          { get; set; }
+    /// <summary>Tope de <c>minimum_fps_target</c> en Sunshine; por encima lo ignora.</summary>
+    public const double MaxMinimumFps = 1000;
+
+    /// <summary><see cref="MinimumFps"/> si está en el rango que admite Sunshine; null si no.</summary>
+    public static double? NormalizeMinimumFps(double? value) =>
+        value is >= 0 and <= MaxMinimumFps ? value : null;
+
     /// <summary>Valores válidos de <see cref="GamepadType"/>; null si no es uno de ellos.</summary>
     public static string? NormalizeGamepadType(string? value) =>
         value?.Trim().ToLowerInvariant() is { } v && v is "auto" or "x360" or "ds4" ? v : null;

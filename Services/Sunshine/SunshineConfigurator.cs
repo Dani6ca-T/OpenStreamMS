@@ -457,7 +457,9 @@ namespace OpenStreamMS.Services.Sunshine
             /// </summary>
             int?    MinLogLevel        = null,
             /// <summary>Mando que emula Sunshine (<c>gamepad</c>): auto, x360 o ds4. Null = no tocar.</summary>
-            string? Gamepad            = null);
+            string? Gamepad            = null,
+            /// <summary><c>minimum_fps_target</c>: fps con la pantalla quieta, 0 = la mitad de los del stream. Null = no tocar.</summary>
+            double? MinimumFps         = null);
 
         /// <summary>
         /// <c>min_log_level</c> de Sunshine para un nivel global de OpenStreamMS. Nunca pasa de info (2):
@@ -473,6 +475,18 @@ namespace OpenStreamMS.Services.Sunshine
 
         /// <summary>Clave de <c>sunshine.conf</c> con el mando que emula Sunshine.</summary>
         public const string GamepadKey = "gamepad";
+
+        /// <summary>Clave de <c>sunshine.conf</c> con los fps que se envían como mínimo.</summary>
+        public const string MinimumFpsKey = "minimum_fps_target";
+
+        /// <summary><c>minimum_fps_target</c> leído de sunshine.conf; 0 (el valor por defecto) si falta o no vale.</summary>
+        public static double ParseMinimumFps(string? value) =>
+            double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var fps)
+                ? OpenStreamMS.Core.Api.StreamSession.NormalizeMinimumFps(fps) ?? 0 : 0;
+
+        /// <summary>Con punto decimal en cualquier idioma de Windows: Sunshine no entiende la coma.</summary>
+        public static string FormatMinimumFps(double fps) =>
+            fps.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         /// <summary>Clave de <c>sunshine.conf</c> con los protocolos que sirve Sunshine.</summary>
         public const string StreamProtocolKey = "stream_protocol";
@@ -530,6 +544,7 @@ namespace OpenStreamMS.Services.Sunshine
                 ["audio_sink"]            = cfg.AudioSink,
                 [StreamProtocolKey]       = cfg.StreamProtocol,
                 [GamepadKey]              = cfg.Gamepad,
+                [MinimumFpsKey]           = cfg.MinimumFps is { } fps ? FormatMinimumFps(fps) : null,
             };
 
             foreach (var (key, value) in optional)

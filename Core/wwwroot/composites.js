@@ -63,6 +63,7 @@ function openCompositeModal(id) {
   byId('comp-fps').value = c ? (c.rdpFrameRate || 60) : 60;
   byId('comp-enabled').checked = !!c?.enabled;
   byId('comp-gamepad').value = c?.gamepadType || 'ds4';
+  byId('comp-min-fps').value = c?.minimumFps || '';
   renderCompositeEditor(c?.compositeInput || '');
   show('comp-modal');
   stopRefresh();
@@ -137,6 +138,7 @@ async function submitComposite(e) {
     frameRate: parseInt(byId('comp-fps').value, 10) || 60,
     enabled: byId('comp-enabled').checked,
     gamepadType: byId('comp-gamepad').value || 'ds4',
+    minimumFps: parseFloat(byId('comp-min-fps').value) || 0,
     sunshineStreamPort: current ? current.sunshineStreamPort : 0,
     streamProtocol: current ? current.streamProtocol : 'Both',
   };

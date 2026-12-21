@@ -18,11 +18,12 @@ namespace OpenStreamMS.Core.Api;
 /// <param name="StreamPort">Puerto base de su Sunshine; 0 = el primero libre.</param>
 /// <param name="Protocol">Protocolos de su Sunshine.</param>
 /// <param name="GamepadType">Mando que emula su Sunshine: auto, x360 o ds4; null = DualShock 4 al crear, sin cambios al editar.</param>
+/// <param name="MinimumFps">Fps que sigue enviando con la pantalla quieta; null = 0 (la mitad) al crear, sin cambios al editar.</param>
 public sealed record CompositeDefinition(
     string Name, IReadOnlyList<CompositeSlot> Slots, Guid? Input,
     int Width, int Height, int FrameRate, bool Enabled,
     int StreamPort = 0, StreamProtocol Protocol = StreamProtocol.Both,
-    string? GamepadType = null);
+    string? GamepadType = null, double? MinimumFps = null);
 
 /// <summary>
 /// Sesiones compuestas: una sesión sin Windows propio que junta en un stream las pantallas de 2 a
@@ -68,6 +69,7 @@ public partial class StreamSessionService
             RdpFrameRate       = NormalizeRdpFrameRate(def.FrameRate),
             Enabled            = def.Enabled,
             GamepadType        = StreamSession.NormalizeGamepadType(def.GamepadType) ?? StreamSession.DefaultGamepadType,
+            MinimumFps         = StreamSession.NormalizeMinimumFps(def.MinimumFps) ?? 0,
             Capture            = "remoteidd",
             StreamProtocol     = def.Protocol,
             SunshineStreamPort = def.StreamPort > 0 ? def.StreamPort : suggested.SunshineStreamPort,
@@ -103,6 +105,11 @@ public partial class StreamSessionService
         {
             session.GamepadType = gp;
             WriteGamepadType(session);
+        }
+        if (StreamSession.NormalizeMinimumFps(def.MinimumFps) is { } fps && fps != session.MinimumFps)
+        {
+            session.MinimumFps = fps;
+            WriteMinimumFps(session);
         }
         session.StreamProtocol = def.Protocol;
         if (def.StreamPort > 0) session.SunshineStreamPort = def.StreamPort;
