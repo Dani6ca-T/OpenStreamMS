@@ -40,6 +40,9 @@ public static class SeatAgent
     [DllImport("winmm.dll")] private static extern uint timeBeginPeriod(uint period);
     [DllImport("winmm.dll")] private static extern uint timeEndPeriod(uint period);
     [DllImport("user32.dll")] private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
+    [DllImport("user32.dll", SetLastError = true)] private static extern bool SetProcessDpiAwarenessContext(IntPtr dpiContext);
+    [DllImport("user32.dll")] private static extern IntPtr GetThreadDpiAwarenessContext();
+    [DllImport("user32.dll")] private static extern int GetAwarenessFromDpiAwarenessContext(IntPtr dpiContext);
     private static readonly IntPtr PerMonitorAwareV2 = new(-4);   // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
     private static int _duplicate1Logged;
 
@@ -51,6 +54,20 @@ public static class SeatAgent
     public static int Run(string pipeName, string? outputName = null, bool audio = true, bool exclusive = false)
     {
         Logger.Log($"[SeatAgent] Iniciando agente en sesión {Process.GetCurrentProcess().SessionId} (pid={Environment.ProcessId})");
+        // Antes de medir nada: sin esto, con la sesión escalada Windows da la pantalla y el cursor en
+        // píxeles virtuales (4K al 200 % = 1920x1080), pero los fotogramas llegan en píxeles reales.
+        // CopyResource entre tamaños distintos no copia nada: puesto en negro con el cursor (#154).
+        // Falla con acceso denegado si ya estaba declarada (marca de compatibilidad HIGHDPIAWARE del
+        // exe): solo importa si el proceso se queda de verdad sin conciencia (0).
+        if (!SetProcessDpiAwarenessContext(PerMonitorAwareV2))
+        {
+            int error = Marshal.GetLastWin32Error();
+            int awareness = GetAwarenessFromDpiAwarenessContext(GetThreadDpiAwarenessContext());
+            if (awareness <= 0)
+                Logger.Warning($"[SeatAgent] No se pudo declarar la conciencia de PPP ({error}): con la sesión escalada el puesto puede verse en negro.");
+            else
+                Logger.Log($"[SeatAgent] La conciencia de PPP ya estaba fijada fuera del programa ({awareness}).");
+        }
         SeatChannel channel;
         try
         {
@@ -339,7 +356,8 @@ public static class SeatAgent
         ref int ringIdx)
     {
         RemoteIddFrames? ridd = null;
-        bool hdrLogged = false;
+        bool hdrLogged = false, sizeWarned = false;
+        var ringDesc = sharedTextures[0].Description;
         int lastFailure = 0, acquireFailures = 0;
         byte[]? shapeBuffer = null;
         int lastPointerX = -1, lastPointerY = -1;
@@ -454,7 +472,14 @@ public static class SeatAgent
                 {
                     using var frameTex = dres.QueryInterface<ID3D11Texture2D>();
                     // Con la sesión en HDR, DuplicateOutput1 entrega FP16 scRGB: se pasa a SDR.
-                    bool hdrFrame = frameTex.Description.Format == HdrToSdr.HdrFormat;
+                    var frameDesc = frameTex.Description;
+                    bool hdrFrame = frameDesc.Format == HdrToSdr.HdrFormat;
+                    if (!sizeWarned && (frameDesc.Width != ringDesc.Width || frameDesc.Height != ringDesc.Height))
+                    {
+                        sizeWarned = true;
+                        Logger.Warning($"[SeatAgent] La captura entrega {frameDesc.Width}x{frameDesc.Height} y el puesto espera " +
+                                       $"{ringDesc.Width}x{ringDesc.Height}: la imagen no se verá bien.");
+                    }
                     var km = keyedMutexes[ringIdx];
                     // Clave 0 = el presentador ya la consumió. Clave 1 = fotograma viejo que se saltó
                     // porque llegó otro más nuevo: también se puede reescribir. Sin esta segunda vía
@@ -773,8 +798,8 @@ public static class SeatAgent
         {
             if (o5 is not null)
             {
-                // Por si DuplicateOutput1 pide conciencia de PPP por monitor (el proceso no la
-                // declara): solo en este hilo y mientras se llama.
+                // DuplicateOutput1 pide conciencia de PPP por monitor: por si el proceso no la
+                // pudo declarar (Run), se pone en este hilo mientras se llama.
                 IntPtr previous = SetThreadDpiAwarenessContext(PerMonitorAwareV2);
                 try { return o5.DuplicateOutput1(dev, [HdrToSdr.HdrFormat, Format.B8G8R8A8_UNorm]); }
                 catch (Exception ex) { duplicate1Error = ex; }
