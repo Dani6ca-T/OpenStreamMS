@@ -39,6 +39,8 @@ Grouped by priority, highest first.
   USB redirection (URBDRC) for cameras and other devices that need their driver inside the session.
 - **Schedules and time limits.** Per seat or session: turn off at a set time (e.g. a kids' seat at
   21:00), daily time allowance, and turn off after a period without input.
+- **App whitelist.** Per seat or session: choose which apps can be opened (e.g. only the games allowed on
+  a kids' seat) and block the rest.
 
 ### 3. Maintenance and trust
 
