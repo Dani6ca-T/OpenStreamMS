@@ -127,4 +127,44 @@ public sealed class SunshineDeferredRecheckTests
         Assert.Equal(0, result.ExitCode);
         Assert.Equal(1, probes);
     }
+
+    /// <summary>
+    /// Sin inyectar nada: el proceso se sigue por PID, como en un arranque real, y muere después.
+    /// </summary>
+    [Theory]
+    [InlineData(0, SunshineRunStatus.RestartRequested)]
+    [InlineData(1115, SunshineRunStatus.StoppedByUser)]
+    [InlineData(1, SunshineRunStatus.UnexpectedExit)]
+    public void ReadsTheExitCodeOfAProcessTrackedByPid(int exitCode, SunshineRunStatus expected)
+    {
+        var manager = new SunshineManager(
+            MissingExePath,
+            false,
+            new SunshineConfigurator.SunshineConfig(StreamPort: 47989),
+            envOverrides: new Dictionary<string, string> { ["OSMS_TEST"] = "1" },
+            sessionSignedIn: _ => true);
+
+        // Espera una línea en stdin: así sigue vivo hasta después de TrackProcess.
+        var child = Process.Start(new ProcessStartInfo("cmd.exe", $"/c set /p x= & exit {exitCode}")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+        })!;
+        int pid = child.Id;
+        manager.TrackProcess(pid);
+        child.StandardInput.WriteLine();
+        Assert.True(child.WaitForExit(10_000));
+        // Sin este handle solo queda el que haya abierto el manager.
+        child.Dispose();
+
+        var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+        typeof(SunshineManager).GetField("_sunshinePid", flags)!.SetValue(manager, pid);
+        typeof(SunshineManager).GetField("_lastStartLocal", flags)!.SetValue(manager, DateTime.Now.AddMinutes(-5));
+
+        var result = manager.EnsureRunning(7);
+
+        Assert.Equal(exitCode, result.ExitCode);
+        Assert.Equal(expected, result.Status);
+    }
 }

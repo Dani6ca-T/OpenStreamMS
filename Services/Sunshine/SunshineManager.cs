@@ -698,11 +698,21 @@ namespace OpenStreamMS.Services.Sunshine
             _ => SunshineRunStatus.UnexpectedExit,
         };
 
-        private void TrackProcess(int pid)
+        internal void TrackProcess(int pid)
         {
             DetachTrackedProcess();
             if (pid <= 0) return;
-            try { _trackedProcess = Process.GetProcessById(pid); } catch { _trackedProcess = null; }
+            try
+            {
+                _trackedProcess = Process.GetProcessById(pid);
+                // GetProcessById no abre ningún handle: sin pedirlo aquí, ExitCode lanza cuando el
+                // proceso ya ha muerto y toda salida pasaría por caída.
+                _ = _trackedProcess.SafeHandle;
+            }
+            catch
+            {
+                DetachTrackedProcess();
+            }
         }
 
         private void DetachTrackedProcess()
