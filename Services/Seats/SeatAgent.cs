@@ -41,6 +41,8 @@ public static class SeatAgent
     [DllImport("winmm.dll")] private static extern uint timeEndPeriod(uint period);
     [DllImport("user32.dll")] private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool SetProcessDpiAwarenessContext(IntPtr dpiContext);
+    [DllImport("user32.dll")] private static extern IntPtr GetThreadDpiAwarenessContext();
+    [DllImport("user32.dll")] private static extern int GetAwarenessFromDpiAwarenessContext(IntPtr dpiContext);
     private static readonly IntPtr PerMonitorAwareV2 = new(-4);   // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
     private static int _duplicate1Logged;
 
@@ -55,8 +57,17 @@ public static class SeatAgent
         // Antes de medir nada: sin esto, con la sesión escalada Windows da la pantalla y el cursor en
         // píxeles virtuales (4K al 200 % = 1920x1080), pero los fotogramas llegan en píxeles reales.
         // CopyResource entre tamaños distintos no copia nada: puesto en negro con el cursor (#154).
+        // Falla con acceso denegado si ya estaba declarada (marca de compatibilidad HIGHDPIAWARE del
+        // exe): solo importa si el proceso se queda de verdad sin conciencia (0).
         if (!SetProcessDpiAwarenessContext(PerMonitorAwareV2))
-            Logger.Warning($"[SeatAgent] No se pudo declarar la conciencia de PPP ({Marshal.GetLastWin32Error()}): con la sesión escalada el puesto puede verse en negro.");
+        {
+            int error = Marshal.GetLastWin32Error();
+            int awareness = GetAwarenessFromDpiAwarenessContext(GetThreadDpiAwarenessContext());
+            if (awareness <= 0)
+                Logger.Warning($"[SeatAgent] No se pudo declarar la conciencia de PPP ({error}): con la sesión escalada el puesto puede verse en negro.");
+            else
+                Logger.Log($"[SeatAgent] La conciencia de PPP ya estaba fijada fuera del programa ({awareness}).");
+        }
         SeatChannel channel;
         try
         {
