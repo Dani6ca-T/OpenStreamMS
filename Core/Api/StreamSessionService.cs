@@ -995,12 +995,29 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
             try
             {
                 var mgr = GetOrCreateSunshineManager(session);
+                // En un puesto local RdpSessionId es la sesión de consola donde arrancó; si la
+                // consola cambió de usuario, el sondeo del puesto local ya no cuenta como iniciado.
                 var result = mgr.EnsureRunning(session.RdpSessionId);
                 session.SunshinePid = result.Pid;
 
                 if (result.Status == SunshineRunStatus.UnexpectedExit)
                 {
                     RestartAfterSunshineFault(session, result.Message);
+                    continue;
+                }
+
+                // Cierre pedido desde el panel de Sunshine: relanzarlo sería pelearse con el usuario.
+                if (result.Status == SunshineRunStatus.StoppedByUser)
+                {
+                    StopAfterSunshineQuit(session, result.Message);
+                    continue;
+                }
+
+                // Reinicio pedido desde el panel: EnsureRunning no relanza, el siguiente tick lo hace.
+                if (result.Status == SunshineRunStatus.RestartRequested)
+                {
+                    session.SunshinePid = 0;
+                    Logger.Log($"[{session.Name}] {result.Message}", session.Id);
                     continue;
                 }
 
@@ -1021,6 +1038,43 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 Logger.SetSessionContext(null);
             }
         }
+    }
+
+    /// <summary>
+    /// El usuario cerró Sunshine desde su propio panel: la sesión no puede servir nada, así que se
+    /// detiene como si se hubiera pulsado Detener, en vez de relanzar el host que él acaba de cerrar.
+    /// </summary>
+    private void StopAfterSunshineQuit(StreamSession session, string? message)
+    {
+        int generation;
+        lock (session.LifecycleLock)
+        {
+            if (session.State != SessionState.Running) return;
+            session.State = SessionState.Stopping;
+            session.SunshinePid = 0;
+            generation = Interlocked.Increment(ref session.LifecycleGeneration);
+        }
+
+        Logger.Log($"[{session.Name}] {message ?? "Sunshine se cerró"} La sesión se detiene.", session.Id);
+
+        _ = Task.Run(() =>
+        {
+            Logger.SetSessionContext(session.Id);
+            try
+            {
+                // Otra orden (detener, reiniciar) llegó mientras tanto: manda ella.
+                if (Volatile.Read(ref session.LifecycleGeneration) != generation) return;
+                ForceStopInternal(session);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning($"[{session.Name}] Error al detener tras el cierre de Sunshine: {ex.Message}", session.Id);
+            }
+            finally
+            {
+                Logger.SetSessionContext(null);
+            }
+        });
     }
 
     /// <summary>
@@ -1538,7 +1592,12 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 GetSunshineStatePersistPath(session.Id),
                 GetSunshineStateAliasPath(session),
                 runAsSystem: UsesRemoteIdd(session),
-                uniqueIdTaken: id => UniqueIdTakenByOther(session.Id, id));
+                uniqueIdTaken: id => UniqueIdTakenByOther(session.Id, id),
+                sessionSignedIn: id => WindowsSessionProbe.IsSeatSessionSignedIn(
+                    id,
+                    session.Local,
+                    WindowsSessionProbe.IsUserSignedIn,
+                    ConsoleSession.GetActiveSessionId));
         });
 
     /// <summary>
