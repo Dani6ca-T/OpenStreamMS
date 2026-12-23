@@ -953,21 +953,14 @@ public sealed class SunshineHostProvider : IStreamingHostProvider
         return (options.Graceful && timeout > TimeSpan.Zero, timeout);
     }
 
-    private static string? ValidatePorts(StreamingHostPortRequest ports)
-    {
-        if (ports.BasePort - 5 < 1024 || ports.BasePort + 21 > 65535)
-            return $"Puerto base {ports.BasePort} fuera de rango (se necesitan {ports.BasePort - 5}-{ports.BasePort + 21}).";
-        if (ports.Protocols.HasFlag(StreamingHostProtocols.WebRtc))
-        {
-            if (ports.WebRtcPort is < 1024 or > 65535)
-                return $"Puerto de senalizacion WebRTC invalido: {ports.WebRtcPort}.";
-            if (ports.WebRtcMediaPortMin is < 1024 or > 65535 || ports.WebRtcMediaPortMax is < 1024 or > 65535)
-                return "Rango de media WebRTC fuera de rango.";
-            if (ports.WebRtcMediaPortMin > ports.WebRtcMediaPortMax)
-                return "Rango de media WebRTC vacio.";
-        }
-        return null;
-    }
+    private static string? ValidatePorts(StreamingHostPortRequest ports) =>
+        SunshinePorts.Validate(
+            ports.BasePort,
+            ports.Protocols.HasFlag(StreamingHostProtocols.Moonlight),
+            ports.Protocols.HasFlag(StreamingHostProtocols.WebRtc),
+            ports.WebRtcPort,
+            ports.WebRtcMediaPortMin,
+            ports.WebRtcMediaPortMax);
 
     private static IReadOnlyList<StreamingHostEndpoint> BuildEndpoints(StreamingHostInstanceContext context)
     {

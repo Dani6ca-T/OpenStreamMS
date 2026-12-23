@@ -57,7 +57,7 @@ public partial class StreamSessionService
     public StreamSession CreateComposite(CompositeDefinition def)
     {
         var (slots, input) = ValidateComposite(null, def);
-        var suggested = SunshinePorts.Suggest(_sessions.Values.ToList());
+        var suggested = SunshinePorts.Suggest(_sessions.Values.ToList(), ClaimPorts);
         var session = new StreamSession
         {
             Name               = def.Name.Trim(),

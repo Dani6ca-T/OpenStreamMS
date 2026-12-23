@@ -83,18 +83,31 @@ public static class SunshinePorts
     /// Valida los puertos de la sesión por sí solos (rangos válidos, sin choques internos).
     /// Devuelve el error o null.
     /// </summary>
-    public static string? Validate(StreamSession s)
-    {
-        if (s.SunshineStreamPort - 5 < 1024 || s.SunshineStreamPort + 21 > 65535)
-            return RequestCulture.T("sunshinePorts.moonlightPortOutOfRange", s.SunshineStreamPort, MoonlightFirewallRange(s.SunshineStreamPort));
-        if (s.WebRtcPort is < 1024 or > 65535)
-            return RequestCulture.T("sunshinePorts.webrtcPortOutOfRange", s.WebRtcPort);
-        if (s.WebRtcMediaPortMin is < 1024 or > 65535 || s.WebRtcMediaPortMax is < 1024 or > 65535)
-            return RequestCulture.T("sunshinePorts.webrtcMediaRangeOutOfRange", s.WebRtcMediaPortMin, s.WebRtcMediaPortMax);
-        if (s.WebRtcMediaPortMin > s.WebRtcMediaPortMax)
-            return RequestCulture.T("sunshinePorts.webrtcMediaRangeEmpty", s.WebRtcMediaPortMin, s.WebRtcMediaPortMax);
+    public static string? Validate(StreamSession s) =>
+        Validate(s.SunshineStreamPort, s.MoonlightEnabled, s.WebRtcEnabled,
+                 s.WebRtcPort, s.WebRtcMediaPortMin, s.WebRtcMediaPortMax);
 
-        var claims = Claims(s);
+    /// <summary>
+    /// Validación compartida por el Core y el proveedor de Sunshine: rangos, campos WebRTC
+    /// presentes y choques internos entre los reclamos activos.
+    /// </summary>
+    public static string? Validate(int basePort, bool moonlight, bool webrtc,
+                                   int webrtcPort, int webrtcMediaPortMin, int webrtcMediaPortMax)
+    {
+        if (basePort - 5 < 1024 || basePort + 21 > 65535)
+            return RequestCulture.T("sunshinePorts.moonlightPortOutOfRange", basePort, MoonlightFirewallRange(basePort));
+
+        if (webrtc || webrtcPort != 0 || webrtcMediaPortMin != 0 || webrtcMediaPortMax != 0)
+        {
+            if (webrtcPort is < 1024 or > 65535)
+                return RequestCulture.T("sunshinePorts.webrtcPortOutOfRange", webrtcPort);
+            if (webrtcMediaPortMin is < 1024 or > 65535 || webrtcMediaPortMax is < 1024 or > 65535)
+                return RequestCulture.T("sunshinePorts.webrtcMediaRangeOutOfRange", webrtcMediaPortMin, webrtcMediaPortMax);
+            if (webrtcMediaPortMin > webrtcMediaPortMax)
+                return RequestCulture.T("sunshinePorts.webrtcMediaRangeEmpty", webrtcMediaPortMin, webrtcMediaPortMax);
+        }
+
+        var claims = Claims(basePort, moonlight, webrtc, webrtcPort, webrtcMediaPortMin, webrtcMediaPortMax);
         for (int i = 0; i < claims.Count; i++)
             for (int j = i + 1; j < claims.Count; j++)
                 if (Collide(claims[i], claims[j]))
@@ -107,13 +120,20 @@ public static class SunshinePorts
     /// Primer choque de puertos entre <paramref name="session"/> y alguna de <paramref name="others"/>
     /// (se ignora a sí misma por Id). Devuelve el error o null.
     /// </summary>
-    public static string? FindConflict(StreamSession session, IEnumerable<StreamSession> others)
+    public static string? FindConflict(StreamSession session, IEnumerable<StreamSession> others) =>
+        FindConflict(session, others, Claims);
+
+    /// <summary>
+    /// Lo mismo, tomando los reclamos de cada sesión de <paramref name="claims"/>.
+    /// </summary>
+    public static string? FindConflict(StreamSession session, IEnumerable<StreamSession> others,
+                                       Func<StreamSession, IReadOnlyList<PortClaim>> claims)
     {
-        var mine = Claims(session);
+        var mine = claims(session);
         foreach (var other in others)
         {
             if (other.Id == session.Id) continue;
-            foreach (var theirs in Claims(other))
+            foreach (var theirs in claims(other))
                 foreach (var claim in mine)
                     if (Collide(claim, theirs))
                         return RequestCulture.T("sunshinePorts.conflictWithSession", Describe(claim), other.Name, Describe(theirs));
@@ -125,14 +145,21 @@ public static class SunshinePorts
     /// Puertos libres para una sesión nueva: puerto base Moonlight en pasos de 100 desde 47989,
     /// puerto WebRTC desde 8000 y rango de media en bloques de 20 desde 40000.
     /// </summary>
-    public static SuggestedPortsResponse Suggest(IReadOnlyCollection<StreamSession> existing)
+    public static SuggestedPortsResponse Suggest(IReadOnlyCollection<StreamSession> existing) =>
+        Suggest(existing, Claims);
+
+    /// <summary>
+    /// Lo mismo, tomando los reclamos de cada sesión de <paramref name="claims"/>.
+    /// </summary>
+    public static SuggestedPortsResponse Suggest(IReadOnlyCollection<StreamSession> existing,
+                                                 Func<StreamSession, IReadOnlyList<PortClaim>> claims)
     {
         var probe = new StreamSession { Name = "(nueva)", StreamProtocol = StreamProtocol.Moonlight };
         for (int k = 0; k < 150; k++)
         {
             probe.SunshineStreamPort = DefaultMoonlightPort + k * MoonlightPortStep;
             if (probe.SunshineStreamPort + 21 > 65535) break;
-            if (FindConflict(probe, existing) is null) break;
+            if (FindConflict(probe, existing, claims) is null) break;
         }
 
         // Cada puerto WebRTC se busca mirando solo lo suyo. Antes el puerto de señalización se
@@ -140,7 +167,7 @@ public static class SunshinePorts
         // que ya usara 8000 y 40000, ningún candidato quedaba libre y el bucle acababa en el
         // último (8999). La 2.ª sesión se quedaba con 8999 y la 3.ª chocaba con ella.
         var moonlightPanel = new PortClaim("TCP", new(probe.SunshineStreamPort + 1, probe.SunshineStreamPort + 1), "");
-        var taken = existing.SelectMany(Claims).Append(moonlightPanel).ToList();
+        var taken = existing.SelectMany(s => claims(s)).Append(moonlightPanel).ToList();
         bool Free(string transport, PortRange range) =>
             !taken.Any(t => Collide(new PortClaim(transport, range, ""), t));
 

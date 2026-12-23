@@ -4,6 +4,8 @@ using OpenStreamMS.Core.Helpers;
 using OpenStreamMS.Services;
 using OpenStreamMS.Services.OpenStream;
 using OpenStreamMS.Services.Session;
+using OpenStreamMS.Services.StreamingHosts;
+using OpenStreamMS.Services.StreamingHosts.Sunshine;
 using OpenStreamMS.Services.TrayApp;
 using OpenStreamMS.Services.Drivers;
 using Scalar.AspNetCore;
@@ -159,6 +161,7 @@ static async Task RunService(string[] args)
     });
 
     builder.Services.AddSingleton(config);
+    builder.Services.AddSingleton<IStreamingHostProvider, SunshineHostProvider>();
     builder.Services.AddSingleton<StreamSessionService>();
     builder.Services.AddSingleton<SunshineProxy>();
     builder.Services.AddSingleton<RdpWrapperManager>();

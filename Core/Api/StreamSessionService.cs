@@ -4,6 +4,8 @@ using OpenStreamMS.Services.Localization;
 using OpenStreamMS.Services.OpenStream;
 using OpenStreamMS.Services.Seats;
 using OpenStreamMS.Services.Session;
+using OpenStreamMS.Services.StreamingHosts;
+using OpenStreamMS.Services.StreamingHosts.Sunshine;
 using OpenStreamMS.Services.Sunshine;
 using System.Collections.Concurrent;
 using System.Security.AccessControl;
@@ -22,6 +24,7 @@ namespace OpenStreamMS.Core.Api;
 public partial class StreamSessionService
 {
     private readonly ServiceConfig    _defaultConfig;
+    private readonly IStreamingHostProvider _hostProvider;
     private readonly ConcurrentDictionary<Guid, StreamSession>   _sessions = new();
     private readonly ConcurrentDictionary<Guid, SunshineManager> _sunshine = new();
     /// <summary>Sesiones cuyo Sunshine se está relanzando a propósito: el monitor no las toca.</summary>
@@ -41,9 +44,10 @@ public partial class StreamSessionService
     private static readonly JsonSerializerOptions JsonOpts =
         new() { WriteIndented = true };
 
-    public StreamSessionService(ServiceConfig defaultConfig)
+    public StreamSessionService(ServiceConfig defaultConfig, IStreamingHostProvider hostProvider)
     {
         _defaultConfig = defaultConfig;
+        _hostProvider = hostProvider;
         LoadSessions();
     }
 
@@ -90,7 +94,7 @@ public partial class StreamSessionService
         }
 
         // Puertos WebRTC sin indicar (0) = los primeros libres.
-        var suggested = SunshinePorts.Suggest(_sessions.Values.ToList());
+        var suggested = SunshinePorts.Suggest(_sessions.Values.ToList(), ClaimPorts);
         var session = new StreamSession
         {
             Name               = name,
@@ -556,7 +560,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
     }
 
     /// <summary>Puertos libres para una sesión nueva.</summary>
-    public SuggestedPortsResponse SuggestPorts() => SunshinePorts.Suggest(_sessions.Values.ToList());
+    public SuggestedPortsResponse SuggestPorts() => SunshinePorts.Suggest(_sessions.Values.ToList(), ClaimPorts);
 
     /// <summary>
     /// Si el Sunshine configurado para la sesión trae WebRTC (build de sunshine-webrtc).
@@ -1241,7 +1245,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 // de los de las sesiones ya cargadas.
                 if (session.WebRtcPort <= 0 || session.WebRtcMediaPortMin <= 0 || session.WebRtcMediaPortMax <= 0)
                 {
-                    var suggested = SunshinePorts.Suggest(_sessions.Values.ToList());
+                    var suggested = SunshinePorts.Suggest(_sessions.Values.ToList(), ClaimPorts);
                     session.WebRtcPort         = suggested.WebRtcPort;
                     session.WebRtcMediaPortMin = suggested.WebRtcMediaPortMin;
                     session.WebRtcMediaPortMax = suggested.WebRtcMediaPortMax;
@@ -1721,13 +1725,33 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
     private IEnumerable<StreamSession> ActiveSessions() =>
         _sessions.Values.Where(s => s.State is SessionState.Starting or SessionState.Running);
 
+    private IReadOnlyList<PortClaim> ClaimPorts(StreamSession session)
+    {
+        // PlanPortsAsync es asíncrono por contrato, pero crear, editar y sugerir sesiones son
+        // síncronos: este es el único puente síncrono sobre el proveedor.
+        var result = _hostProvider
+            .PlanPortsAsync(SunshineHostMapping.ToPortRequest(session))
+            .GetAwaiter()
+            .GetResult();
+        if (!result.IsSuccess)
+            return SunshinePorts.Claims(session);
+
+        return result.Value!
+            .Select(c => new PortClaim(
+                c.Transport == StreamingHostTransport.Udp ? "UDP" : "TCP",
+                new PortRange(c.FromPort, c.ToPort),
+                c.Purpose))
+            .ToList();
+    }
+
     /// <summary>
     /// Lanza <see cref="InvalidOperationException"/> si los puertos de <paramref name="session"/> no son
     /// válidos o chocan con los de <paramref name="others"/>.
     /// </summary>
-    private static void EnsurePortsAvailable(StreamSession session, IEnumerable<StreamSession> others)
+    private void EnsurePortsAvailable(StreamSession session, IEnumerable<StreamSession> others)
     {
-        var problem = SunshinePorts.Validate(session) ?? SunshinePorts.FindConflict(session, others);
+        var problem = SunshinePorts.Validate(session) ??
+                      SunshinePorts.FindConflict(session, others, ClaimPorts);
         if (problem is not null)
             throw new InvalidOperationException(problem);
     }
@@ -1895,7 +1919,7 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
             WebRtcMediaPortMax = session.WebRtcMediaPortMax,
         };
         var problem = SunshinePorts.Validate(candidate) ??
-                      SunshinePorts.FindConflict(candidate, ActiveSessions());
+                      SunshinePorts.FindConflict(candidate, ActiveSessions(), ClaimPorts);
         if (problem is not null)
         {
             Logger.Warning($"[{session.Name}] Se ignora stream_protocol={value} del panel de Sunshine: {problem}", session.Id);
