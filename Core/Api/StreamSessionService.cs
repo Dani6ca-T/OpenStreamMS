@@ -25,6 +25,11 @@ public partial class StreamSessionService
 {
     private readonly ServiceConfig    _defaultConfig;
     private readonly IStreamingHostProvider _hostProvider;
+    /// <summary>
+    /// Avisos ya emitidos de PlanPortsAsync: uno por sesión y error. ClaimPorts se llama muchas
+    /// veces por sesión (sugerir, validar, editar), así que no se repite el mismo aviso.
+    /// </summary>
+    private readonly ConcurrentDictionary<(Guid SessionId, string Error), byte> _portPlanFallbackLogged = new();
     private readonly ConcurrentDictionary<Guid, StreamSession>   _sessions = new();
     private readonly ConcurrentDictionary<Guid, SunshineManager> _sunshine = new();
     /// <summary>Sesiones cuyo Sunshine se está relanzando a propósito: el monitor no las toca.</summary>
@@ -1734,7 +1739,11 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
             .GetAwaiter()
             .GetResult();
         if (!result.IsSuccess)
+        {
+            if (PortPlanFallbackWarning(session, result.Error?.Message ?? "sin detalle") is { } warning)
+                Logger.Warning(warning, session.Id);
             return SunshinePorts.Claims(session);
+        }
 
         return result.Value!
             .Select(c => new PortClaim(
@@ -1743,6 +1752,15 @@ bool active = session.State is SessionState.Starting or SessionState.Running;
                 c.Purpose))
             .ToList();
     }
+
+    /// <summary>
+    /// Aviso de que PlanPortsAsync falló y se usa el reparto de puertos de Sunshine. Devuelve
+    /// null si ese error ya se avisó para esa sesión (comprobación atómica entre hilos).
+    /// </summary>
+    internal string? PortPlanFallbackWarning(StreamSession session, string error) =>
+        _portPlanFallbackLogged.TryAdd((session.Id, error), 0)
+            ? $"[{session.Name}] PlanPortsAsync del proveedor falló: {error}; se usa el reparto de puertos de Sunshine."
+            : null;
 
     /// <summary>
     /// Lanza <see cref="InvalidOperationException"/> si los puertos de <paramref name="session"/> no son
